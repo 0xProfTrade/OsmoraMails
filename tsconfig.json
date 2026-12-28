@@ -1,0 +1,44 @@
+{
+	"compilerOptions": {
+		"target": "esnext",
+		"lib": ["dom", "dom.iterable", "esnext"],
+		"allowJs": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"noEmit": true,
+		"esModuleInterop": true,
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"resolveJsonModule": true,
+		"isolatedModules": true,
+		"jsx": "react-jsx",
+		"noImplicitAny": false,
+		"incremental": true,
+		"plugins": [
+			{
+				"name": "next"
+			}
+		],
+		"paths": {
+			"@Osmora-Mails/plugin-*/ui": ["./packages/plugin-*/src/ui"],
+			"@Osmora-Mails/plugin-*/driver": ["./packages/plugin-*/src/driver"],
+			"@Osmora-Mails/plugin-*/mail": ["./packages/plugin-*/src/mail"],
+			"@Osmora-Mails/plugin-*/platform": ["./packages/plugin-*/src/platform"],
+			"@Osmora-Mails/plugin-sdk": ["./src/plugins/sdk/index"],
+			"@Osmora-Mails/plugin-sdk/host/*": ["./src/plugins/sdk/host/*"],
+			"@Osmora-Mails/plugin-sdk/*": ["./src/plugins/sdk/*"],
+			"@Osmora-Mails/plugin-app-*/routes": ["./packages/plugin-app-*/src/routes"],
+			"@Osmora-Mails/plugin-app-*/pages": ["./packages/plugin-app-*/src/pages"],
+			"@Osmora-Mails/plugin-*": ["./packages/plugin-*/src/index"],
+			"@/*": ["./src/*"]
+		},
+		"types": [
+			"./cloudflare-env.d.ts",
+			"./env.d.ts",
+			"node",
+			"@cloudflare/workers-types"
+		]
+	},
+	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "src/app/.well-known/**/*.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", ".next-node/types/**/*.ts", ".next-node/dev/types/**/*.ts"],
+	"exclude": ["node_modules"]
+}
