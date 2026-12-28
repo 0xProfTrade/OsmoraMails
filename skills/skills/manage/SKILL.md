@@ -7,7 +7,7 @@ description: Set up and manage the person's own running Osmora-Mails - first set
 
 The person has a Osmora-Mails online. You help them set it up and run it. You never change Osmora-Mails's source code here.
 
-Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Osmora-Mails folder or `https://github.com/coworkinc/Osmora-Mails/tree/main/docs`.
+Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Osmora-Mails folder or `https://github.com/0xProfTrade/Osmora-Mails/tree/main/docs`.
 
 ## How to talk
 

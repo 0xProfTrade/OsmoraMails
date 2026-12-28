@@ -2,7 +2,7 @@
 
 Every plugin and app lives in its own git repository and is installed at an exact release. This page is for plugin authors and administrators.
 
-The official ones are `coworkinc/plugin-<id>` (for example `coworkinc/plugin-app-booking`). The plugin SDK is part of Osmora-Mails itself, in `src/plugins/sdk`.
+The official ones are `0xProfTrade/plugin-<id>` (for example `0xProfTrade/plugin-app-booking`). The plugin SDK is part of Osmora-Mails itself, in `src/plugins/sdk`.
 
 ## What a plugin repository holds
 
@@ -63,7 +63,7 @@ An app is found by Osmora-Mails from its own `package.json` and `Osmora-Mails.co
 
 **API.** `exports["./routes"]` is a file whose default export maps a path below `/api` to a module of handlers (`GET`, `POST`, …): `"notes-api/items/[id]": itemRoute`. The path must be inside one of the `routes` folders. Each handler checks who is asking itself, like any Osmora-Mails route; a switched-off app answers 404 for all of them.
 
-**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Osmora-Mails serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `coworkinc/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
+**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Osmora-Mails serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `0xProfTrade/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
 
 Osmora-Mails's own apps keep small files in `src/app` that open their screens; they are not needed for a new app.
 
@@ -95,7 +95,7 @@ None of these needs a change to Osmora-Mails. The plugin is listed in `Osmora-Ma
 }
 ```
 
-- A name without an owner (`app-example`) is the repository of that name in the main organization (`coworkinc`).
+- A name without an owner (`app-example`) is the repository of that name in the main organization (`0xProfTrade`).
 - `owner/name` (`acme/app-other`) is the repository `name` on that GitHub account. The plugin id is `name`.
 - Versions are exact (`1.2.0`), never a range or `latest`.
 - An empty list (`{}`) or no file builds the starter set: the official plugins at the default version of this Osmora-Mails release (`DEFAULT_PLUGINS` in `scripts/resolve-plugins-utils.mjs`). That set is only a starting point; once a list names plugins, the list is final.
@@ -130,12 +130,12 @@ A plugin may change its name, its source or its id. In the plugin's `package.jso
 - A plugin whose `requires` or `uses` names an old id keeps working: the build reads it as the new id.
 - After the id changed, what is stored under the old id moves to the new one before plugin migrations run: the on/off state (`plugin_states`), the migration ledger (`plugin_migrations`, so no migration runs twice) and the plugin's records (`plugin_records`). It is safe to run twice, works on SQLite, PostgreSQL and MySQL, and a row the new id already has is kept. Backups made under the old id still restore. Object storage is not keyed by plugin id.
 - Any plugin can change its id, including the main apps. List every former id in `Osmora-Mails.oldNames`: Osmora-Mails answers to an old id (routes, pages, settings, landing app, `entry` in `Osmora-Mails.config.json`) by the plugin that lists it. Release a renamed plugin with a `Osmora-Mails` range that needs a Osmora-Mails version that knows this, so an older Osmora-Mails refuses it.
-- Not supported: moving a plugin out of the `coworkinc` organization is not supported either: the plugin list only reads that organization.
+- Not supported: moving a plugin out of the `0xProfTrade` organization is not supported either: the plugin list only reads that organization.
 - `tracking` → `email-tracking` is built in (`RENAMED_PLUGINS`) from before plugins carried `oldNames`; a new rename never adds to that list.
 
 ## Install, update and remove (Admin → System)
 
-The plugin list in [`coworkinc/extensions`](https://github.com/coworkinc/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
+The plugin list in [`0xProfTrade/extensions`](https://github.com/0xProfTrade/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
 
 | Action | What it does |
 | --- | --- |
@@ -159,7 +159,7 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 
 Once a day, and on **Check for updates**, Osmora-Mails looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
 
-For official plugins it reads one file, `extensions.json` in [`coworkinc/extensions`](https://github.com/coworkinc/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
+For official plugins it reads one file, `extensions.json` in [`0xProfTrade/extensions`](https://github.com/0xProfTrade/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
 
 The "update available" line on Admin → System follows the same rule: it counts only versions that were published as a GitHub release. Osmora-Mails is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
 

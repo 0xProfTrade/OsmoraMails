@@ -2,7 +2,7 @@
 const API = "https://api.github.com";
 export const LIST_PATH = "Osmora-Mails.config.json";
 /** The source repository, under its current and former name: an app deployed from it must never commit its own plugin list there. */
-const UPSTREAM_REPOSITORIES = ["coworkinc/Osmora-Mails", "hieunc229/Osmora-Mails"];
+const UPSTREAM_REPOSITORIES = ["0xProfTrade/Osmora-Mails", "hieunc229/Osmora-Mails"];
 
 export type RepositoryTarget = { token: string; repository: string; ref: string | null };
 

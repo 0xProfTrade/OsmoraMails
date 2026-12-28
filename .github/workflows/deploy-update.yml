@@ -15,7 +15,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      UPDATE_SOURCE_REPOSITORY: ${{ vars.UPDATE_SOURCE_REPOSITORY || 'coworkinc/Osmora-Mails' }}
+      UPDATE_SOURCE_REPOSITORY: ${{ vars.UPDATE_SOURCE_REPOSITORY || '0xProfTrade/Osmora-Mails' }}
 
     steps:
       - name: Check update token

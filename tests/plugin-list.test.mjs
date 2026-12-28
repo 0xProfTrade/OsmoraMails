@@ -148,7 +148,7 @@ test("old names come from each plugin and from the built-in tracking rename", ()
 test("the list is never committed to the source repository or without a token", () => {
 	assert.ok("reason" in repositoryTarget({}));
 	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "HieuNC229/Osmora-Mails" }));
-	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "CoworkInc/Osmora-Mails" }));
+	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "0xProfTrade/Osmora-Mails" }));
 	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "a/b/c" }));
 	assert.equal(repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "me/mail" }).repository, "me/mail");
 });

@@ -84,14 +84,14 @@ test("a dependency that names an old id is read as the new one; two claims on on
 	assert.throws(() => oldNameMap([{ id: "a", oldNames: ["b"] }, { id: "b" }]), /plugin of its own/);
 });
 
-const entry = (id, extra = {}) => ({ id, name: id, kind: "feature", description: "", author: null, icon: null, repository: `coworkinc/plugin-${id}`, version: "1.0.0", publishedAt: null, notes: "", Osmora-Mails: null, sdk: null, requires: {}, oldNames: [], app: null, ...extra });
-const plugin = (id, extra = {}) => ({ id, name: id, description: null, version: "1.0.0", kind: "feature", legacy: false, requires: [], capabilities: [], repository: `coworkinc/plugin-${id}`, ...extra });
+const entry = (id, extra = {}) => ({ id, name: id, kind: "feature", description: "", author: null, icon: null, repository: `0xProfTrade/plugin-${id}`, version: "1.0.0", publishedAt: null, notes: "", Osmora-Mails: null, sdk: null, requires: {}, oldNames: [], app: null, ...extra });
+const plugin = (id, extra = {}) => ({ id, name: id, description: null, version: "1.0.0", kind: "feature", legacy: false, requires: [], capabilities: [], repository: `0xProfTrade/plugin-${id}`, ...extra });
 const emailApp = () => plugin("app-email", { kind: "app", app: { href: "/inbox", pages: [], routes: [], menu: true } });
-const base = (over) => ({ installed: [emailApp(), plugin("email-tracking")], included: ["app-email", "email-tracking"], listed: new Map(), usage: new Map(), coreVersion: "1.0.0", sdkVersion: "1.0.0", core: { pages: [], api: [] }, organization: "coworkinc", ...over });
+const base = (over) => ({ installed: [emailApp(), plugin("email-tracking")], included: ["app-email", "email-tracking"], listed: new Map(), usage: new Map(), coreVersion: "1.0.0", sdkVersion: "1.0.0", core: { pages: [], api: [] }, organization: "0xProfTrade", ...over });
 const listOf = (...entries) => new Map(entries.map((item) => [item.id, item]));
 
 test("the plugin list is untrusted text: cleaned, cut, and unusable entries left out", () => {
-	const parsed = lib.parsePluginIndex({ format: 1, plugins: [{ id: "good", repository: "coworkinc/plugin-good", version: "v1.0.0", name: "Go\u0000od".repeat(100), icon: "javascript:alert(1)", kind: "weird", oldNames: ["old", "Bad Name", "good"], description: 5 }, { id: "../etc", repository: "x/y", version: "1.0.0" }, { id: "no-version", repository: "a/b" }] });
+	const parsed = lib.parsePluginIndex({ format: 1, plugins: [{ id: "good", repository: "0xProfTrade/plugin-good", version: "v1.0.0", name: "Go\u0000od".repeat(100), icon: "javascript:alert(1)", kind: "weird", oldNames: ["old", "Bad Name", "good"], description: 5 }, { id: "../etc", repository: "x/y", version: "1.0.0" }, { id: "no-version", repository: "a/b" }] });
 	assert.deepEqual([...parsed.keys()], ["good"]);
 	const good = parsed.get("good");
 	assert.equal(good.icon, null);
@@ -104,10 +104,10 @@ test("the plugin list is untrusted text: cleaned, cut, and unusable entries left
 
 test("a plugin is found by its id, or by an old name when it is an official plugin", () => {
 	const index = listOf(entry("email-tracking", { oldNames: ["tracking"] }));
-	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "coworkinc/plugin-tracking" }, "coworkinc")?.renamed, true);
-	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "acme/tracking" }, "coworkinc"), null, "someone else's plugin is never replaced");
-	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "coworkinc/plugin-email-tracking" }, "coworkinc")?.renamed, false);
-	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "coworkinc/plugin-tracking" }, "coworkinc")?.renamed, false, "a live id is never an old name");
+	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "0xProfTrade/plugin-tracking" }, "0xProfTrade")?.renamed, true);
+	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "acme/tracking" }, "0xProfTrade"), null, "someone else's plugin is never replaced");
+	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "0xProfTrade/plugin-email-tracking" }, "0xProfTrade")?.renamed, false);
+	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "0xProfTrade/plugin-tracking" }, "0xProfTrade")?.renamed, false, "a live id is never an old name");
 });
 
 test("installing a plugin together with the one it needs is judged as a whole", () => {

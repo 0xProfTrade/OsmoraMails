@@ -8,12 +8,12 @@ Before publishing, look for keys, addresses and personal data in the files and i
 
 ## First release
 
-1. Repository name: `coworkinc-<id>` on the person's own GitHub account. In `package.json` set `Osmora-Mails.repository` to `<owner>/coworkinc-<id>`.
+1. Repository name: `0xProfTrade-<id>` on the person's own GitHub account. In `package.json` set `Osmora-Mails.repository` to `<owner>/0xProfTrade-<id>`.
 2. Check that `README.md`, the screenshots it uses, and `tests/` are in the folder (see [finish.md](finish.md)). Use the same three-part version in `package.json` and `src/index.ts`, such as `1.0.0`.
 3. Commit, push, tag that commit `v<version>`, and publish a release for the tag. Administrators see the release notes, so say what the plugin does.
 
 ```bash
-gh repo create <owner>/coworkinc-<id> --public --source . --push
+gh repo create <owner>/0xProfTrade-<id> --public --source . --push
 ```
 
 ```bash
@@ -33,7 +33,7 @@ For an app, give both install paths in [finish.md](finish.md#app-installation), 
 1. In the `Osmora-Mails.config.json` of the Osmora-Mails that gets built, add this line inside `plugins`:
 
 ```json
-"<owner>/coworkinc-<id>": "1.0.0"
+"<owner>/0xProfTrade-<id>": "1.0.0"
 ```
 
 2. Rebuild or redeploy. The build downloads the plugin from GitHub.
@@ -50,4 +50,4 @@ Notes to include when they apply:
 
 1. Read the latest published version and review the changes since its tag. Choose the next version using Semantic Versioning. Use a major bump for a breaking change, a minor bump for a backward-compatible feature, or a patch bump for a backward-compatible fix. Use the highest bump that applies.
 2. Set the same version in `package.json`, `src/index.ts` and any other tracked release version fields. Commit the release changes, push, and publish a GitHub release tagged `v<new version>` at that commit. Follow the repository's release workflow and keep the notes short. Check the tag and release before creating them so a retry can reuse a release already published for the same work.
-3. Open the [library pull request](../../publish/SKILL.md#open-the-library-pull-request) in `coworkinc/extensions` for the new version. Report both the GitHub release and the pull request.
+3. Open the [library pull request](../../publish/SKILL.md#open-the-library-pull-request) in `0xProfTrade/extensions` for the new version. Report both the GitHub release and the pull request.

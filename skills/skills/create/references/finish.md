@@ -102,16 +102,16 @@ Fill in the GitHub owner, extension id, and release version. Read the owner with
 ````markdown
 # Example alerts
 
-[![Version](https://img.shields.io/github/v/release/<owner>/coworkinc-<id>)](https://github.com/<owner>/coworkinc-<id>/releases)
+[![Version](https://img.shields.io/github/v/release/<owner>/0xProfTrade-<id>)](https://github.com/<owner>/0xProfTrade-<id>/releases)
 
-Posts the sender and subject of each new message to your chat channel. A plugin for [Osmora-Mails](https://github.com/coworkinc/Osmora-Mails).
+Posts the sender and subject of each new message to your chat channel. A plugin for [Osmora-Mails](https://github.com/0xProfTrade/Osmora-Mails).
 
 ## Install
 
 1. In your Osmora-Mails's `Osmora-Mails.config.json`, add this line inside `plugins`:
 
    ```json
-   "<owner>/coworkinc-<id>": "<version>"
+   "<owner>/0xProfTrade-<id>": "<version>"
    ```
 
 2. Rebuild or redeploy Osmora-Mails. The build downloads the plugin.
@@ -119,7 +119,7 @@ Posts the sender and subject of each new message to your chat channel. A plugin 
 
 | Setting | What it is |
 | --- | --- |
-| `COWORKINC_EXAMPLE_WEBHOOK_URL` | Where alerts go. Find it in your chat tool under Integrations |
+| `0xProfTrade_EXAMPLE_WEBHOOK_URL` | Where alerts go. Find it in your chat tool under Integrations |
 
 If `plugins` is empty in that file, every official plugin is built. Add the official ones first, or the new line would leave them out.
 ````

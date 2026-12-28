@@ -69,18 +69,18 @@ export function getOidcConfig(
 	const rawIssuer = trimmedIssuer ? withIssuerScheme(trimmedIssuer) : trimmedIssuer;
 	if (!rawIssuer) return null;
 	if (!isAllowedIdpUrl(rawIssuer)) {
-		warnOnce("OIDC sign-in is off: COWORKINC_OIDC_ISSUER must be an https URL (http only on localhost, 127.0.0.1 or [::1]).");
+		warnOnce("OIDC sign-in is off: 0xProfTrade_OIDC_ISSUER must be an https URL (http only on localhost, 127.0.0.1 or [::1]).");
 		return null;
 	}
 	const clientId = ssoVar(env, "OIDC_CLIENT_ID");
 	const clientSecret = ssoVar(env, "OIDC_CLIENT_SECRET");
 	if (!clientId || !clientSecret) {
-		warnOnce("OIDC sign-in is off: COWORKINC_OIDC_CLIENT_ID and COWORKINC_OIDC_CLIENT_SECRET must both be set.");
+		warnOnce("OIDC sign-in is off: 0xProfTrade_OIDC_CLIENT_ID and 0xProfTrade_OIDC_CLIENT_SECRET must both be set.");
 		return null;
 	}
 	const requiredClaims = parseRequiredClaims(ssoVar(env, "OIDC_REQUIRED_CLAIMS"));
 	if (!requiredClaims) {
-		warnOnce("OIDC sign-in is off: COWORKINC_OIDC_REQUIRED_CLAIMS must be a JSON object of strings, numbers and booleans.");
+		warnOnce("OIDC sign-in is off: 0xProfTrade_OIDC_REQUIRED_CLAIMS must be a JSON object of strings, numbers and booleans.");
 		return null;
 	}
 	return {

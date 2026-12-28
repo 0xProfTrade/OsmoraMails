@@ -58,7 +58,7 @@ export async function getSystemOverview(env: CloudflareEnv, options: { refresh?:
 	const db = env.DB_PRIMARY ?? env.DB;
 	// The plugin list: what can be installed, and which installed plugin has a newer release or a new name.
 	const library = await readPluginLibrary(env, { refresh: options.refresh }).catch(() => null);
-	const organization = catalog.organization ?? "coworkinc";
+	const organization = catalog.organization ?? "0xProfTrade";
 	await refreshSave(env).catch(() => null);
 	const items: SystemItem[] = await Promise.all(catalog.available.map(async (plugin) => {
 		const checks = rows.filter((row) => row.owner === plugin.id);
@@ -92,7 +92,7 @@ export async function getSystemOverview(env: CloudflareEnv, options: { refresh?:
 		version: catalog.coreVersion,
 		description: "",
 		icon: null,
-		source: "coworkinc/Osmora-Mails",
+		source: "0xProfTrade/Osmora-Mails",
 		inBuild: true,
 		enabled: true,
 		status: worstStatus(systemChecks.flatMap((check) => (check.result ? [check.result] : []))),

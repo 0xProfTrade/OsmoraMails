@@ -69,10 +69,10 @@ test("upstream reading uses GitHub releases, not the branch, and sends nothing a
 	const urls = [];
 	const fetcher = async (url, init) => {
 		urls.push([url, init]);
-		if (url === "https://api.github.com/repos/coworkinc/Osmora-Mails/releases/latest") return Response.json({ tag_name: "v0.6.0" });
+		if (url === "https://api.github.com/repos/0xProfTrade/Osmora-Mails/releases/latest") return Response.json({ tag_name: "v0.6.0" });
 		if (url === "https://api.github.com/repos/acme/Osmora-Mails-fancy/releases/latest") return Response.json({ tag_name: "v2.1.0" });
 		if (url === "https://api.github.com/repos/acme/Osmora-Mails-liar/releases/latest") return Response.json({ tag_name: "v3.0.0" });
-		if (url === "https://raw.githubusercontent.com/coworkinc/Osmora-Mails/v0.6.0/packages/plugin-app-email/package.json") return Response.json({ version: "1.1.0", Osmora-Mails: { Osmora-Mails: "^0.6.0", requires: ["app-x"] } });
+		if (url === "https://raw.githubusercontent.com/0xProfTrade/Osmora-Mails/v0.6.0/packages/plugin-app-email/package.json") return Response.json({ version: "1.1.0", Osmora-Mails: { Osmora-Mails: "^0.6.0", requires: ["app-x"] } });
 		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-fancy/v2.1.0/package.json") return Response.json({ version: "2.1.0", Osmora-Mails: { Osmora-Mails: ">=0.5.0" } });
 		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-liar/v3.0.0/package.json") return Response.json({ version: "2.9.0", Osmora-Mails: {} });
 		return new Response("nope", { status: 404 });
@@ -90,7 +90,7 @@ test("upstream reading uses GitHub releases, not the branch, and sends nothing a
 		{ id: "app-email", version: "1.1.0", Osmora-Mails: "^0.6.0", requires: { "app-x": "*" } },
 		{ id: "fancy", version: "2.1.0", Osmora-Mails: ">=0.5.0", requires: {} },
 	]);
-	const list = "https://raw.githubusercontent.com/coworkinc/extensions/main/extensions.json";
+	const list = "https://raw.githubusercontent.com/0xProfTrade/extensions/main/extensions.json";
 	assert.ok(urls.every(([url]) => url === list || !url.includes("/main/")), "only the plugin list is read from a branch");
 	assert.ok(urls.every(([url, init]) => /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//.test(url) && !init.body && !JSON.stringify(init.headers).includes("uthorization")));
 });

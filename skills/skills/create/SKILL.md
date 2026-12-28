@@ -49,6 +49,6 @@ Do not work around it, and do not edit Osmora-Mails to make it fit.
 
 ## Where to work
 
-You need a Osmora-Mails folder: its `package.json` says `"name": "Osmora-Mails"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/coworkinc/Osmora-Mails` and ask where to put it. Read its `AGENTS.md`.
+You need a Osmora-Mails folder: its `package.json` says `"name": "Osmora-Mails"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/0xProfTrade/Osmora-Mails` and ask where to put it. Read its `AGENTS.md`.
 
 You only create files in `packages/plugin-<id>/` (and one line in `Osmora-Mails.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.

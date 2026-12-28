@@ -73,9 +73,9 @@ The button runs `.github/workflows/deploy-update.yml` in your repository. It com
    | Cloudflare Worker | `GITHUB_UPDATE_REPO` | Variable | Your repository, `owner/repository` |
    | Cloudflare Worker | `GITHUB_UPDATE_REF` | Variable, optional | Branch to update; default branch if unset |
    | GitHub → Actions | `Osmora-Mails_UPDATE_TOKEN` | Secret | The same token |
-   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `coworkinc/Osmora-Mails` |
+   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `0xProfTrade/Osmora-Mails` |
 
-3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/coworkinc/Osmora-Mails/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
+3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/0xProfTrade/Osmora-Mails/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
 
 4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Osmora-Mails update, so an installation made before it exists must **update Osmora-Mails once**; until then the screen says so. The workflow needs the same `Osmora-Mails_UPDATE_TOKEN` secret (Contents: read and write on this repository).
 

@@ -5,7 +5,7 @@
 # To build from source instead, use docker-compose.yml.
 services:
   Osmora-Mails:
-    image: ghcr.io/coworkinc/Osmora-Mails:latest
+    image: ghcr.io/0xProfTrade/Osmora-Mails:latest
     restart: unless-stopped
     ports:
       - "3000:3000"   # web app and JMAP

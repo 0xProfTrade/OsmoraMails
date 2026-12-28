@@ -38,7 +38,7 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
 
 1. Click the button and sign in if asked.
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/Osmora-Mails)
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/0xProfTrade/Osmora-Mails)
 
 2. Choose the account that owns your domain.
 3. Set the app name to exactly `Osmora-Mails`. **Do not rename it.**
@@ -85,7 +85,7 @@ Paste the prompt below into an agent with terminal access. Give it your account 
 See Cloudflare's [token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) and [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/).
 
 ```text
-Install Osmora-Mails from https://github.com/coworkinc/Osmora-Mails in my Cloudflare account.
+Install Osmora-Mails from https://github.com/0xProfTrade/Osmora-Mails in my Cloudflare account.
 Ask me for my Cloudflare account ID, a scoped deployment API token, and a separate
 runtime CF_TOKEN through a secret input. Never print, commit, or place either token
 in a command argument or a tracked file. Use the deployment token only for Wrangler
@@ -134,7 +134,7 @@ Keep the same keys across deployments, or existing browser subscriptions stop wo
 
 ## Single sign-on
 
-Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OIDC_*` variables; see [single sign-on](single-sign-on.md).
+Optional sign-in through your own OpenID Connect provider. Set the `0xProfTrade_OIDC_*` variables; see [single sign-on](single-sign-on.md).
 
 ## Database backups
 

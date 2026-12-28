@@ -16,7 +16,7 @@ The app does not start until all of these are set. It lists what is missing.
 
 ## Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcoworkinc%2FOsmora-Mails&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2Fcoworkinc%2FOsmora-Mails%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2F0xProfTrade%2FOsmora-Mails&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2F0xProfTrade%2FOsmora-Mails%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
 
 1. Import the repository and set the variables. `vercel.json` sets the build command, queue consumer and daily cron jobs.
 2. Add the [database](#database) and [storage](#storage), then redeploy.
@@ -129,7 +129,7 @@ Use Resend or SES per domain, `SMTP_URL`, or `CF_ACCOUNT_ID` with `CF_TOKEN`. Se
 
 ## Single sign-on
 
-Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OIDC_*` variables; see [single sign-on](single-sign-on.md).
+Optional sign-in through your own OpenID Connect provider. Set the `0xProfTrade_OIDC_*` variables; see [single sign-on](single-sign-on.md).
 
 ## AI assistant
 

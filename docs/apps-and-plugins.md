@@ -1,6 +1,6 @@
 # Apps and plugins
 
-Osmora-Mails is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`coworkinc/plugin-<id>`) and is downloaded when Osmora-Mails is built; see [Releasing a plugin](releasing-a-plugin.md).
+Osmora-Mails is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`0xProfTrade/plugin-<id>`) and is downloaded when Osmora-Mails is built; see [Releasing a plugin](releasing-a-plugin.md).
 
 ## Your own app
 

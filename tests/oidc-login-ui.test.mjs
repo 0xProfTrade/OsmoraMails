@@ -230,7 +230,7 @@ export function redirect(url) { throw new Error("redirect " + url); }`,
 	"@/lib/apps/landing": `export async function getLandingPath() { return "/inbox"; }`,
 	"@/lib/auth/setup": `export async function hasAdminAccount() { return true; }`,
 	"@/lib/auth/session": `export const SESSION_COOKIE = "ep_session"; export async function getUserFromSession(env, token) { return token ? { id: "u1", disabled: false } : null; }`,
-	"@/lib/cloudflare": `export function getEnv() { return { COWORKINC_OIDC_ISSUER: "https://idp.test/realms/x", COWORKINC_OIDC_CLIENT_ID: "Osmora-Mails", COWORKINC_OIDC_CLIENT_SECRET: "stub-secret", COWORKINC_OIDC_LABEL: "Acme ID" }; }`,
+	"@/lib/cloudflare": `export function getEnv() { return { 0xProfTrade_OIDC_ISSUER: "https://idp.test/realms/x", 0xProfTrade_OIDC_CLIENT_ID: "Osmora-Mails", 0xProfTrade_OIDC_CLIENT_SECRET: "stub-secret", 0xProfTrade_OIDC_LABEL: "Acme ID" }; }`,
 	"../auth-metadata": `export function authPageMetadata() { return {}; }`,
 };
 

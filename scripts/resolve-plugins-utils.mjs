@@ -49,11 +49,11 @@ const stringList = (value, what) => {
 };
 
 /** The GitHub account that holds the plugins `Osmora-Mails.config.json` names without an owner. */
-export const PLUGIN_ORGANIZATION = "coworkinc";
+export const PLUGIN_ORGANIZATION = "0xProfTrade";
 
-/** Official plugins live in `plugin-<id>` of the main organization; others name theirs `coworkinc-<id>` by convention. */
+/** Official plugins live in `plugin-<id>` of the main organization; others name theirs `0xProfTrade-<id>` by convention. */
 export const OFFICIAL_REPOSITORY_PREFIX = "plugin-";
-export const COMMUNITY_REPOSITORY_PREFIX = "coworkinc-";
+export const COMMUNITY_REPOSITORY_PREFIX = "0xProfTrade-";
 
 /**
  * The starter set: what an installation with no plugin list builds, and the version used for a name listed without
@@ -79,7 +79,7 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
 /**
  * One entry of `plugins`: `"<id>": "<version>"` is the repository `plugin-<id>` of the main organization,
  * `"<owner>/<name>": "<version>"` is the repository `<name>` of that GitHub account, whose plugin id is `<name>`
- * without the conventional `coworkinc-`.
+ * without the conventional `0xProfTrade-`.
  */
 export function listEntry(key, version, organization = PLUGIN_ORGANIZATION) {
 	const match = PLUGIN_KEY.exec(key);

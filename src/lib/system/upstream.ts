@@ -9,7 +9,7 @@ import { keepLastGood, type UpstreamItem } from "./versions";
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
 /** The repository of the system itself, and of every package that has no repository of its own. */
-const SYSTEM_REPOSITORY = "coworkinc/Osmora-Mails";
+const SYSTEM_REPOSITORY = "0xProfTrade/Osmora-Mails";
 const TIMEOUT_MS = 8000;
 
 export type UpstreamSnapshot = { checkedAt: string; systemVersion: string | null; items: UpstreamItem[] };

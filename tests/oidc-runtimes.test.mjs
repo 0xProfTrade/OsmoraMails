@@ -8,12 +8,12 @@ const vercel = await fixture.import();
 after(() => fixture.dispose());
 
 const oidc = {
-	COWORKINC_OIDC_ISSUER: "https://idp.example.com/realms/x",
-	COWORKINC_OIDC_CLIENT_ID: "Osmora-Mails",
-	COWORKINC_OIDC_CLIENT_SECRET: "secret",
-	COWORKINC_OIDC_LABEL: "Acme ID",
-	COWORKINC_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
-	COWORKINC_PASSWORD_LOGIN: "off",
+	0xProfTrade_OIDC_ISSUER: "https://idp.example.com/realms/x",
+	0xProfTrade_OIDC_CLIENT_ID: "Osmora-Mails",
+	0xProfTrade_OIDC_CLIENT_SECRET: "secret",
+	0xProfTrade_OIDC_LABEL: "Acme ID",
+	0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+	0xProfTrade_PASSWORD_LOGIN: "off",
 };
 
 test("Vercel hands the single sign-on settings to the code", () => {

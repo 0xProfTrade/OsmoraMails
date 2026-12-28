@@ -1,6 +1,6 @@
 # Osmora-Mails agent skills
 
-[Agent Skills](https://agentskills.io) that teach coding agents how to build for [Osmora-Mails](https://github.com/coworkinc/Osmora-Mails).
+[Agent Skills](https://agentskills.io) that teach coding agents how to build for [Osmora-Mails](https://github.com/0xProfTrade/Osmora-Mails).
 
 | Skill | Use it for |
 | --- | --- |
@@ -12,7 +12,7 @@
 ## Install
 
 ```sh
-npx skills add coworkinc/skills
+npx skills add 0xProfTrade/skills
 ```
 
 ## Use

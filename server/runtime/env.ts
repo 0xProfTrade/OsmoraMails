@@ -90,12 +90,12 @@ export function createNodeRuntime(): NodeRuntime {
 		// them here they never reached the code (INBOUND_REQUIRE_SIGNED_HEADERS=1 stayed off).
 		INBOUND_REQUIRE_SIGNED_HEADERS: optional("INBOUND_REQUIRE_SIGNED_HEADERS"),
 		// Node-only sign-in settings: they reach the code only through this list.
-		COWORKINC_OIDC_ISSUER: optional("COWORKINC_OIDC_ISSUER"),
-		COWORKINC_OIDC_CLIENT_ID: optional("COWORKINC_OIDC_CLIENT_ID"),
-		COWORKINC_OIDC_CLIENT_SECRET: optional("COWORKINC_OIDC_CLIENT_SECRET"),
-		COWORKINC_OIDC_LABEL: optional("COWORKINC_OIDC_LABEL"),
-		COWORKINC_OIDC_REQUIRED_CLAIMS: optional("COWORKINC_OIDC_REQUIRED_CLAIMS"),
-		COWORKINC_PASSWORD_LOGIN: optional("COWORKINC_PASSWORD_LOGIN"),
+		0xProfTrade_OIDC_ISSUER: optional("0xProfTrade_OIDC_ISSUER"),
+		0xProfTrade_OIDC_CLIENT_ID: optional("0xProfTrade_OIDC_CLIENT_ID"),
+		0xProfTrade_OIDC_CLIENT_SECRET: optional("0xProfTrade_OIDC_CLIENT_SECRET"),
+		0xProfTrade_OIDC_LABEL: optional("0xProfTrade_OIDC_LABEL"),
+		0xProfTrade_OIDC_REQUIRED_CLAIMS: optional("0xProfTrade_OIDC_REQUIRED_CLAIMS"),
+		0xProfTrade_PASSWORD_LOGIN: optional("0xProfTrade_PASSWORD_LOGIN"),
 		OIDC_ISSUER: optional("OIDC_ISSUER"),
 		OIDC_CLIENT_ID: optional("OIDC_CLIENT_ID"),
 		OIDC_CLIENT_SECRET: optional("OIDC_CLIENT_SECRET"),

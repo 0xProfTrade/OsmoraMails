@@ -10,7 +10,7 @@ Run Osmora-Mails as one container on your own server instead of Cloudflare Worke
 ## Quick start
 
 ```bash
-git clone https://github.com/coworkinc/Osmora-Mails && cd Osmora-Mails
+git clone https://github.com/0xProfTrade/Osmora-Mails && cd Osmora-Mails
 cp .env.docker.example .env.docker
 ```
 
@@ -47,9 +47,9 @@ SMTP_URL=smtps://user:pass@smtp.example.com:465
 
 ## Prebuilt image (no build)
 
-> **The image has a new address: `ghcr.io/coworkinc/Osmora-Mails`.** If your `docker-compose.image.yml` names `ghcr.io/hieunc229/Osmora-Mails`, change its `image:` line, then run `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Your data stays. The old address gets no new images.
+> **The image has a new address: `ghcr.io/0xProfTrade/Osmora-Mails`.** If your `docker-compose.image.yml` names `ghcr.io/hieunc229/Osmora-Mails`, change its `image:` line, then run `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Your data stays. The old address gets no new images.
 
-Each published release publishes `ghcr.io/coworkinc/Osmora-Mails` for `linux/amd64` and `linux/arm64`. You need only `docker-compose.image.yml` and `.env.docker`:
+Each published release publishes `ghcr.io/0xProfTrade/Osmora-Mails` for `linux/amd64` and `linux/arm64`. You need only `docker-compose.image.yml` and `.env.docker`:
 
 ```bash
 docker compose -f docker-compose.image.yml up -d
@@ -208,11 +208,11 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `COWORKINC_OIDC_ISSUER` | unset | OpenID Connect issuer URL, such as `https://tenant.auth0.com` (`https`, or `http` on `localhost`, `127.0.0.1` or `[::1]`; a bare host gets `https://`). Unset turns single sign-on off; a half-set or malformed configuration also turns it off, with a warning in the log. |
-| `COWORKINC_OIDC_CLIENT_ID`, `COWORKINC_OIDC_CLIENT_SECRET` | unset | Credentials of the client registered at the provider (both required) |
-| `COWORKINC_OIDC_LABEL` | `SSO` | Text on the sign-in button (at most 40 characters) |
-| `COWORKINC_OIDC_REQUIRED_CLAIMS` | unset | JSON object of claims an ID token must carry with exactly these values, such as `{"idp":"github"}` |
-| `COWORKINC_PASSWORD_LOGIN` | unset | `off` refuses password sign-in, step-up by password, password change and reset; passkeys and single sign-on still work. Keep a passkey first. |
+| `0xProfTrade_OIDC_ISSUER` | unset | OpenID Connect issuer URL, such as `https://tenant.auth0.com` (`https`, or `http` on `localhost`, `127.0.0.1` or `[::1]`; a bare host gets `https://`). Unset turns single sign-on off; a half-set or malformed configuration also turns it off, with a warning in the log. |
+| `0xProfTrade_OIDC_CLIENT_ID`, `0xProfTrade_OIDC_CLIENT_SECRET` | unset | Credentials of the client registered at the provider (both required) |
+| `0xProfTrade_OIDC_LABEL` | `SSO` | Text on the sign-in button (at most 40 characters) |
+| `0xProfTrade_OIDC_REQUIRED_CLAIMS` | unset | JSON object of claims an ID token must carry with exactly these values, such as `{"idp":"github"}` |
+| `0xProfTrade_PASSWORD_LOGIN` | unset | `off` refuses password sign-in, step-up by password, password change and reset; passkeys and single sign-on still work. Keep a passkey first. |
 
 Setup steps are in [single sign-on](single-sign-on.md). `APP_URL` must be set for single sign-on: the redirect URI to register at the provider is `<APP_URL>/api/auth/oidc/callback`.
 

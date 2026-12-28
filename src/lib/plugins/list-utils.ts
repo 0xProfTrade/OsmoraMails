@@ -33,7 +33,7 @@ export function removalBlocker(id: string, available: CatalogPlugin[], usage: Ma
 }
 
 /** The main organization, for a catalog written before it carried one. Same as `PLUGIN_ORGANIZATION` in scripts/resolve-plugins-utils.mjs. */
-export const PLUGIN_ORGANIZATION = "coworkinc";
+export const PLUGIN_ORGANIZATION = "0xProfTrade";
 
 /**
  * Plugins that changed their id before plugins declared `Osmora-Mails.oldNames`. Same as `RENAMED_PLUGINS` in
@@ -50,7 +50,7 @@ export function renameMap(available: Pick<CatalogPlugin, "id" | "oldNames">[]): 
 export function listKeyId(key: string): string {
 	const slash = key.lastIndexOf("/");
 	if (slash < 0) return key;
-	return key.slice(slash + 1).replace(key.slice(0, slash) === PLUGIN_ORGANIZATION ? /^plugin-/ : /^coworkinc-/, "");
+	return key.slice(slash + 1).replace(key.slice(0, slash) === PLUGIN_ORGANIZATION ? /^plugin-/ : /^0xProfTrade-/, "");
 }
 
 /** How the list names a plugin: its id when it lives in the main organization (or nowhere yet), else `owner/id`. */

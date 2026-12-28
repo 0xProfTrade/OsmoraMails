@@ -66,11 +66,11 @@ function setup({ env = {}, adminUser = { id: "u1", role: "admin", isPrimaryAdmin
 		admin: adminUser,
 		env: {
 			APP_URL: ORIGIN,
-			COWORKINC_OIDC_ISSUER: idp.issuer,
-			COWORKINC_OIDC_CLIENT_ID: idp.clientId,
-			COWORKINC_OIDC_CLIENT_SECRET: idp.clientSecret,
-			COWORKINC_OIDC_LABEL: "Acme ID",
-			COWORKINC_PASSWORD_LOGIN: "off",
+			0xProfTrade_OIDC_ISSUER: idp.issuer,
+			0xProfTrade_OIDC_CLIENT_ID: idp.clientId,
+			0xProfTrade_OIDC_CLIENT_SECRET: idp.clientSecret,
+			0xProfTrade_OIDC_LABEL: "Acme ID",
+			0xProfTrade_PASSWORD_LOGIN: "off",
 			...env,
 		},
 	};
@@ -128,7 +128,7 @@ test("the admin routes answer 403 to a non-admin, and the list is empty with sin
 	setup({ adminUser: null });
 	assert.equal((await admin.GET(new Request(`${ORIGIN}/api/admin/sso-setup`))).status, 403);
 	assert.equal((await post(admin, { userIds: ["u2"], mode: "link" })).status, 403);
-	setup({ env: { COWORKINC_OIDC_ISSUER: "" } });
+	setup({ env: { 0xProfTrade_OIDC_ISSUER: "" } });
 	const off = await (await admin.GET(new Request(`${ORIGIN}/api/admin/sso-setup`))).json();
 	assert.deepEqual({ enabled: off.enabled, users: off.users }, { enabled: false, users: [] });
 	assert.equal((await post(admin, { userIds: ["u2"], mode: "link" })).status, 409);
@@ -209,7 +209,7 @@ test("start answers 404 with single sign-on off and refuses a foreign browser or
 	setup();
 	const token = tokenOf(await makeLink("u2"));
 	assert.equal((await post(start, { token }, { "Sec-Fetch-Site": "cross-site" })).status, 403);
-	setup({ env: { COWORKINC_OIDC_ISSUER: "" } });
+	setup({ env: { 0xProfTrade_OIDC_ISSUER: "" } });
 	assert.equal((await post(start, { token })).status, 404);
 });
 

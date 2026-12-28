@@ -71,7 +71,7 @@ Hooks and routes get `ctx`. Each part exists only if its capability is listed.
 | --- | --- | --- |
 | `storage` | `storage` | JSON records, 256 KiB each, included in backups |
 | `settings` | `settings` | `settingsSchema`. A `secret` field is encrypted only when the installation sets `PLUGIN_ENCRYPTION_KEY` |
-| `env` | `env` | `env: ["COWORKINC_EXAMPLE_NAME"]` |
+| `env` | `env` | `env: ["0xProfTrade_EXAMPLE_NAME"]` |
 | `http` | `http` | `allowedHosts: ["api.example.com"]` |
 | `messages` | `messages:read` | Sender, recipients, subject, status. Not the body |
 | `domains` | `domains:read` | |
@@ -82,7 +82,7 @@ Small data (a choice per person, a few hundred records) goes in `storage`. Do no
 
 ## Environment variables
 
-Check Osmora-Mails and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Osmora-Mails's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `COWORKINC_` prefix.
+Check Osmora-Mails and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Osmora-Mails's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `0xProfTrade_` prefix.
 
 ## React to something (hooks)
 
@@ -105,7 +105,7 @@ export default definePlugin({
 	Osmora-Mails: ">=0.6.1",
 	name: "Example alerts",
 	capabilities: ["messages:read", "queue", "http", "env", "storage"],
-	env: ["COWORKINC_EXAMPLE_WEBHOOK_URL"],
+	env: ["0xProfTrade_EXAMPLE_WEBHOOK_URL"],
 	allowedHosts: ["hooks.example.com"],
 	hooks: {
 		"message:afterReceive": {
@@ -117,7 +117,7 @@ export default definePlugin({
 		},
 		"queue:job": {
 			handler: async ({ job, payload }, ctx) => {
-				const url = ctx.env!.COWORKINC_EXAMPLE_WEBHOOK_URL;
+				const url = ctx.env!.0xProfTrade_EXAMPLE_WEBHOOK_URL;
 				if (job !== "alert" || !url) return;
 				const { messageId } = payload as { messageId: string };
 				const message = await ctx.messages!.get(messageId);

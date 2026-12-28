@@ -1,6 +1,6 @@
 # Sheets
 
-Product and implementation plan for `coworkinc/sheets` · December 18, 2026 · Proposed
+Product and implementation plan for `0xProfTrade/sheets` · December 18, 2026 · Proposed
 
 Sheets is a collaborative spreadsheet app for Osmora-Mails. Start with a blank grid, a file, or a conversation. Use AI to turn messages into rows, write formulas, explain changes, and prepare replies. Every result should be something people can inspect and keep editing with ordinary spreadsheet tools.
 
@@ -74,11 +74,11 @@ Answers and explanations require no write permission. Only authorized editors ca
 
 ## Implementation in Osmora-Mails
 
-Build `coworkinc/sheets` as an independently released app using the [plugin contract](../releasing-a-plugin.md). Keep Email and Drive optional. Use Osmora-Mails authentication, design system, icons, localization, themes, and app lifecycle through the SDK. No separate sign-in.
+Build `0xProfTrade/sheets` as an independently released app using the [plugin contract](../releasing-a-plugin.md). Keep Email and Drive optional. Use Osmora-Mails authentication, design system, icons, localization, themes, and app lifecycle through the SDK. No separate sign-in.
 
 | Area | Proposed implementation |
 | --- | --- |
-| Package | Manifest ID `sheets`, kind `app`, repository `coworkinc/sheets`. Export pages for `/sheets` and `/sheets/[id]`, plus handlers under `/api/sheets`. Enforce workbook roles in each handler. |
+| Package | Manifest ID `sheets`, kind `app`, repository `0xProfTrade/sheets`. Export pages for `/sheets` and `/sheets/[id]`, plus handlers under `/api/sheets`. Enforce workbook roles in each handler. |
 | Integration | Use the [reader slot](../../src/plugins/sdk/ui-types.d.ts) for the open message and [tool registration](../../src/plugins/sdk/types.d.ts) for authorized range reads and proposals. Use approved APIs or versioned services for cross-app work. Identify missing hooks for selection context, provider access, attachment menus, and composer handoff before committing to those surfaces. |
 | Editor | Prototype a virtualized grid and a calculation worker. Evaluate engine candidates on formula compatibility, input methods, accessibility, license, bundle size, and XLSX fidelity before choosing dependencies. Keep the workbook format independent of the renderer. |
 | Edits | Manual edits, imports, and AI all produce the same typed operations. Include an operation ID, base revision, stable row and column IDs, and expected input versions. Recalculate affected dependencies only. Validate operations server-side. |
@@ -86,7 +86,7 @@ Build `coworkinc/sheets` as an independently released app using the [plugin cont
 | Storage | Store workbook metadata, access grants, tabs, sparse cell blocks, revisions, comments, source references, and refresh rules in app-owned tables. Declare tables and file keys for backup and cleanup. Plan migrations and restore coverage for SQLite/D1, PostgreSQL, and MySQL. |
 | AI | Reuse the [configured assistant](../email-assistant-and-mcp.md), model controls, and usage reporting. Register bounded tools for inspecting ranges, calculating aggregates, and proposing operations. Keep approval in the user interface. If the host lacks a provider interface for the editor, start with the existing assistant and a link to the in-workbook review. |
 
-**Release issue to resolve early.** The [build resolver](../../scripts/resolve-plugins-utils.mjs) accepts an explicit `coworkinc/sheets` pin. The [admin list writer](../../src/lib/plugins/list-utils.ts) shortens same-organization repositories to an ID. A bare `sheets` resolves to `coworkinc/plugin-sheets`. Use an explicit repository pin for the release prototype. Before offering admin-managed updates, confirm the full install and update path preserves the requested repository. Any change to Osmora-Mails's naming behavior needs separate approval.
+**Release issue to resolve early.** The [build resolver](../../scripts/resolve-plugins-utils.mjs) accepts an explicit `0xProfTrade/sheets` pin. The [admin list writer](../../src/lib/plugins/list-utils.ts) shortens same-organization repositories to an ID. A bare `sheets` resolves to `0xProfTrade/plugin-sheets`. Use an explicit repository pin for the release prototype. Before offering admin-managed updates, confirm the full install and update path preserves the requested repository. Any change to Osmora-Mails's naming behavior needs separate approval.
 
 ## Delivery order
 

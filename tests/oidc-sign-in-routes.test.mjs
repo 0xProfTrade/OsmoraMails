@@ -74,11 +74,11 @@ function setup({ env = {}, user = null, provider = idp } = {}) {
 		logins: [],
 		env: {
 			APP_URL: ORIGIN,
-			COWORKINC_OIDC_ISSUER: provider.issuer,
-			COWORKINC_OIDC_CLIENT_ID: provider.clientId,
-			COWORKINC_OIDC_CLIENT_SECRET: provider.clientSecret,
-			COWORKINC_OIDC_LABEL: "Acme ID",
-			COWORKINC_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+			0xProfTrade_OIDC_ISSUER: provider.issuer,
+			0xProfTrade_OIDC_CLIENT_ID: provider.clientId,
+			0xProfTrade_OIDC_CLIENT_SECRET: provider.clientSecret,
+			0xProfTrade_OIDC_LABEL: "Acme ID",
+			0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
 			...env,
 		},
 	});
@@ -219,8 +219,8 @@ test("start redirects to the IdP with state, nonce, an S256 challenge and the bi
 	assert.equal(location.searchParams.get("code_challenge"), createHash("sha256").update(row.code_verifier).digest("base64url"));
 });
 
-test("with COWORKINC_OIDC_ISSUER unset, or the client secret missing, every OIDC route answers 404", async () => {
-	for (const env of [{ COWORKINC_OIDC_ISSUER: undefined }, { COWORKINC_OIDC_CLIENT_SECRET: undefined }]) {
+test("with 0xProfTrade_OIDC_ISSUER unset, or the client secret missing, every OIDC route answers 404", async () => {
+	for (const env of [{ 0xProfTrade_OIDC_ISSUER: undefined }, { 0xProfTrade_OIDC_CLIENT_SECRET: undefined }]) {
 		setup({ env });
 		assert.equal((await begin()).res.status, 404);
 		assert.equal((await begin({ purpose: "link" })).res.status, 404);

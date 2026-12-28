@@ -25,11 +25,11 @@ export default defineMailConnector<{ apiKey: string }>({
 	description: "Send and receive through Example Mail.",
 	sends: true,
 	receives: true,
-	env: ["COWORKINC_EXAMPLE_API_KEY"],
+	env: ["0xProfTrade_EXAMPLE_API_KEY"],
 	settings: [],
 	configure: async (host) => {
-		const apiKey = host.env.COWORKINC_EXAMPLE_API_KEY?.trim();
-		if (!apiKey) throw new Error("Set COWORKINC_EXAMPLE_API_KEY to send through Example Mail.");
+		const apiKey = host.env.0xProfTrade_EXAMPLE_API_KEY?.trim();
+		if (!apiKey) throw new Error("Set 0xProfTrade_EXAMPLE_API_KEY to send through Example Mail.");
 		return { apiKey };
 	},
 	send: async (config, message) => {
@@ -68,7 +68,7 @@ What shows up by itself:
 - Left out on purpose: `sends: false` for receive-only, `receives: false` for send-only, `dns: false` when receiving does not touch DNS (core then skips the MX conflict check).
 - Ask for the service's own docs on webhook signatures. Never accept an unsigned inbound call.
 
-Tell the person: add `"<owner>/coworkinc-email-example": "1.0.0"` to `Osmora-Mails.config.json`, set the variables, redeploy, then pick the service on the Domains page.
+Tell the person: add `"<owner>/0xProfTrade-email-example": "1.0.0"` to `Osmora-Mails.config.json`, set the variables, redeploy, then pick the service on the Domains page.
 
 ## A database
 
@@ -119,9 +119,9 @@ import { defineStorageConnector } from "@Osmora-Mails/plugin-sdk/platform";
 export default defineStorageConnector({
 	id: "example",
 	name: "Example Storage",
-	configured: (env) => !!env.COWORKINC_EXAMPLE_BUCKET,
-	problem: (env) => (env.COWORKINC_EXAMPLE_BUCKET && !env.COWORKINC_EXAMPLE_KEY ? "COWORKINC_EXAMPLE_KEY is missing." : null),
-	open: (env) => (env.COWORKINC_EXAMPLE_BUCKET ? new ExampleBucket(env) : null),
+	configured: (env) => !!env.0xProfTrade_EXAMPLE_BUCKET,
+	problem: (env) => (env.0xProfTrade_EXAMPLE_BUCKET && !env.0xProfTrade_EXAMPLE_KEY ? "0xProfTrade_EXAMPLE_KEY is missing." : null),
+	open: (env) => (env.0xProfTrade_EXAMPLE_BUCKET ? new ExampleBucket(env) : null),
 });
 ```
 

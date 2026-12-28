@@ -47,7 +47,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 					</div>
 					<hr className="my-2 border-line" />
 					<a
-						href="https://github.com/coworkinc/Osmora-Mails/discussions"
+						href="https://github.com/0xProfTrade/Osmora-Mails/discussions"
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={() => setOpen(false)}
