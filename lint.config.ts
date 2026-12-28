@@ -2,6 +2,8 @@ import type { OxlintConfig } from "vite-plus/lint";
 
 // Screens already on the design system. Violations in them fail the lint; elsewhere they only warn.
 const designSystemMigrated = [
+  "src/app/**/licenses/page.tsx",
+  "src/app/**/licenses/telegram-redeem.tsx",
   "src/app/**/settings/inbox/page.tsx",
   "src/app/**/activity/page.tsx",
   "src/components/messages/message-source-dialog.tsx",
