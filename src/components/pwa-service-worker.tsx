@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { registerOsmora-MailsServiceWorker } from "@/lib/push/client";
+import { registerOsmoraMailsServiceWorker } from "@/lib/push/client";
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -39,7 +39,7 @@ export function PwaServiceWorker() {
 		};
 		navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
-		void registerOsmora-MailsServiceWorker()
+		void registerOsmoraMailsServiceWorker()
 			.then((registration) => {
 				if (cancelled) return;
 				console.log("[pwa] service worker registered");

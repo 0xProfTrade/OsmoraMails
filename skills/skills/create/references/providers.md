@@ -1,6 +1,6 @@
 # Mail service, database, file storage
 
-Each is a plugin that Osmora-Mails finds by itself. Nothing in Osmora-Mails's own files changes: the person lists it in `Osmora-Mails.config.json` and it works.
+Each is a plugin that Osmora-Mails finds by itself. Nothing in Osmora-Mails's own files changes: the person lists it in `osmoramails.config.json` and it works.
 
 Read the SDK types first, they are the truth: `src/plugins/sdk/mail-types.d.ts`, `src/plugins/sdk/types.d.ts` (database), `src/plugins/sdk/platform-types.d.ts` (storage). Use the service's current official docs for addresses, limits and signatures.
 
@@ -17,7 +17,7 @@ Simplest example: `packages/plugin-email-smtp`. With webhooks and DNS: `packages
 `src/mail.ts`:
 
 ```ts
-import { defineMailConnector } from "@Osmora-Mails/plugin-sdk/mail";
+import { defineMailConnector } from "@osmoramails/plugin-sdk/mail";
 
 export default defineMailConnector<{ apiKey: string }>({
 	provider: "example",
@@ -25,11 +25,11 @@ export default defineMailConnector<{ apiKey: string }>({
 	description: "Send and receive through Example Mail.",
 	sends: true,
 	receives: true,
-	env: ["0xProfTrade_EXAMPLE_API_KEY"],
+	env: ["OSMORA_MAILS_EXAMPLE_API_KEY"],
 	settings: [],
 	configure: async (host) => {
-		const apiKey = host.env.0xProfTrade_EXAMPLE_API_KEY?.trim();
-		if (!apiKey) throw new Error("Set 0xProfTrade_EXAMPLE_API_KEY to send through Example Mail.");
+		const apiKey = host.env.OSMORA_MAILS_EXAMPLE_API_KEY?.trim();
+		if (!apiKey) throw new Error("Set OSMORA_MAILS_EXAMPLE_API_KEY to send through Example Mail.");
 		return { apiKey };
 	},
 	send: async (config, message) => {
@@ -68,7 +68,7 @@ What shows up by itself:
 - Left out on purpose: `sends: false` for receive-only, `receives: false` for send-only, `dns: false` when receiving does not touch DNS (core then skips the MX conflict check).
 - Ask for the service's own docs on webhook signatures. Never accept an unsigned inbound call.
 
-Tell the person: add `"<owner>/0xProfTrade-email-example": "1.0.0"` to `Osmora-Mails.config.json`, set the variables, redeploy, then pick the service on the Domains page.
+Tell the person: add `"<owner>/0xProfTrade-email-example": "1.0.0"` to `osmoramails.config.json`, set the variables, redeploy, then pick the service on the Domains page.
 
 ## A database
 
@@ -76,12 +76,12 @@ Examples: `packages/plugin-db-neon` (library only), `packages/plugin-db-postgres
 
 - `kind` is `database`, manifest has `"driver": "example"`.
 - `exports` has `"./driver": "./src/driver.ts"`. The npm library goes in `dependencies`.
-- The database must speak SQLite, PostgreSQL or MySQL. Its dialect comes from the `DATABASE_URL` start (`postgres://`, `mysql://`, `libsql://`, `file:`). Other address starts: set `Osmora-Mails_DB_DIALECT` to `sqlite`, `postgres` or `mysql`.
+- The database must speak SQLite, PostgreSQL or MySQL. Its dialect comes from the `DATABASE_URL` start (`postgres://`, `mysql://`, `libsql://`, `file:`). Other address starts: set `OSMORA_MAILS_DB_DIALECT` to `sqlite`, `postgres` or `mysql`.
 
 `src/driver.ts`:
 
 ```ts
-import { defineDatabaseDriver, lazyExecutor, normalizeParam, type DatabaseOpenOptions, type SqlExecutor } from "@Osmora-Mails/plugin-sdk";
+import { defineDatabaseDriver, lazyExecutor, normalizeParam, type DatabaseOpenOptions, type SqlExecutor } from "@osmoramails/plugin-sdk";
 
 export default defineDatabaseDriver({
 	driver: "example",
@@ -101,8 +101,8 @@ export default defineDatabaseDriver({
 ```
 
 - Placeholders: PostgreSQL gets `$1`, MySQL and SQLite get `?`. Numbers must come back as numbers (not strings), booleans as booleans.
-- The person sets `DATABASE_DRIVER=example` and `DATABASE_URL`, lists the plugin in `Osmora-Mails.config.json`, and redeploys.
-- Test it against a real database: `npm run db:smoke -- <DATABASE_URL> example` (with `Osmora-Mails_DB_DIALECT` set to the dialect). This runs migrations and query shapes. Say if you could not run it.
+- The person sets `DATABASE_DRIVER=example` and `DATABASE_URL`, lists the plugin in `osmoramails.config.json`, and redeploys.
+- Test it against a real database: `npm run db:smoke -- <DATABASE_URL> example` (with `OSMORA_MAILS_DB_DIALECT` set to the dialect). This runs migrations and query shapes. Say if you could not run it.
 
 ## File storage
 
@@ -114,17 +114,17 @@ Example: `packages/plugin-storage-r2`.
 `src/platform.ts`:
 
 ```ts
-import { defineStorageConnector } from "@Osmora-Mails/plugin-sdk/platform";
+import { defineStorageConnector } from "@osmoramails/plugin-sdk/platform";
 
 export default defineStorageConnector({
 	id: "example",
 	name: "Example Storage",
-	configured: (env) => !!env.0xProfTrade_EXAMPLE_BUCKET,
-	problem: (env) => (env.0xProfTrade_EXAMPLE_BUCKET && !env.0xProfTrade_EXAMPLE_KEY ? "0xProfTrade_EXAMPLE_KEY is missing." : null),
-	open: (env) => (env.0xProfTrade_EXAMPLE_BUCKET ? new ExampleBucket(env) : null),
+	configured: (env) => !!env.OSMORA_MAILS_EXAMPLE_BUCKET,
+	problem: (env) => (env.OSMORA_MAILS_EXAMPLE_BUCKET && !env.OSMORA_MAILS_EXAMPLE_KEY ? "OSMORA_MAILS_EXAMPLE_KEY is missing." : null),
+	open: (env) => (env.OSMORA_MAILS_EXAMPLE_BUCKET ? new ExampleBucket(env) : null),
 });
 ```
 
-- `Osmora-Mails_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Osmora-Mails stops with an error that names it; it never falls back.
-- With `Osmora-Mails_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
+- `OSMORA_MAILS_STORAGE=example` makes it the only storage used, ahead of everything (`B2_*` and `S3_*` included). If it is not set up, Osmora-Mails stops with an error that names it; it never falls back.
+- With `OSMORA_MAILS_STORAGE` unset, it is used when `configured(env)` is true, but Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) come first.
 - Test it with `POST /api/v1/storage` (admin key with scope `storage`): it writes, reads and deletes a small object.

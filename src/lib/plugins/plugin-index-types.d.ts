@@ -20,7 +20,7 @@ export type PluginIndexEntry = {
 	publishedAt: string | null;
 	notes: string;
 	/** Ranges the listed release states in its manifest. */
-	Osmora-Mails: string | null;
+	"Osmora-Mails": string | null;
 	sdk: string | null;
 	requires: Record<string, string>;
 	/** Every id this plugin had before. An installation that has one of them can update to this plugin. */

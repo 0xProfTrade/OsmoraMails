@@ -26,16 +26,16 @@ test("shouldBindEmailCatchAllToWorker is false off Workers (issue #42)", () => {
 	const runtime = read("src/lib/runtime.ts");
 	assert.match(
 		runtime,
-		/Osmora-Mails_RUNTIME === "node"/,
-		"isNodeRuntime must keep detecting Osmora-Mails_RUNTIME=node",
+		/OSMORA_MAILS_RUNTIME === "node"/,
+		"isNodeRuntime must keep detecting OSMORA_MAILS_RUNTIME=node",
 	);
 	assert.match(runtime, /return isNodeRuntime\(env\) \|\| isVercelRuntime\(env\);/, "off Workers means Node or Vercel");
 
-	const isNodeRuntime = (env) => (env ?? undefined)?.Osmora-Mails_RUNTIME === "node";
+	const isNodeRuntime = (env) => (env ?? undefined)?.OSMORA_MAILS_RUNTIME === "node";
 	const shouldBindEmailCatchAllToWorker = (env) => !isNodeRuntime(env);
 
-	assert.equal(shouldBindEmailCatchAllToWorker({ Osmora-Mails_RUNTIME: "node" }), false);
-	assert.equal(shouldBindEmailCatchAllToWorker({ Osmora-Mails_RUNTIME: "cloudflare" }), true);
+	assert.equal(shouldBindEmailCatchAllToWorker({ OSMORA_MAILS_RUNTIME: "node" }), false);
+	assert.equal(shouldBindEmailCatchAllToWorker({ OSMORA_MAILS_RUNTIME: "cloudflare" }), true);
 	assert.equal(shouldBindEmailCatchAllToWorker({}), true);
 	assert.equal(shouldBindEmailCatchAllToWorker(undefined), true);
 });

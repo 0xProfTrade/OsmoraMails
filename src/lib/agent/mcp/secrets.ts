@@ -6,7 +6,7 @@
 export const MIN_MCP_KEY_LENGTH = 16;
 
 /** Its own key first, else the installation's. */
-const mcpKey = (env: CloudflareEnv) => env.MCP_ENCRYPTION_KEY || env.Osmora-Mails_ENCRYPTION_KEY;
+const mcpKey = (env: CloudflareEnv) => env.MCP_ENCRYPTION_KEY || env.OSMORA_MAILS_ENCRYPTION_KEY || env["Osmora-Mails_ENCRYPTION_KEY"];
 
 export function isMcpEncryptionAvailable(env: CloudflareEnv): boolean {
 	return (mcpKey(env)?.length ?? 0) >= MIN_MCP_KEY_LENGTH;

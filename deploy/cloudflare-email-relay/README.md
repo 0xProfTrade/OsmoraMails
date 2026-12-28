@@ -3,13 +3,13 @@
 A small Cloudflare Worker for self-hosted Osmora-Mails installs that want to keep
 receiving mail through Cloudflare Email Routing (no port 25, no MX changes).
 
-1. `npm install`, then `npx wrangler secret put Osmora-Mails_URL` (your server's
+1. `npm install`, then `npx wrangler secret put OSMORA_MAILS_URL` (your server's
    public URL, e.g. `https://mail.example.com`) and
    `npx wrangler secret put INBOUND_WEBHOOK_SECRET` (the same value as in the
    server's `.env.docker`).
 2. `npm run deploy`.
 3. In the Cloudflare dashboard, under Email Routing for your zone, route the
-   catch-all, or the addresses you want, to the `Osmora-Mails-email-relay` Worker.
+   catch-all, or the addresses you want, to the `osmora-mails-email-relay` Worker.
 
 Each message is posted to `/api/inbound` on your server with an HMAC
 signature. The server stores it and replies with the routing decision, so

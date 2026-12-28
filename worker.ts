@@ -2,6 +2,7 @@
 
 import { withDatabase } from "./src/db/with-database";
 import { withStorage } from "./src/lib/storage";
+import { withPluginEnv } from "./src/lib/runtime";
 import vinextHandler from "vinext/server/fetch-handler";
 import { processInboundMessage } from "./src/lib/email/inbound";
 import { handleIncomingMail } from "./src/lib/email/incoming-handler";
@@ -40,13 +41,13 @@ export default {
 		// CalDAV/CardDAV use methods Next route handlers cannot express (PROPFIND, REPORT). They skip the D1 read
 		// session on purpose: a client that writes and then asks for changes must read its own writes.
 		if (isDavPath(requestUrl.pathname)) {
-			return (await handleDavRequest(request, withDatabase(withStorage(rawEnv)))) ?? new Response("Not found", { status: 404 });
+			return (await handleDavRequest(request, withDatabase(withStorage(withPluginEnv(rawEnv))))) ?? new Response("Not found", { status: 404 });
 		}
 		// Reads go through a D1 session anchored at the client's bookmark cookie so D1 can serve
 		// them from read replicas; email/queue/scheduled below keep primary reads on purpose.
 		// The policy answer stays cookie free, so it opens no read session (which would add a bookmark cookie).
 		const d1Session = isMtaStsHost(requestUrl.hostname) ? null : withD1ReadSession(rawEnv, request);
-		const env = withDatabase(withStorage(d1Session?.env ?? rawEnv));
+		const env = withDatabase(withStorage(withPluginEnv(d1Session?.env ?? rawEnv)));
 		const url = requestUrl;
 		if (url.pathname === "/api/realtime") {
 			if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
@@ -75,7 +76,7 @@ export default {
 	},
 
 	async email(message: ForwardableEmailMessage, rawEnv: CloudflareEnv, ctx: ExecutionContext) {
-		const env = withDatabase(withStorage(rawEnv));
+		const env = withDatabase(withStorage(withPluginEnv(rawEnv)));
 		// Cloudflare Email Routing hands mail over here; the Cloudflare connector adapts the live message and core decides
 		// what happens to it. Throwing is a temporary failure, so mail the build cannot take yet is retried by the sender.
 		const inbound = findMailConnector("cloudflare")?.inbound;
@@ -84,7 +85,7 @@ export default {
 	},
 
 	async queue(batch: MessageBatch, rawEnv: CloudflareEnv): Promise<void> {
-		const env = withDatabase(withStorage(rawEnv));
+		const env = withDatabase(withStorage(withPluginEnv(rawEnv)));
 		// One budget per batch, so the reverse lookups of every DMARC report in it stay within the invocation's subrequests.
 		const reportBudget = createBatchBudget();
 		for (const msg of batch.messages) {
@@ -119,7 +120,7 @@ export default {
 	},
 
 	async scheduled(controller: ScheduledController, rawEnv: CloudflareEnv, ctx: ExecutionContext) {
-		const env = withDatabase(withStorage(rawEnv));
+		const env = withDatabase(withStorage(withPluginEnv(rawEnv)));
 		const now = new Date(controller.scheduledTime);
 		// Both crons run the frequent jobs; the daily ones belong to 02:00 UTC alone. The lists are shared with
 		// the self-hosted scheduler and the Vercel cron routes (src/lib/scheduled/jobs.ts).

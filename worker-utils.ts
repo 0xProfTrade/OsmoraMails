@@ -89,7 +89,7 @@ export function withD1BookmarkCookie(request: Request, response: Response, sessi
 /** Retries inbound mail waits this long when the schema is behind the code; see docs/deployment.md. */
 export const INBOUND_SCHEMA_RETRY_DELAY_SECONDS = 300;
 
-/** Must match `max_retries` on the Osmora-Mails-inbound consumer in wrangler.jsonc. */
+/** Must match `max_retries` on the osmora-mails-inbound consumer in wrangler.jsonc. */
 export const INBOUND_MAX_RETRIES = 12;
 
 /** Backoff for other failures: 10 s doubling to a 1 h cap, so 12 retries span about 4 hours. */

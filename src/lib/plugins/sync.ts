@@ -70,7 +70,7 @@ export async function syncPluginList(env: CloudflareEnv, now: Date = new Date(),
 				current = parseListText(existing.text);
 			} catch {
 				// Overwriting would lose the admin's own list.
-				throw new Error("Osmora-Mails.config.json in the repository is not valid; fix or delete it");
+				throw new Error("osmoramails.config.json in the repository is not valid; fix or delete it");
 			}
 		}
 		// A file that names plugins this build does not have is a change waiting for its build: leave it alone.

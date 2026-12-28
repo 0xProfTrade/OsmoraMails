@@ -8,7 +8,7 @@ import { build } from "esbuild";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const directory = mkdtempSync(join(root, "node_modules", "Osmora-Mails-search-negation-"));
 after(() => rmSync(directory, { recursive: true, force: true }));
-process.env.Osmora-Mails_DB_DIALECT = "postgres";
+process.env.OSMORA_MAILS_DB_DIALECT = "postgres";
 await build({
 	stdin: {
 		contents: `

@@ -37,7 +37,7 @@ async function main() {
 	installPublicFetch();
 	const runtime = createNodeRuntime();
 	const { env } = runtime;
-	globalThis.__Osmora-MailsNodeEnv = env;
+	globalThis.__OsmoraMailsNodeEnv = env;
 
 	const migrated = runtime.database
 		? [

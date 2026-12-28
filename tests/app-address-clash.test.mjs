@@ -36,7 +36,7 @@ test("first in, first served: the app that is there keeps the address, a newcome
 test("a release that takes a used address does not fit, and the screen says what is taken", () => {
 	const catalog = { included: ["app-email"], coreAddresses: core, available: [email, app("app-notes", { href: "/notes" })] };
 	const installed = catalog.available[1];
-	const release = (claims) => ({ version: "1.1.0", tag: "v1.1.0", notes: "", publishedAt: null, Osmora-Mails: null, sdk: null, requires: {}, app: claims, migrations: [] });
+	const release = (claims) => ({ version: "1.1.0", tag: "v1.1.0", notes: "", publishedAt: null, "Osmora-Mails": null, sdk: null, requires: {}, app: claims, migrations: [] });
 	const assess = (claims) => assessRelease({ release: release(claims), installed, appliedMigration: null, all: catalog.available, coreVersion: "0.6.1", sdkVersion: "1.0.0", taken: takenAddresses(catalog) });
 	const clash = assess({ href: "/jmap", pages: [], routes: [] });
 	assert.equal(clash.fits, false);

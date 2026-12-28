@@ -6,7 +6,7 @@ export type DatabaseBackupTable = string;
 export type DatabaseRecord = Record<string, string | number | null>;
 export type BackupHeaderPlugin = { id: string; version: string; enabled: boolean; migration: string | null };
 /** What made the backup. Missing in backups from before it was written: their versions are unknown. */
-export type BackupHeader = { Osmora-Mails: string; plugins: BackupHeaderPlugin[] };
+export type BackupHeader = { "Osmora-Mails": string; plugins: BackupHeaderPlugin[] };
 /** Object-storage keys an app's rows refer to. `keys` stops at `limit`; `count` is the real number. */
 export type BackupFileKeys = { count: number; keys: string[]; truncated: boolean };
 export type DatabaseBackupDocument = { format: "Osmora-Mails-database-backup"; version: 1 | 2; createdAt: string; header?: BackupHeader; /** Set when the document holds one app's tables only. */ scope?: { app: string }; files?: Record<string, BackupFileKeys>; includedTables?: DatabaseBackupTable[]; tables: Partial<Record<DatabaseBackupTable, DatabaseRecord[]>>; };

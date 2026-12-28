@@ -18,7 +18,7 @@ const SDK_VERSION = (sdkPackage as { version: string }).version;
 
 /**
  * Saving a change to the plugin list. The admin's list is final: one save is one run of the `plugin-update.yml`
- * workflow in the installation repository, which checks the releases, changes `Osmora-Mails.config.json` and pushes once.
+ * workflow in the installation repository, which checks the releases, changes `osmoramails.config.json` and pushes once.
  * The push deploys. This file plans the change, starts the run, and follows it until the new build is live.
  */
 
@@ -173,7 +173,7 @@ async function startSave(env: CloudflareEnv, actor: Actor, changes: { set: Recor
 		// Nothing can push: show the file this change makes from what this build has.
 		const built = Object.fromEntries(catalog.included.flatMap((id) => (catalog.available.find((plugin) => plugin.id === id) ? [[id, catalog.available.find((plugin) => plugin.id === id)?.version]] : [])));
 		const text = applyChanges(JSON.stringify({ ...(catalog.entry ? { entry: catalog.entry } : {}), plugins: built }), changes, organization).text as string;
-		const record: SaveRecord = { ...base, state: "manual", detail: `${target.reason}. Replace Osmora-Mails.config.json with this and deploy.`, listFile: text };
+		const record: SaveRecord = { ...base, state: "manual", detail: `${target.reason}. Replace osmoramails.config.json with this and deploy.`, listFile: text };
 		await writeRecord(env, record);
 		await auditSave(env, actor, record);
 		return saveStatus(record) as SaveStatus;

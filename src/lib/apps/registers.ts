@@ -1,4 +1,4 @@
-import type { AccountEvent, AccountEventInput, AppJobEntry, PluginDefinition } from "@Osmora-Mails/plugin-sdk";
+import type { AccountEvent, AccountEventInput, AppJobEntry, PluginDefinition } from "@osmoramails/plugin-sdk";
 import { buildPlugins } from "@/lib/plugins/host";
 import { getPluginStates, isEnabledIn } from "@/lib/plugins/state";
 import { createPluginStorage } from "@/lib/plugins/storage";

@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import type { PluginRecord, PluginStorage } from "@Osmora-Mails/plugin-sdk";
+import type { PluginRecord, PluginStorage } from "@osmoramails/plugin-sdk";
 import { getDb } from "@/db";
 import { pluginRecords } from "@/db/schema";
 

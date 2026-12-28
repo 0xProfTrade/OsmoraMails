@@ -71,7 +71,7 @@ function asCatalogPlugin(entry: PluginIndexEntry): CatalogPlugin {
 		version: entry.version,
 		kind: entry.kind,
 		legacy: false,
-		Osmora-Mails: entry.Osmora-Mails,
+		"Osmora-Mails": entry["Osmora-Mails"],
 		requires: Object.keys(entry.requires),
 		requiresRanges: entry.requires,
 		capabilities: [],
@@ -155,7 +155,7 @@ export function planChanges(input: PlanInput): ChangePlan {
 
 	for (const candidate of candidates.values()) {
 		const { entry } = candidate;
-		if (entry.Osmora-Mails && !satisfies(coreVersion, entry.Osmora-Mails)) plan.problems.push(`${entry.name} needs Osmora-Mails ${entry.Osmora-Mails}; this is ${coreVersion}. Update Osmora-Mails first`);
+		if (entry["Osmora-Mails"] && !satisfies(coreVersion, entry["Osmora-Mails"])) plan.problems.push(`${entry.name} needs Osmora-Mails ${entry["Osmora-Mails"]}; this is ${coreVersion}. Update Osmora-Mails first`);
 		if (entry.sdk && !satisfies(sdkVersion, entry.sdk)) plan.problems.push(`${entry.name} needs plugin SDK ${entry.sdk}; this is ${sdkVersion}. Update Osmora-Mails first`);
 		if (entry.app) {
 			const others = [...finalPlugins.values()].filter((other) => other.id !== entry.id && other.app).map((other) => ({ id: other.id, name: other.name, app: other.app }));

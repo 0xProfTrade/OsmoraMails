@@ -161,7 +161,8 @@ export type PluginDefinition = {
 	id: string;
 	version: string;
 	/** Compatible core versions, for example ">=0.5.0 <1.0.0". */
-	Osmora-Mails: string;
+	osmoramails?: string;
+	"Osmora-Mails"?: string;
 	name: string;
 	description?: string;
 	requires?: string[];
@@ -357,7 +358,7 @@ export type RegisterName = keyof PluginRegisters;
  * A database library. The five libraries and their executors that ship with Osmora-Mails need only `load`. A connector
  * plugin for another library also gives `open`, which turns what `load` returned into a `SqlExecutor`: the one thing a
  * driver provides (run a statement with parameters, return rows). The executor's `dialect` must be the dialect the
- * address says (`postgres://` PostgreSQL, `mysql://` MySQL, `libsql://` or `file:` SQLite) or `Osmora-Mails_DB_DIALECT`.
+ * address says (`postgres://` PostgreSQL, `mysql://` MySQL, `libsql://` or `file:` SQLite) or `OSMORA_MAILS_DB_DIALECT`.
  */
 export type DatabaseDriverConnector = {
 	driver: string;

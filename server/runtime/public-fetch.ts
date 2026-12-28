@@ -52,5 +52,5 @@ async function guardedFetch(input: string | URL, init: RequestInit = {}): Promis
 }
 
 export function installPublicFetch(): void {
-	(globalThis as { __Osmora-MailsPublicFetch?: typeof guardedFetch }).__Osmora-MailsPublicFetch = guardedFetch;
+	(globalThis as { __OsmoraMailsPublicFetch?: typeof guardedFetch }).__OsmoraMailsPublicFetch = guardedFetch;
 }

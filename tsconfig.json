@@ -20,16 +20,20 @@
 			}
 		],
 		"paths": {
-			"@Osmora-Mails/plugin-*/ui": ["./packages/plugin-*/src/ui"],
-			"@Osmora-Mails/plugin-*/driver": ["./packages/plugin-*/src/driver"],
-			"@Osmora-Mails/plugin-*/mail": ["./packages/plugin-*/src/mail"],
-			"@Osmora-Mails/plugin-*/platform": ["./packages/plugin-*/src/platform"],
+			"@osmora-mails/plugin-sdk": ["./src/plugins/sdk/index"],
+			"@osmora-mails/plugin-sdk/*": ["./src/plugins/sdk/*"],
 			"@Osmora-Mails/plugin-sdk": ["./src/plugins/sdk/index"],
-			"@Osmora-Mails/plugin-sdk/host/*": ["./src/plugins/sdk/host/*"],
 			"@Osmora-Mails/plugin-sdk/*": ["./src/plugins/sdk/*"],
-			"@Osmora-Mails/plugin-app-*/routes": ["./packages/plugin-app-*/src/routes"],
-			"@Osmora-Mails/plugin-app-*/pages": ["./packages/plugin-app-*/src/pages"],
-			"@Osmora-Mails/plugin-*": ["./packages/plugin-*/src/index"],
+			"@osmoramails/plugin-*/ui": ["./packages/plugin-*/src/ui"],
+			"@osmoramails/plugin-*/driver": ["./packages/plugin-*/src/driver"],
+			"@osmoramails/plugin-*/mail": ["./packages/plugin-*/src/mail"],
+			"@osmoramails/plugin-*/platform": ["./packages/plugin-*/src/platform"],
+			"@osmoramails/plugin-sdk": ["./src/plugins/sdk/index"],
+			"@osmoramails/plugin-sdk/host/*": ["./src/plugins/sdk/host/*"],
+			"@osmoramails/plugin-sdk/*": ["./src/plugins/sdk/*"],
+			"@osmoramails/plugin-app-*/routes": ["./packages/plugin-app-*/src/routes"],
+			"@osmoramails/plugin-app-*/pages": ["./packages/plugin-app-*/src/pages"],
+			"@osmoramails/plugin-*": ["./packages/plugin-*/src/index"],
 			"@/*": ["./src/*"]
 		},
 		"types": [

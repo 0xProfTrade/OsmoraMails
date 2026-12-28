@@ -1,4 +1,4 @@
-import type { SetupCheckResult } from "@Osmora-Mails/plugin-sdk";
+import type { SetupCheckResult } from "@osmoramails/plugin-sdk";
 import type { CatalogPlugin, PluginSaveStatus } from "@/lib/plugins/list-types";
 import type { UpdateStatus } from "./versions";
 import type { ReleaseAssessment } from "@/lib/plugins/releases-utils";

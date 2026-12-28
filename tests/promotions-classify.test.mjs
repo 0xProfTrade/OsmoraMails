@@ -62,9 +62,9 @@ async function fixture(t, { migrate = true } = {}) {
 		INSERT INTO domains (id, user_id, hostname, zone_id, status, created_at) VALUES ('one', 'admin', 'one.test', 'zone-one', 'active', 1);
 		INSERT INTO mailboxes (id, user_id, domain_id, local_part, created_at) VALUES ('box', 'admin', 'one', 'me', 1);
 	`);
-	const env = { DB: database, Osmora-Mails_RUNTIME: "node" };
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	const env = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	return { db: m.getDb(env), raw: database.db };
 }
 

@@ -74,11 +74,11 @@ function setup({ env = {}, user = null, provider = idp } = {}) {
 		logins: [],
 		env: {
 			APP_URL: ORIGIN,
-			0xProfTrade_OIDC_ISSUER: provider.issuer,
-			0xProfTrade_OIDC_CLIENT_ID: provider.clientId,
-			0xProfTrade_OIDC_CLIENT_SECRET: provider.clientSecret,
-			0xProfTrade_OIDC_LABEL: "Acme ID",
-			0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+			OSMORA_MAILS_OIDC_ISSUER: provider.issuer,
+			OSMORA_MAILS_OIDC_CLIENT_ID: provider.clientId,
+			OSMORA_MAILS_OIDC_CLIENT_SECRET: provider.clientSecret,
+			OSMORA_MAILS_OIDC_LABEL: "Acme ID",
+			OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
 			...env,
 		},
 	});
@@ -219,8 +219,8 @@ test("start redirects to the IdP with state, nonce, an S256 challenge and the bi
 	assert.equal(location.searchParams.get("code_challenge"), createHash("sha256").update(row.code_verifier).digest("base64url"));
 });
 
-test("with 0xProfTrade_OIDC_ISSUER unset, or the client secret missing, every OIDC route answers 404", async () => {
-	for (const env of [{ 0xProfTrade_OIDC_ISSUER: undefined }, { 0xProfTrade_OIDC_CLIENT_SECRET: undefined }]) {
+test("with OSMORA_MAILS_OIDC_ISSUER unset, or the client secret missing, every OIDC route answers 404", async () => {
+	for (const env of [{ OSMORA_MAILS_OIDC_ISSUER: undefined }, { OSMORA_MAILS_OIDC_CLIENT_SECRET: undefined }]) {
 		setup({ env });
 		assert.equal((await begin()).res.status, 404);
 		assert.equal((await begin({ purpose: "link" })).res.status, 404);

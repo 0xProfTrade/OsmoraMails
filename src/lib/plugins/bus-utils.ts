@@ -1,4 +1,4 @@
-import type { HookEvents, HookName, PluginContext, PluginDefinition } from "@Osmora-Mails/plugin-sdk";
+import type { HookEvents, HookName, PluginContext, PluginDefinition } from "@osmoramails/plugin-sdk";
 
 export const DEFAULT_HOOK_TIMEOUT_MS = 2000;
 export const MAX_HOOK_TIMEOUT_MS = 30_000;

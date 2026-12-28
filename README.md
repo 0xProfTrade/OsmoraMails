@@ -3,7 +3,7 @@
 
 # Osmora-Mails
 
-_(previously 0xProfTrade/Osmora-Mails)_
+_(previously 0xProfTrade/OsmoraMails)_
 
 Osmora-Mails is a self-hosted alternative to Google Workspace, deploy to Cloudflare, Vercel or Docker. Comes with apps like **Email** with custom domains, **Calendar, Drive, Booking, Calls** with **built-in AI agents**. Or use [skills](#skills) to create your own apps and features
 
@@ -47,14 +47,14 @@ Below are apps and plugins available
 
 | App | What you get |
 | --- | --- |
-| [Email](https://github.com/0xProfTrade/plugin-app-email) | Personal or shared mailboxes on your domain, with access you control. |
-| [Calendar](https://github.com/0xProfTrade/plugin-app-calendar) | Repeating events with time zones. Attendees get email invitations. |
-| [Contacts](https://github.com/0xProfTrade/plugin-app-contacts) | An address book that fills itself from your mail. |
-| [Booking](https://github.com/0xProfTrade/plugin-app-booking) | A public link so anyone can book a free time on your calendar. |
-| [Drive](https://github.com/0xProfTrade/plugin-app-drive) | Store and share files. |
-| [Video calls](https://github.com/0xProfTrade/plugin-app-calls) | Add a meeting link to any event. |
-| [Launcher](https://github.com/0xProfTrade/plugin-app-launcher) | One home screen for all your apps. |
-| [Email accounts](https://github.com/0xProfTrade/plugin-email-client) | Add Gmail or any other IMAP/SMTP email and use it in your inbox. |
+| [Email](https://github.com/Osmora-Capital/plugin-app-email) | Personal or shared mailboxes on your domain, with access you control. |
+| [Calendar](https://github.com/Osmora-Capital/plugin-app-calendar) | Repeating events with time zones. Attendees get email invitations. |
+| [Contacts](https://github.com/Osmora-Capital/plugin-app-contacts) | An address book that fills itself from your mail. |
+| [Booking](https://github.com/Osmora-Capital/plugin-app-booking) | A public link so anyone can book a free time on your calendar. |
+| [Drive](https://github.com/Osmora-Capital/plugin-app-drive) | Store and share files. |
+| [Video calls](https://github.com/Osmora-Capital/plugin-app-calls) | Add a meeting link to any event. |
+| [Launcher](https://github.com/Osmora-Capital/plugin-app-launcher) | One home screen for all your apps. |
+| [Email accounts](https://github.com/Osmora-Capital/plugin-email-client) | Add Gmail or any other IMAP/SMTP email and use it in your inbox. |
 
 </details>
 
@@ -65,11 +65,11 @@ Plugins add to Osmora-Mails. Turn them on or off in Admin.
 
 | Type | Available |
 | --- | --- |
-| Send and receive mail | [Cloudflare Email](https://github.com/0xProfTrade/plugin-email-cloudflare), [Resend](https://github.com/0xProfTrade/plugin-email-resend), [Amazon SES](https://github.com/0xProfTrade/plugin-email-ses), [SMTP](https://github.com/0xProfTrade/plugin-email-smtp), [IMAP](https://github.com/0xProfTrade/plugin-email-imap) |
-| Email extras | [Read receipts](https://github.com/0xProfTrade/plugin-email-tracking), [conversation notes](https://github.com/0xProfTrade/plugin-email-notes), [unified inbox](https://github.com/0xProfTrade/plugin-email-unified-inbox) |
-| Databases | [Cloudflare D1](https://github.com/0xProfTrade/plugin-db-d1) (default), [PostgreSQL](https://github.com/0xProfTrade/plugin-db-postgres) ([postgres.js](https://github.com/0xProfTrade/plugin-db-postgres-js)), [MySQL](https://github.com/0xProfTrade/plugin-db-mysql), [Neon](https://github.com/0xProfTrade/plugin-db-neon), [PlanetScale](https://github.com/0xProfTrade/plugin-db-planetscale), [Turso / libSQL](https://github.com/0xProfTrade/plugin-db-libsql), [PGlite](https://github.com/0xProfTrade/plugin-db-pglite). Works with Supabase, TiDB and more ([databases](docs/databases.md)). |
-| File storage | [Cloudflare R2](https://github.com/0xProfTrade/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3) |
-| Video calls | [Cloudflare Realtime](https://github.com/0xProfTrade/plugin-calls-cloudflare), [Jitsi Meet](https://github.com/0xProfTrade/plugin-calls-jitsi) |
+| Send and receive mail | [Cloudflare Email](https://github.com/Osmora-Capital/plugin-email-cloudflare), [Resend](https://github.com/Osmora-Capital/plugin-email-resend), [Amazon SES](https://github.com/Osmora-Capital/plugin-email-ses), [SMTP](https://github.com/Osmora-Capital/plugin-email-smtp), [IMAP](https://github.com/Osmora-Capital/plugin-email-imap) |
+| Email extras | [Read receipts](https://github.com/Osmora-Capital/plugin-email-tracking), [conversation notes](https://github.com/Osmora-Capital/plugin-email-notes), [unified inbox](https://github.com/Osmora-Capital/plugin-email-unified-inbox) |
+| Databases | [Cloudflare D1](https://github.com/Osmora-Capital/plugin-db-d1) (default), [PostgreSQL](https://github.com/Osmora-Capital/plugin-db-postgres) ([postgres.js](https://github.com/Osmora-Capital/plugin-db-postgres-js)), [MySQL](https://github.com/Osmora-Capital/plugin-db-mysql), [Neon](https://github.com/Osmora-Capital/plugin-db-neon), [PlanetScale](https://github.com/Osmora-Capital/plugin-db-planetscale), [Turso / libSQL](https://github.com/Osmora-Capital/plugin-db-libsql), [PGlite](https://github.com/Osmora-Capital/plugin-db-pglite). Works with Supabase, TiDB and more ([databases](docs/databases.md)). |
+| File storage | [Cloudflare R2](https://github.com/Osmora-Capital/plugin-storage-r2) (default), [Backblaze B2](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), [AWS S3](docs/deployment.md#object-storage-r2-backblaze-b2-or-aws-s3) |
+| Video calls | [Cloudflare Realtime](https://github.com/Osmora-Capital/plugin-calls-cloudflare), [Jitsi Meet](https://github.com/Osmora-Capital/plugin-calls-jitsi) |
 
 </details>
 
@@ -89,7 +89,7 @@ You need:
 
 Steps:
 
-1. Click the button below. Keep the app name `Osmora-Mails`, or the app breaks.
+1. Click the button below. Use `osmora-mails` for the Worker so its self-reference and Email Routing target match.
 2. Add your `CF_TOKEN` when asked.
 3. Open the app at `/setup` and create your admin account.
 4. Add a domain from the same Cloudflare account.
@@ -126,7 +126,7 @@ Next: [Vercel guide](docs/deploy-vercel.md).
 Runs as one container on any server, with SQLite and local files.
 
 ```bash
-git clone https://github.com/0xProfTrade/Osmora-Mails && cd Osmora-Mails
+git clone https://github.com/0xProfTrade/OsmoraMails && cd OsmoraMails
 cp .env.docker.example .env.docker
 docker compose up -d --build
 ```
@@ -143,7 +143,7 @@ Next: [self-hosting guide](docs/deploy-docker.md).
 Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
 
 ```text
-Install Osmora-Mails for me from https://github.com/0xProfTrade/Osmora-Mails.
+Install Osmora-Mails for me from https://github.com/0xProfTrade/OsmoraMails.
 
 1. Read README.md and the guides in docs/ first.
 2. Ask me these, one at a time. Offer the default (first option) and let me choose:
@@ -158,7 +158,7 @@ Install Osmora-Mails for me from https://github.com/0xProfTrade/Osmora-Mails.
    in docs/deploy-cloudflare.md) and a runtime token for CF_TOKEN (use the "Create it
    here" link in the README). Ask me to paste them using a secret input, then fill
    them in yourself. Never print them, commit them, or pass them as command arguments.
-4. Deploy with my choices. Keep the Worker name exactly "Osmora-Mails" on Cloudflare.
+4. Deploy with my choices. Keep the Worker name exactly "osmora-mails" on Cloudflare.
    Do not run remote database migrations yourself. The /setup page does that.
 5. Give me the app URL and anything I still need to do. I will open /setup, create
    the admin account and connect my domain.

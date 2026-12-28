@@ -46,7 +46,7 @@ export function parsePluginIndex(data: unknown): Map<string, PluginIndexEntry> |
 				version,
 				publishedAt: text(item.publishedAt, 40),
 				notes: text(item.notes, 4000) ?? "",
-				Osmora-Mails: text(item.Osmora-Mails, 60),
+				"Osmora-Mails": text(item.osmoramails ?? item["Osmora-Mails"], 60),
 				sdk: text(item.sdk, 60),
 				requires: dependencyMap(item.requires),
 				oldNames: list(item.oldNames, (name) => ID.test(name) && name !== id, 20),

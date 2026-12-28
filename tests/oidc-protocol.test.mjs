@@ -249,7 +249,7 @@ async function withSlashIssuer(fn) {
 	}
 }
 const configuredAs = (provider, issuer) =>
-	oidc.getOidcConfig({ 0xProfTrade_OIDC_ISSUER: issuer, 0xProfTrade_OIDC_CLIENT_ID: provider.clientId, 0xProfTrade_OIDC_CLIENT_SECRET: provider.clientSecret, 0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}' });
+	oidc.getOidcConfig({ OSMORA_MAILS_OIDC_ISSUER: issuer, OSMORA_MAILS_OIDC_CLIENT_ID: provider.clientId, OSMORA_MAILS_OIDC_CLIENT_SECRET: provider.clientSecret, OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}' });
 
 test("issuer with a trailing slash, configured with it: a token that carries it verifies, and the identity key has no slash", () =>
 	withSlashIssuer(async (provider) => {

@@ -18,10 +18,10 @@ export async function planPluginDownloads({ entries, checkouts, configText, requ
 			const config = JSON.parse(configText);
 			if (config.plugins[entry.key] !== entry.version) throw error;
 			const folder = checkouts.get(entry.id);
-			const choice = await choose(`Plugin ${entry.id} has different versions in your checkout and Osmora-Mails.config.json.`, [
+			const choice = await choose(`Plugin ${entry.id} has different versions in your checkout and osmoramails.config.json.`, [
 				"Do nothing",
 				`Use v${checkout} (as installed version)`,
-				`Update to v${entry.version} (as configured in Osmora-Mails.config.json)`,
+				`Update to v${entry.version} (as configured in osmoramails.config.json)`,
 			]);
 			if (choice === 0) throw error;
 			if (choice === 1) {
@@ -51,19 +51,19 @@ function updatePin(text, config, key, version) {
 		const updated = text.slice(0, end - property[1].length) + JSON.stringify(version) + text.slice(end);
 		if (isDeepStrictEqual(JSON.parse(updated), expected)) return updated;
 	}
-	throw new Error(`Could not update the ${key} version in Osmora-Mails.config.json.`);
+	throw new Error(`Could not update the ${key} version in osmoramails.config.json.`);
 }
 
 export function savePluginPinChoices(listPath, original, updated) {
 	const file = realpathSync(listPath);
-	if (readFileSync(file, "utf8") !== original) throw new Error("Osmora-Mails.config.json changed during plugin selection. Run the command again.");
+	if (readFileSync(file, "utf8") !== original) throw new Error("osmoramails.config.json changed during plugin selection. Run the command again.");
 	if (original === updated) return;
 	const staging = mkdtempSync(join(dirname(file), ".Osmora-Mails-config-"));
 	try {
 		const next = join(staging, "config.json");
 		writeFileSync(next, updated);
 		chmodSync(next, statSync(file).mode & 0o777);
-		if (readFileSync(file, "utf8") !== original) throw new Error("Osmora-Mails.config.json changed during plugin selection. Run the command again.");
+		if (readFileSync(file, "utf8") !== original) throw new Error("osmoramails.config.json changed during plugin selection. Run the command again.");
 		renameSync(next, file);
 	} finally {
 		rmSync(staging, { recursive: true, force: true });

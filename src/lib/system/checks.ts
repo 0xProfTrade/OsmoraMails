@@ -1,6 +1,6 @@
 import { isEmailAppOn } from "@/lib/apps/mail-app";
 import { listCleanupFailures } from "@/lib/apps/registers";
-import type { SetupCheckResult } from "@Osmora-Mails/plugin-sdk";
+import type { SetupCheckResult } from "@osmoramails/plugin-sdk";
 import { ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { createMailHost } from "@/lib/mail-connectors/host";

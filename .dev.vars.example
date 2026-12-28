@@ -38,12 +38,12 @@ CF_TOKEN=your_api_token_with_zone_email_permissions
 # S3_SECRET_ACCESS_KEY=your_secret_access_key
 
 # Saved passwords of added email accounts (16+ characters).
-# Osmora-Mails_ENCRYPTION_KEY=
+# OSMORA_MAILS_ENCRYPTION_KEY=
 
-# Single sign-on through any OpenID Connect provider (off unless 0xProfTrade_OIDC_ISSUER is set).
-# 0xProfTrade_OIDC_ISSUER=https://idp.example.com/realms/main
-# 0xProfTrade_OIDC_CLIENT_ID=Osmora-Mails
-# 0xProfTrade_OIDC_CLIENT_SECRET=
-# 0xProfTrade_OIDC_LABEL=SSO
-# 0xProfTrade_OIDC_REQUIRED_CLAIMS=
-# 0xProfTrade_PASSWORD_LOGIN=
+# Single sign-on through any OpenID Connect provider (off unless OSMORA_MAILS_OIDC_ISSUER is set).
+# OSMORA_MAILS_OIDC_ISSUER=https://idp.example.com/realms/main
+# OSMORA_MAILS_OIDC_CLIENT_ID=Osmora-Mails
+# OSMORA_MAILS_OIDC_CLIENT_SECRET=
+# OSMORA_MAILS_OIDC_LABEL=SSO
+# OSMORA_MAILS_OIDC_REQUIRED_CLAIMS=
+# OSMORA_MAILS_PASSWORD_LOGIN=

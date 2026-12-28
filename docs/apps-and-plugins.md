@@ -1,10 +1,10 @@
 # Apps and plugins
 
-Osmora-Mails is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`0xProfTrade/plugin-<id>`) and is downloaded when Osmora-Mails is built; see [Releasing a plugin](releasing-a-plugin.md).
+Osmora-Mails is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others. Each lives in its own repository (`Osmora-Capital/plugin-<id>`) and is downloaded when Osmora-Mails is built; see [Releasing a plugin](releasing-a-plugin.md).
 
 ## Your own app
 
-Any app works by being listed in `Osmora-Mails.config.json` and built again. It brings its own name, icon and address in its `package.json`; the menu, the page and its API are made from that, with nothing added inside Osmora-Mails. How to write one: [Releasing a plugin](releasing-a-plugin.md#an-app-with-its-own-page-and-menu-entry).
+Any app works by being listed in `osmoramails.config.json` and built again. It brings its own name, icon and address in its `package.json`; the menu, the page and its API are made from that, with nothing added inside Osmora-Mails. How to write one: [Releasing a plugin](releasing-a-plugin.md#an-app-with-its-own-page-and-menu-entry).
 
 ## Admin → System
 
@@ -20,7 +20,7 @@ Refused with a reason: switching off or removing the last app that is on, an app
 
 Tick one or more plugins on the Installed, Updates or Library tab and use **Actions** to install, update, remove, turn on or turn off all of them. Install, update and remove are one save and one deploy, after a confirmation that shows what else is needed and what does not fit; turn on and off apply at once. The screen shows **Deploying** until the new build is live. How a save works, renames and the plugin list: [Releasing a plugin](releasing-a-plugin.md#install-update-and-remove-admin--system).
 
-Removing an app takes it out of `Osmora-Mails.config.json`. An app with data asks whether to keep it (default) or delete it; data is deleted only after the save succeeded. The saved list is final: the background job only adds a database, sending, receiving or provider plugin that is in use and missing from the file (never an app or a feature). If the new build goes live before a requested data deletion ran, Admin → System says which data was kept; use **Remove data** to delete it. If a deploy does not come within 15 minutes, **Undo this change** puts the list back as it was (deleted data does not come back).
+Removing an app takes it out of `osmoramails.config.json`. An app with data asks whether to keep it (default) or delete it; data is deleted only after the save succeeded. The saved list is final: the background job only adds a database, sending, receiving or provider plugin that is in use and missing from the file (never an app or a feature). If the new build goes live before a requested data deletion ran, Admin → System says which data was kept; use **Remove data** to delete it. If a deploy does not come within 15 minutes, **Undo this change** puts the list back as it was (deleted data does not come back).
 
 ## Admin → System
 
@@ -42,7 +42,7 @@ With the Email app **off**:
 
 ## Where people land after sign-in
 
-`"entry"` in `Osmora-Mails.config.json` names the app to open first (default `"app-email"`; a change needs a redeploy). When that app is off for the account: the inbox when Email is on; otherwise the first app that is on for it, in menu order; otherwise a small page that says no app is available and offers sign out. The installed web app opens `/` and follows the same rule.
+`"entry"` in `osmoramails.config.json` names the app to open first (default `"app-email"`; a change needs a redeploy). When that app is off for the account: the inbox when Email is on; otherwise the first app that is on for it, in menu order; otherwise a small page that says no app is available and offers sign out. The installed web app opens `/` and follows the same rule.
 
 ## Booking without Calendar
 

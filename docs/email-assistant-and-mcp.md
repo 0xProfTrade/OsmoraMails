@@ -139,7 +139,7 @@ The chat assistant can use remote MCP servers (Streamable HTTP, public `https://
    npx wrangler secret put MCP_ENCRYPTION_KEY
    ```
 
-Without `MCP_ENCRYPTION_KEY`, Osmora-Mails uses `Osmora-Mails_ENCRYPTION_KEY` when it is set.
+Without `MCP_ENCRYPTION_KEY`, Osmora-Mails uses `OSMORA_MAILS_ENCRYPTION_KEY` when it is set.
 
    Self-hosted or Vercel: set an environment variable.
 

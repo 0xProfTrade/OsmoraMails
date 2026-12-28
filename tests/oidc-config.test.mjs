@@ -30,7 +30,7 @@ const { getOidcConfig, withIssuerScheme, isAllowedIdpUrl, isPasswordLoginEnabled
 	pathToFileURL(outfile).href
 );
 
-const good = { 0xProfTrade_OIDC_ISSUER: "https://kc.test/realms/h", 0xProfTrade_OIDC_CLIENT_ID: "mf", 0xProfTrade_OIDC_CLIENT_SECRET: "s" };
+const good = { OSMORA_MAILS_OIDC_ISSUER: "https://kc.test/realms/h", OSMORA_MAILS_OIDC_CLIENT_ID: "mf", OSMORA_MAILS_OIDC_CLIENT_SECRET: "s" };
 
 /** Run fn with console.warn captured; returns the warning lines. */
 function captureWarnings(fn) {
@@ -47,17 +47,17 @@ function captureWarnings(fn) {
 
 test("OIDC is off without an issuer", () => {
 	assert.equal(getOidcConfig({}), null);
-	assert.equal(getOidcConfig({ 0xProfTrade_OIDC_ISSUER: "   ", 0xProfTrade_OIDC_CLIENT_ID: "mf", 0xProfTrade_OIDC_CLIENT_SECRET: "s" }), null);
+	assert.equal(getOidcConfig({ OSMORA_MAILS_OIDC_ISSUER: "   ", OSMORA_MAILS_OIDC_CLIENT_ID: "mf", OSMORA_MAILS_OIDC_CLIENT_SECRET: "s" }), null);
 });
 
 test("a complete configuration is normalised", () =>
 	assert.deepEqual(
 		getOidcConfig({
-			0xProfTrade_OIDC_ISSUER: " https://kc.test/realms/h/ ",
-			0xProfTrade_OIDC_CLIENT_ID: "mf",
-			0xProfTrade_OIDC_CLIENT_SECRET: "s",
-			0xProfTrade_OIDC_LABEL: " Acme ID ",
-			0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github","n":1,"b":true}',
+			OSMORA_MAILS_OIDC_ISSUER: " https://kc.test/realms/h/ ",
+			OSMORA_MAILS_OIDC_CLIENT_ID: "mf",
+			OSMORA_MAILS_OIDC_CLIENT_SECRET: "s",
+			OSMORA_MAILS_OIDC_LABEL: " Acme ID ",
+			OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"idp":"github","n":1,"b":true}',
 		}),
 		{
 			issuer: "https://kc.test/realms/h",
@@ -70,9 +70,9 @@ test("a complete configuration is normalised", () =>
 
 test("the label defaults to SSO and is capped", () => {
 	assert.equal(getOidcConfig(good).label, "SSO");
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_LABEL: "   " }).label, "SSO");
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_LABEL: "a".repeat(80) }).label, "a".repeat(40));
-	const astral = getOidcConfig({ ...good, 0xProfTrade_OIDC_LABEL: "😀".repeat(60) }).label;
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_LABEL: "   " }).label, "SSO");
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_LABEL: "a".repeat(80) }).label, "a".repeat(40));
+	const astral = getOidcConfig({ ...good, OSMORA_MAILS_OIDC_LABEL: "😀".repeat(60) }).label;
 	assert.equal(Array.from(astral).length, 40);
 	assert.ok(astral.isWellFormed(), "the cap never cuts a surrogate pair");
 	assert.deepEqual(getOidcConfig(good).requiredClaims, {});
@@ -81,21 +81,21 @@ test("the label defaults to SSO and is capped", () => {
 test("every half-set or malformed configuration is off, never weaker", () => {
 	const warnings = captureWarnings(() => {
 		for (const bad of [
-			{ 0xProfTrade_OIDC_ISSUER: "http://kc.example.com" },
-			{ 0xProfTrade_OIDC_ISSUER: "ftp://x" },
-			{ 0xProfTrade_OIDC_CLIENT_ID: "" },
-			{ 0xProfTrade_OIDC_CLIENT_ID: "   " },
-			{ 0xProfTrade_OIDC_CLIENT_SECRET: "" },
-			{ 0xProfTrade_OIDC_CLIENT_SECRET: " \t " },
-			{ 0xProfTrade_OIDC_CLIENT_SECRET: undefined },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: "[1]" },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: "{bad" },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: "null" },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: '"x"' },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"a":{"b":1}}' },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"a":[1]}' },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"a":null}' },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"__proto__":"x"}' },
+			{ OSMORA_MAILS_OIDC_ISSUER: "http://kc.example.com" },
+			{ OSMORA_MAILS_OIDC_ISSUER: "ftp://x" },
+			{ OSMORA_MAILS_OIDC_CLIENT_ID: "" },
+			{ OSMORA_MAILS_OIDC_CLIENT_ID: "   " },
+			{ OSMORA_MAILS_OIDC_CLIENT_SECRET: "" },
+			{ OSMORA_MAILS_OIDC_CLIENT_SECRET: " \t " },
+			{ OSMORA_MAILS_OIDC_CLIENT_SECRET: undefined },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: "[1]" },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: "{bad" },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: "null" },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '"x"' },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"a":{"b":1}}' },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"a":[1]}' },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"a":null}' },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"__proto__":"x"}' },
 		])
 			assert.equal(getOidcConfig({ ...good, ...bad }), null, JSON.stringify(bad));
 	});
@@ -104,9 +104,9 @@ test("every half-set or malformed configuration is off, never weaker", () => {
 });
 
 test("a loopback http issuer is allowed", () => {
-	assert.ok(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "http://127.0.0.1:8080/realms/t" }));
-	assert.ok(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "http://localhost:8080" }));
-	assert.ok(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "http://[::1]:8080" }));
+	assert.ok(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "http://127.0.0.1:8080/realms/t" }));
+	assert.ok(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "http://localhost:8080" }));
+	assert.ok(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "http://[::1]:8080" }));
 });
 
 test("isAllowedIdpUrl accepts https and loopback http only", () => {
@@ -121,7 +121,7 @@ test("isAllowedIdpUrl accepts https and loopback http only", () => {
 test("a repeated identical bad configuration warns exactly once", async () => {
 	// A fresh module instance so the process-wide warning memory starts empty.
 	const fresh = await import(`${pathToFileURL(outfile).href}?fresh=once`);
-	const bad = { ...good, 0xProfTrade_OIDC_ISSUER: "http://kc.example.com" };
+	const bad = { ...good, OSMORA_MAILS_OIDC_ISSUER: "http://kc.example.com" };
 	const warnings = captureWarnings(() => {
 		for (let i = 0; i < 5; i++) assert.equal(fresh.getOidcConfig(bad), null);
 	});
@@ -134,13 +134,13 @@ test("warnings never contain the client secret or the required claims", async ()
 	const claim = "CLAIM-VALUE-7c1d";
 	const warnings = captureWarnings(() => {
 		for (const bad of [
-			{ 0xProfTrade_OIDC_ISSUER: "http://kc.example.com" },
-			{ 0xProfTrade_OIDC_CLIENT_ID: "" },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: `{"a":{"b":"${claim}"}}` },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: `{${claim}` },
-			{ 0xProfTrade_OIDC_REQUIRED_CLAIMS: `["${claim}"]` },
+			{ OSMORA_MAILS_OIDC_ISSUER: "http://kc.example.com" },
+			{ OSMORA_MAILS_OIDC_CLIENT_ID: "" },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: `{"a":{"b":"${claim}"}}` },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: `{${claim}` },
+			{ OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: `["${claim}"]` },
 		])
-			assert.equal(fresh.getOidcConfig({ ...good, 0xProfTrade_OIDC_CLIENT_SECRET: secret, ...bad }), null);
+			assert.equal(fresh.getOidcConfig({ ...good, OSMORA_MAILS_OIDC_CLIENT_SECRET: secret, ...bad }), null);
 	});
 	assert.ok(warnings.length >= 3);
 	for (const line of warnings) {
@@ -149,7 +149,7 @@ test("warnings never contain the client secret or the required claims", async ()
 	}
 });
 
-test("0xProfTrade_PASSWORD_LOGIN is off only for 'off'", () => {
+test("OSMORA_MAILS_PASSWORD_LOGIN is off only for 'off'", () => {
 	for (const [v, on] of [
 		[undefined, true],
 		["", true],
@@ -158,7 +158,7 @@ test("0xProfTrade_PASSWORD_LOGIN is off only for 'off'", () => {
 		["off", false],
 		[" OFF ", false],
 	])
-		assert.equal(isPasswordLoginEnabled({ 0xProfTrade_PASSWORD_LOGIN: v }), on, String(v));
+		assert.equal(isPasswordLoginEnabled({ OSMORA_MAILS_PASSWORD_LOGIN: v }), on, String(v));
 });
 
 test("the new step-up actions and error codes exist", () => {
@@ -168,26 +168,26 @@ test("the new step-up actions and error codes exist", () => {
 });
 
 test("a bare host gets https, a bare loopback host gets http, a full address is kept", () => {
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "tenant.auth0.com" })?.issuer, "https://tenant.auth0.com");
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "  kc.example.com/realms/h/ " })?.issuer, "https://kc.example.com/realms/h");
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "localhost:8080/realms/t" })?.issuer, "http://localhost:8080/realms/t");
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "tenant.auth0.com" })?.issuer, "https://tenant.auth0.com");
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "  kc.example.com/realms/h/ " })?.issuer, "https://kc.example.com/realms/h");
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "localhost:8080/realms/t" })?.issuer, "http://localhost:8080/realms/t");
 	assert.equal(withIssuerScheme("https://a.test"), "https://a.test");
 	assert.equal(withIssuerScheme("http://a.test"), "http://a.test");
-	assert.equal(getOidcConfig({ ...good, 0xProfTrade_OIDC_ISSUER: "http://kc.example.com" }), null, "plain http stays refused");
+	assert.equal(getOidcConfig({ ...good, OSMORA_MAILS_OIDC_ISSUER: "http://kc.example.com" }), null, "plain http stays refused");
 });
 
-test("the older names without the 0xProfTrade_ prefix work as a fallback, and the prefixed ones win", () => {
+test("the older names without the OSMORA_MAILS_ prefix work as a fallback, and the prefixed ones win", () => {
 	const old = { OIDC_ISSUER: "https://old.example", OIDC_CLIENT_ID: "old-id", OIDC_CLIENT_SECRET: "old-secret", OIDC_LABEL: "Old" };
 	assert.deepEqual(
 		{ issuer: getOidcConfig(old).issuer, clientId: getOidcConfig(old).clientId, label: getOidcConfig(old).label },
 		{ issuer: "https://old.example", clientId: "old-id", label: "Old" },
 	);
-	const both = getOidcConfig({ ...old, 0xProfTrade_OIDC_ISSUER: "https://new.example", 0xProfTrade_OIDC_CLIENT_ID: "new-id", 0xProfTrade_OIDC_CLIENT_SECRET: "new-secret" });
+	const both = getOidcConfig({ ...old, OSMORA_MAILS_OIDC_ISSUER: "https://new.example", OSMORA_MAILS_OIDC_CLIENT_ID: "new-id", OSMORA_MAILS_OIDC_CLIENT_SECRET: "new-secret" });
 	assert.equal(both.issuer, "https://new.example");
 	assert.equal(both.clientId, "new-id");
 	assert.equal(both.label, "Old", "a prefixed name left unset falls back one by one");
-	const blank = getOidcConfig({ ...old, 0xProfTrade_OIDC_ISSUER: "  " });
+	const blank = getOidcConfig({ ...old, OSMORA_MAILS_OIDC_ISSUER: "  " });
 	assert.equal(blank.issuer, "https://old.example", "an empty prefixed value counts as unset");
 	assert.equal(isPasswordLoginEnabled({ PASSWORD_LOGIN: "off" }), false);
-	assert.equal(isPasswordLoginEnabled({ PASSWORD_LOGIN: "off", 0xProfTrade_PASSWORD_LOGIN: "on" }), true);
+	assert.equal(isPasswordLoginEnabled({ PASSWORD_LOGIN: "off", OSMORA_MAILS_PASSWORD_LOGIN: "on" }), true);
 });

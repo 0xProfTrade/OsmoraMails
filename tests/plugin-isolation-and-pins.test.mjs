@@ -4,25 +4,53 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
-import { importViolation, parseListFile, parsePinnedPlugins, pluginDownloads, validateListVersions, validateSdkRanges } from "../scripts/resolve-plugins-utils.mjs";
+import { buildPluginList, DEFAULT_PLUGINS, importViolation, parseListFile, parsePinnedPlugins, pluginDownloads, pluginListPath, validateListVersions, validateSdkRanges } from "../scripts/resolve-plugins-utils.mjs";
 import { fetchPinnedPlugins, linkPlugins } from "../scripts/fetch-plugins-utils.mjs";
 
 const scratch = mkdtempSync(join(tmpdir(), "Osmora-Mails-pins-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
-const app = { dependencies: [], inside: false, app: true, coreDependencies: ["zod"], own: "@Osmora-Mails/plugin-app-x" };
+test("only the old complete starter template migrates to the public provider tags", () => {
+	const plugins = Object.fromEntries(Object.entries(DEFAULT_PLUGINS).map(([id, version]) =>
+		[id, version === "1.0.1" && id !== "email-tracking" ? "1.0.0" : version]));
+	const text = JSON.stringify({ entry: "app-launcher", plugins });
+	const pins = pluginDownloads(buildPluginList(text).entries, new Map());
+	assert.equal(Object.keys(pins).length, 24);
+	assert.deepEqual(pins["db-d1"], { repo: "Osmora-Capital/plugin-db-d1", version: "1.0.1" });
+	for (const id of ["calls-jitsi", "email-imap", "email-smtp"]) assert.ok(!(id in pins));
+	assert.equal(parseListFile(text).entries.find(e => e.id === "db-d1").version, "1.0.0");
+	assert.equal(buildPluginList('{"plugins":{"db-d1":"1.0.0"}}').entries[0].version, "1.0.0");
+});
+
+test("the build uses legacy pins only when the installation has no current list", () => {
+	const root = mkdtempSync(join(scratch, "pins-"));
+	const current = pluginListPath(root);
+	const legacy = join(root, "mailflare.config.json");
+	writeFileSync(legacy, "{}");
+	assert.equal(pluginListPath(root), legacy);
+	writeFileSync(current, "{}");
+	assert.equal(pluginListPath(root), current);
+});
+
+test("existing SDK imports remain valid without relaxing app isolation", () => {
+	const options = { app: true, isolated: true, dependencies: [] };
+	assert.equal(importViolation("@Osmora-Mails/plugin-sdk/ui", options), null);
+	assert.match(importViolation("@Osmora-Mails/plugin-app-other/ui", options), /another app/);
+});
+
+const app = { dependencies: [], inside: false, app: true, coreDependencies: ["zod"], own: "@osmoramails/plugin-app-x" };
 
 test("an isolated app may use the SDK only: no core code, no other app", () => {
 	assert.equal(importViolation("@/lib/ids", { ...app, isolated: false }), null, "apps not yet moved still use the system layer");
 	assert.match(importViolation("@/lib/ids", { ...app, isolated: true }), /isolated app uses the plugin SDK only/);
-	assert.equal(importViolation("@Osmora-Mails/plugin-sdk", { ...app, isolated: true }), null);
+	assert.equal(importViolation("@osmoramails/plugin-sdk", { ...app, isolated: true }), null);
 	assert.equal(importViolation("./local", { ...app, isolated: true, inside: true }), null);
 });
 
 test("no app imports another app, isolated or not; its own package name is fine", () => {
-	assert.match(importViolation("@Osmora-Mails/plugin-app-calendar", app), /another app/);
-	assert.match(importViolation("@Osmora-Mails/plugin-app-calendar/routes", { ...app, isolated: true }), /another app/);
-	assert.equal(importViolation("@Osmora-Mails/plugin-app-x/routes", { ...app, dependencies: ["@Osmora-Mails/plugin-app-x"] }), null);
+	assert.match(importViolation("@osmoramails/plugin-app-calendar", app), /another app/);
+	assert.match(importViolation("@osmoramails/plugin-app-calendar/routes", { ...app, isolated: true }), /another app/);
+	assert.equal(importViolation("@osmoramails/plugin-app-x/routes", { ...app, dependencies: ["@osmoramails/plugin-app-x"] }), null);
 	assert.match(importViolation("@/lib/ids", { ...app, app: false }), /imports core code/);
 });
 
@@ -69,7 +97,7 @@ function makeRepository(base, name, versions, id = "app-demo") {
 	const git = (...args) => execFileSync("git", args, { cwd: directory, stdio: "ignore", env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.test", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.test" } });
 	git("init", "-q", "-b", "main");
 	for (const version of versions) {
-		writeFileSync(join(directory, "package.json"), JSON.stringify({ name: `@Osmora-Mails/plugin-${id}`, version, Osmora-Mails: { id, kind: "app" } }));
+		writeFileSync(join(directory, "package.json"), JSON.stringify({ name: `@osmoramails/plugin-${id}`, version, "Osmora-Mails": { id, kind: "app" } }));
 		writeFileSync(join(directory, "index.txt"), `release ${version}`);
 		git("add", "-A");
 		git("commit", "-q", "-m", `release ${version}`);
@@ -95,7 +123,7 @@ test("the build fetches each pinned release into packages/, keeps what matches, 
 	assert.deepEqual(fetchPinnedPlugins({ root, pins: {}, base }), { added: [], updated: [] });
 	assert.equal(existsSync(folder), true, "no longer pinned: left in place");
 	const manifest = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
-	writeFileSync(join(folder, "package.json"), JSON.stringify({ ...manifest, Osmora-Mails: { ...manifest.Osmora-Mails, repository: "other/app-demo" } }));
+	writeFileSync(join(folder, "package.json"), JSON.stringify({ ...manifest, "Osmora-Mails": { ...manifest["Osmora-Mails"], repository: "other/app-demo" } }));
 	assert.deepEqual(fetchPinnedPlugins({ root, pins, base }), { added: [], updated: ["app-demo"] }, "same version from another repository");
 	mkdirSync(join(folder, ".git"));
 	assert.deepEqual(fetchPinnedPlugins({ root, pins: { "app-demo": { repo: "acme/app-demo", version: "1.1.0" } }, base }), { added: [], updated: [] }, "your own checkout is never touched");
@@ -115,8 +143,8 @@ test("a tag that holds another plugin or another version is refused and leaves n
 test("downloaded plugins are linked into node_modules, as npm ci ran before they arrived", () => {
 	const root = join(scratch, "linked");
 	mkdirSync(join(root, "packages", "plugin-app-demo"), { recursive: true });
-	writeFileSync(join(root, "packages", "plugin-app-demo", "package.json"), '{"name":"@Osmora-Mails/plugin-app-demo"}');
+	writeFileSync(join(root, "packages", "plugin-app-demo", "package.json"), '{"name":"@osmoramails/plugin-app-demo"}');
 	linkPlugins(root);
 	linkPlugins(root);
-	assert.equal(existsSync(join(root, "node_modules", "@Osmora-Mails", "plugin-app-demo", "package.json")), true);
+	assert.equal(existsSync(join(root, "node_modules", "@osmoramails", "plugin-app-demo", "package.json")), true);
 });

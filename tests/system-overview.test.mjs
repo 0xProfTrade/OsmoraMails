@@ -25,9 +25,9 @@ const { checkCompatibility, updateStatus, isNewer } = await load("versions");
 const { timed, worstStatus } = await load("checks");
 const { fetchUpstream } = await load("upstream");
 
-const email = { id: "app-email", name: "Email", version: "1.2.0", Osmora-Mails: ">=0.5.0", requires: [], uses: [] };
-const resend = { id: "email-resend", name: "Resend", version: "1.0.0", Osmora-Mails: ">=0.1.0", requires: ["app-email"], requiresRanges: { "app-email": "^1.0.0" }, uses: ["app-contacts"], usesRanges: { "app-contacts": "^2.0.0" } };
-const contacts = { id: "app-contacts", name: "Contacts", version: "1.0.0", Osmora-Mails: null, requires: [], uses: [] };
+const email = { id: "app-email", name: "Email", version: "1.2.0", "Osmora-Mails": ">=0.5.0", requires: [], uses: [] };
+const resend = { id: "email-resend", name: "Resend", version: "1.0.0", "Osmora-Mails": ">=0.1.0", requires: ["app-email"], requiresRanges: { "app-email": "^1.0.0" }, uses: ["app-contacts"], usesRanges: { "app-contacts": "^2.0.0" } };
+const contacts = { id: "app-contacts", name: "Contacts", version: "1.0.0", "Osmora-Mails": null, requires: [], uses: [] };
 const all = [email, resend, contacts];
 
 test("compatibility names the item and both versions", () => {
@@ -46,9 +46,9 @@ test("updates say what has to update first", () => {
 	assert.equal(isNewer("1.10.0", "1.9.0"), true);
 	assert.equal(isNewer("1.0.0", "1.0.0"), false);
 	assert.deepEqual(updateStatus(email, undefined, all, "0.5.8", null), { available: null, after: [] });
-	assert.deepEqual(updateStatus(email, { id: "app-email", version: "1.2.0", Osmora-Mails: ">=0.5.0", requires: {} }, all, "0.5.8", null), { available: null, after: [] });
-	assert.deepEqual(updateStatus(email, { id: "app-email", version: "2.0.0", Osmora-Mails: "^0.6.0", requires: {} }, all, "0.5.8", "0.6.0"), { available: "2.0.0", after: ["Osmora-Mails 0.6.0"] });
-	assert.deepEqual(updateStatus(resend, { id: "email-resend", version: "1.1.0", Osmora-Mails: ">=0.1.0", requires: { "app-email": "^2.0.0" } }, all, "0.5.8", null), { available: "1.1.0", after: ["Email ^2.0.0"] });
+	assert.deepEqual(updateStatus(email, { id: "app-email", version: "1.2.0", "Osmora-Mails": ">=0.5.0", requires: {} }, all, "0.5.8", null), { available: null, after: [] });
+	assert.deepEqual(updateStatus(email, { id: "app-email", version: "2.0.0", "Osmora-Mails": "^0.6.0", requires: {} }, all, "0.5.8", "0.6.0"), { available: "2.0.0", after: ["Osmora-Mails 0.6.0"] });
+	assert.deepEqual(updateStatus(resend, { id: "email-resend", version: "1.1.0", "Osmora-Mails": ">=0.1.0", requires: { "app-email": "^2.0.0" } }, all, "0.5.8", null), { available: "1.1.0", after: ["Email ^2.0.0"] });
 });
 
 test("a check that throws or hangs becomes a warning and never rejects", async () => {
@@ -69,12 +69,12 @@ test("upstream reading uses GitHub releases, not the branch, and sends nothing a
 	const urls = [];
 	const fetcher = async (url, init) => {
 		urls.push([url, init]);
-		if (url === "https://api.github.com/repos/0xProfTrade/Osmora-Mails/releases/latest") return Response.json({ tag_name: "v0.6.0" });
+		if (url === "https://api.github.com/repos/0xProfTrade/OsmoraMails/releases/latest") return Response.json({ tag_name: "v0.6.0" });
 		if (url === "https://api.github.com/repos/acme/Osmora-Mails-fancy/releases/latest") return Response.json({ tag_name: "v2.1.0" });
 		if (url === "https://api.github.com/repos/acme/Osmora-Mails-liar/releases/latest") return Response.json({ tag_name: "v3.0.0" });
-		if (url === "https://raw.githubusercontent.com/0xProfTrade/Osmora-Mails/v0.6.0/packages/plugin-app-email/package.json") return Response.json({ version: "1.1.0", Osmora-Mails: { Osmora-Mails: "^0.6.0", requires: ["app-x"] } });
-		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-fancy/v2.1.0/package.json") return Response.json({ version: "2.1.0", Osmora-Mails: { Osmora-Mails: ">=0.5.0" } });
-		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-liar/v3.0.0/package.json") return Response.json({ version: "2.9.0", Osmora-Mails: {} });
+		if (url === "https://raw.githubusercontent.com/0xProfTrade/OsmoraMails/v0.6.0/packages/plugin-app-email/package.json") return Response.json({ version: "1.1.0", "Osmora-Mails": { "Osmora-Mails": "^0.6.0", requires: ["app-x"] } });
+		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-fancy/v2.1.0/package.json") return Response.json({ version: "2.1.0", "Osmora-Mails": { "Osmora-Mails": ">=0.5.0" } });
+		if (url === "https://raw.githubusercontent.com/acme/Osmora-Mails-liar/v3.0.0/package.json") return Response.json({ version: "2.9.0", "Osmora-Mails": {} });
 		return new Response("nope", { status: 404 });
 	};
 	const snapshot = await fetchUpstream([
@@ -87,10 +87,10 @@ test("upstream reading uses GitHub releases, not the branch, and sends nothing a
 	], new Date("2026-12-10T00:00:00Z"), fetcher);
 	assert.equal(snapshot.systemVersion, "0.6.0", "the system version is its latest release, not main's package.json");
 	assert.deepEqual(snapshot.items, [
-		{ id: "app-email", version: "1.1.0", Osmora-Mails: "^0.6.0", requires: { "app-x": "*" } },
-		{ id: "fancy", version: "2.1.0", Osmora-Mails: ">=0.5.0", requires: {} },
+		{ id: "app-email", version: "1.1.0", "Osmora-Mails": "^0.6.0", requires: { "app-x": "*" } },
+		{ id: "fancy", version: "2.1.0", "Osmora-Mails": ">=0.5.0", requires: {} },
 	]);
-	const list = "https://raw.githubusercontent.com/0xProfTrade/extensions/main/extensions.json";
+	const list = "https://raw.githubusercontent.com/Osmora-Capital/extensions/main/extensions.json";
 	assert.ok(urls.every(([url]) => url === list || !url.includes("/main/")), "only the plugin list is read from a branch");
 	assert.ok(urls.every(([url, init]) => /^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//.test(url) && !init.body && !JSON.stringify(init.headers).includes("uthorization")));
 });

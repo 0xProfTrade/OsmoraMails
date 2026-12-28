@@ -3,7 +3,7 @@
  * page (Settings → Import → Google Takeout) does the same in the browser, straight from the Takeout zip.
  *
  *   node scripts/import-gmail-takeout.mjs \
- *     --url https://Osmora-Mails.example.workers.dev \
+ *     --url https://osmora-mails.example.workers.dev \
  *     --mailbox you@example.com \
  *     --file "All mail Including Spam and Trash.mbox"
  *
@@ -15,9 +15,9 @@
  * wins), and mail without either is archived. Unread and Starred carry over. Uploads skip duplicates, so an
  * interrupted run can simply be started again.
  *
- * Sign-in: set Osmora-Mails_TOKEN to a session token (DevTools → Application → Local Storage →
+ * Sign-in: set OSMORA_MAILS_TOKEN to a session token (DevTools → Application → Local Storage →
  * Osmora-Mails-session-token), or pass --email and enter the password (and a 2FA code) when asked.
- * Osmora-Mails_PASSWORD skips the prompt.
+ * OSMORA_MAILS_PASSWORD skips the prompt.
  *
  * Options:
  *   --dry-run               parse the file and print where messages would go
@@ -49,7 +49,7 @@ function prompt(question, { hidden = false } = {}) {
 	});
 }
 
-class Osmora-MailsClient {
+class OsmoraMailsClient {
 	constructor(baseUrl, token) {
 		this.baseUrl = baseUrl.replace(/\/$/, "");
 		this.token = token;
@@ -57,7 +57,7 @@ class Osmora-MailsClient {
 
 	static async signIn(baseUrl, email) {
 		const url = baseUrl.replace(/\/$/, "");
-		const password = process.env.Osmora-Mails_PASSWORD || (await prompt(`Osmora-Mails password for ${email}: `, { hidden: true }));
+		const password = process.env.OSMORA_MAILS_PASSWORD || (await prompt(`Osmora-Mails password for ${email}: `, { hidden: true }));
 		const login = await fetch(`${url}/api/auth/login`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json", Origin: url },
@@ -65,7 +65,7 @@ class Osmora-MailsClient {
 		});
 		let data = await login.json().catch(() => ({}));
 		if (!login.ok) {
-			throw new Error(`Sign-in failed (${login.status}): ${JSON.stringify(data.error ?? data)}. If sign-in uses a captcha, set Osmora-Mails_TOKEN instead.`);
+			throw new Error(`Sign-in failed (${login.status}): ${JSON.stringify(data.error ?? data)}. If sign-in uses a captcha, set OSMORA_MAILS_TOKEN instead.`);
 		}
 		if (data.mfaRequired) {
 			const code = await prompt("Two-factor code: ");
@@ -78,7 +78,7 @@ class Osmora-MailsClient {
 			if (!verify.ok) throw new Error(`Two-factor verification failed (${verify.status}): ${data.error ?? ""}`);
 		}
 		if (!data.token) throw new Error("Sign-in returned no session token");
-		return new Osmora-MailsClient(url, data.token);
+		return new OsmoraMailsClient(url, data.token);
 	}
 
 	async request(path, init = {}) {
@@ -149,7 +149,7 @@ function formatBytes(bytes) {
 async function main() {
 	const { values } = parseArgs({
 		options: {
-			url: { type: "string", default: process.env.Osmora-Mails_URL },
+			url: { type: "string", default: process.env.OSMORA_MAILS_URL },
 			mailbox: { type: "string" },
 			file: { type: "string" },
 			email: { type: "string" },
@@ -169,9 +169,9 @@ async function main() {
 	let mailboxId = null;
 	if (!dryRun) {
 		if (!values.url || !values.mailbox) throw new Error("--url and --mailbox are required");
-		client = process.env.Osmora-Mails_TOKEN
-			? new Osmora-MailsClient(values.url, process.env.Osmora-Mails_TOKEN)
-			: await Osmora-MailsClient.signIn(values.url, values.email ?? values.mailbox);
+		client = process.env.OSMORA_MAILS_TOKEN
+			? new OsmoraMailsClient(values.url, process.env.OSMORA_MAILS_TOKEN)
+			: await OsmoraMailsClient.signIn(values.url, values.email ?? values.mailbox);
 		mailboxId = (await client.findMailbox(values.mailbox)).id;
 		console.log(`Importing ${values.file} (${formatBytes(fileSize)}) into ${values.mailbox} (${mailboxId})`);
 	}

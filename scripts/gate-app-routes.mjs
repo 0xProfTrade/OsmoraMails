@@ -24,9 +24,10 @@ export function ownedRoutes() {
 	const owned = [];
 	for (const directory of pluginDirectories(root).values()) {
 		const manifest = join(directory, "package.json");
-		const { Osmora-Mails } = JSON.parse(readFileSync(manifest, "utf8"));
-		if (Osmora-Mails?.kind !== "app" || !Osmora-Mails.app) continue;
-		for (const route of Osmora-Mails.app.routes ?? []) for (const file of routeFiles(join(directory, "src", "routes", route))) owned.push({ app: Osmora-Mails.id, file });
+		const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+		const plugin = pkg.osmoramails ?? pkg["Osmora-Mails"];
+		if (plugin?.kind !== "app" || !plugin.app) continue;
+		for (const route of plugin.app.routes ?? []) for (const file of routeFiles(join(directory, "src", "routes", route))) owned.push({ app: plugin.id, file });
 	}
 	return owned;
 }

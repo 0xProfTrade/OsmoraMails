@@ -7,7 +7,7 @@ description: Set up and manage the person's own running Osmora-Mails - first set
 
 The person has a Osmora-Mails online. You help them set it up and run it. You never change Osmora-Mails's source code here.
 
-Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Osmora-Mails folder or `https://github.com/0xProfTrade/Osmora-Mails/tree/main/docs`.
+Docs: `docs/usage/getting-started.md`, `docs/usage/admin-users.md`, `docs/usage/admin-backups.md`, `docs/api.md`, `docs/email-assistant-and-mcp.md`. Read the one you need, from the Osmora-Mails folder or `https://github.com/0xProfTrade/OsmoraMails/tree/main/docs`.
 
 ## How to talk
 
@@ -37,7 +37,7 @@ To let you work without the browser, they make an **admin API key** themselves: 
 - The key goes to you through a secret input. Never print it, save it in a tracked file, or type it in a command. With curl, feed the header from the environment, not the command line:
 
 ```bash
-printf 'header = "Authorization: Bearer %s"\n' "$Osmora-Mails_API_KEY" | curl -sS -K - https://<their address>/api/v1/domains
+printf 'header = "Authorization: Bearer %s"\n' "$OSMORA_MAILS_API_KEY" | curl -sS -K - https://<their address>/api/v1/domains
 ```
 
 If a client is connected to `<their address>/mcp`, use its tools instead: `manage_domains`, `manage_accounts`, `manage_mailboxes`, `manage_storage`, `manage_plugins`, `manage_backups`.

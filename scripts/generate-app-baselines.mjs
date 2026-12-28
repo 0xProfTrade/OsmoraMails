@@ -29,11 +29,11 @@ export function readApps() {
 		.sort((a, b) => basename(a).localeCompare(basename(b)))
 		.flatMap((dir) => {
 			const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-			const tables = pkg.Osmora-Mails?.tables;
+			const tables = (pkg.osmoramails ?? pkg["Osmora-Mails"])?.tables;
 			if (!Array.isArray(tables) || !tables.length) return [];
 			const migrations = readMigrationFiles({ directory: dir });
 			const later = createdMigrationTables(migrations.sqlite.filter((migration) => !migration.baseline));
-			return [{ id: pkg.Osmora-Mails.id, kind: pkg.Osmora-Mails.kind, directory: basename(dir), dir, tables, laterTables: [...later], baselineTables: tables.filter((table) => coreTables.has(table) && !later.has(table)) }];
+			return [{ id: (pkg.osmoramails ?? pkg["Osmora-Mails"]).id, kind: (pkg.osmoramails ?? pkg["Osmora-Mails"]).kind, directory: basename(dir), dir, tables, laterTables: [...later], baselineTables: tables.filter((table) => coreTables.has(table) && !later.has(table)) }];
 		});
 }
 

@@ -1,5 +1,5 @@
-import type { IncomingMailAdapter } from "@Osmora-Mails/plugin-sdk/mail";
-import { getAccountForwardingDestination, isForwardedMarkerValid, Osmora-Mails_FORWARDED_HEADER } from "@/lib/email/account-forwarding";
+import type { IncomingMailAdapter } from "@osmoramails/plugin-sdk/mail";
+import { getAccountForwardingDestination, isForwardedMarkerValid, OSMORA_MAILS_FORWARDED_HEADER } from "@/lib/email/account-forwarding";
 import { EMAIL_APP_OFF_REASON, isEmailAppOn } from "@/lib/apps/mail-app";
 import { forwardMessage, resolveIncomingMail } from "@/lib/email/incoming";
 import { inboundAttachmentLimitReasonFromRaw } from "@/lib/email/inbound-attachments";
@@ -29,7 +29,7 @@ export async function handleIncomingMail(env: CloudflareEnv, message: IncomingMa
 		// Domain routing rules are resolved here rather than in the queue because reject and
 		// forward can only be actioned on the live message.
 		const headerMap = message.headers;
-		const alreadyForwarded = await isForwardedMarkerValid(env, headerMap[Osmora-Mails_FORWARDED_HEADER.toLowerCase()], headerMap);
+		const alreadyForwarded = await isForwardedMarkerValid(env, headerMap[OSMORA_MAILS_FORWARDED_HEADER.toLowerCase()], headerMap);
 		const decision = await resolveIncomingMail(env, message.from, message.to, {
 			subject: headerMap.subject ?? null,
 			from: headerMap.from ?? null,

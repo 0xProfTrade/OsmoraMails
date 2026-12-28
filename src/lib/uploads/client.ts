@@ -21,7 +21,7 @@ function approximateSize(body: FormData | Blob): number {
 
 /** True when this build must send the body through storage (set by next.config.ts, Vercel only). */
 export function needsDirectUpload(body: FormData | Blob): boolean {
-	return process.env.NEXT_PUBLIC_Osmora-Mails_UPLOADS === "storage" && approximateSize(body) > DIRECT_UPLOAD_THRESHOLD_BYTES;
+	return process.env.NEXT_PUBLIC_OSMORA_MAILS_UPLOADS === "storage" && approximateSize(body) > DIRECT_UPLOAD_THRESHOLD_BYTES;
 }
 
 // XMLHttpRequest rather than fetch, because only it reports upload progress.

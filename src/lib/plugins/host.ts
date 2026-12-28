@@ -1,7 +1,7 @@
 import { isNewerVersion } from "./releases-utils";
 import { getDb } from "@/db";
 import { listAccessibleMailboxes } from "@/lib/mailboxes/access";
-import type { DecorateListEvent, HookName, PluginContext, PluginDefinition } from "@Osmora-Mails/plugin-sdk";
+import type { DecorateListEvent, HookName, PluginContext, PluginDefinition } from "@osmoramails/plugin-sdk";
 import { plugins } from "@/plugins/generated";
 import { idsOf, resolveAlias } from "./alias";
 import { pluginsForHook, runHook, type HookRunOptions } from "./bus-utils";
@@ -19,7 +19,7 @@ export function findPlugin(id: string): PluginDefinition | undefined {
 }
 
 export function getPluginRealtime(env: CloudflareEnv, id: string): PluginContext["realtime"] {
-	if (!env.REALTIME || process.env.NEXT_PUBLIC_Osmora-Mails_REALTIME === "poll") return;
+	if (!env.REALTIME || process.env.NEXT_PUBLIC_OSMORA_MAILS_REALTIME === "poll") return;
 	const plugin = findPlugin(id);
 	return plugin ? pluginContext(env, plugin).realtime : undefined;
 }

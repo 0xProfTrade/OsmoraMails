@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "Osmora-Mails",
+	"name": "osmora-mails",
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
@@ -18,7 +18,7 @@
 	"services": [
 		{
 			"binding": "WORKER_SELF_REFERENCE",
-			"service": "Osmora-Mails",
+			"service": "osmora-mails",
 		},
 	],
 	"durable_objects": {
@@ -85,51 +85,51 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "Osmora-Mails",
+			"database_name": "osmora-mails",
 			"migrations_dir": "drizzle/migrations",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "BUCKET",
-			"bucket_name": "Osmora-Mails-raw",
+			"bucket_name": "osmora-mails-raw",
 		},
 	],
 	"queues": {
 		"producers": [
 			{
 				"binding": "INBOUND_QUEUE",
-				"queue": "Osmora-Mails-inbound",
+				"queue": "osmora-mails-inbound",
 			},
 			{
 				"binding": "OUTBOUND_QUEUE",
-				"queue": "Osmora-Mails-outbound",
+				"queue": "osmora-mails-outbound",
 			},
 			{
 				"binding": "AGENT_QUEUE",
-				"queue": "Osmora-Mails-agent",
+				"queue": "osmora-mails-agent",
 			},
 		],
 		"consumers": [
 			{
-				"queue": "Osmora-Mails-inbound",
+				"queue": "osmora-mails-inbound",
 				"max_batch_size": 5,
 				// New mail should reach the inbox at once; do not wait up to 5 s for a batch to fill.
 				"max_batch_timeout": 1,
 				// Mail waits out a database that is behind the code (300 s per retry, about an hour); see docs/deployment.md.
 				// Keep in step with INBOUND_MAX_RETRIES in worker-utils.ts: the last failed attempt moves the raw mail to dead/.
 				"max_retries": 12,
-				"dead_letter_queue": "Osmora-Mails-inbound-dlq",
+				"dead_letter_queue": "osmora-mails-inbound-dlq",
 			},
 			{
-				"queue": "Osmora-Mails-outbound",
+				"queue": "osmora-mails-outbound",
 				"max_batch_size": 5,
 				// Sends wait out the undo window already; do not also wait for a batch to fill.
 				"max_batch_timeout": 1,
 				"max_retries": 3,
 			},
 			{
-				"queue": "Osmora-Mails-agent",
+				"queue": "osmora-mails-agent",
 				"max_batch_size": 1,
 				"max_retries": 3,
 			},

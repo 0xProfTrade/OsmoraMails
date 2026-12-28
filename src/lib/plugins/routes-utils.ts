@@ -1,4 +1,4 @@
-import type { PluginRoute } from "@Osmora-Mails/plugin-sdk";
+import type { PluginRoute } from "@osmoramails/plugin-sdk";
 
 export type RouteMatch = { route: PluginRoute; params: Record<string, string> };
 

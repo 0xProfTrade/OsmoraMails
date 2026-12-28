@@ -92,11 +92,11 @@ function setup({ env = {}, provider = idp, linked = false, u1Hash = HASH } = {})
 		request: null,
 		env: {
 			APP_URL: ORIGIN,
-			0xProfTrade_OIDC_ISSUER: provider.issuer,
-			0xProfTrade_OIDC_CLIENT_ID: provider.clientId,
-			0xProfTrade_OIDC_CLIENT_SECRET: provider.clientSecret,
-			0xProfTrade_OIDC_LABEL: "Acme ID",
-			0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+			OSMORA_MAILS_OIDC_ISSUER: provider.issuer,
+			OSMORA_MAILS_OIDC_CLIENT_ID: provider.clientId,
+			OSMORA_MAILS_OIDC_CLIENT_SECRET: provider.clientSecret,
+			OSMORA_MAILS_OIDC_LABEL: "Acme ID",
+			OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
 			...env,
 		},
 	};
@@ -440,8 +440,8 @@ test("unlinking answers 401 for no session", async () => {
 	assert.equal(identities().length, 1);
 });
 
-test("with 0xProfTrade_PASSWORD_LOGIN off and no passkey, unlinking is refused before the grant is spent", async () => {
-	setup({ linked: true, env: { 0xProfTrade_PASSWORD_LOGIN: "off" } });
+test("with OSMORA_MAILS_PASSWORD_LOGIN off and no passkey, unlinking is refused before the grant is spent", async () => {
+	setup({ linked: true, env: { OSMORA_MAILS_PASSWORD_LOGIN: "off" } });
 	const u1 = await user("u1");
 	const stepUpToken = await grant("u1", u1.token, "oidc.unlink");
 	const refused = await unlink({ Cookie: u1.cookie }, { stepUpToken });
@@ -470,8 +470,8 @@ test("with the password sign-in on and no passkey, unlinking is allowed", async 
 	assert.deepEqual(identities(), []);
 });
 
-test("with 0xProfTrade_OIDC_ISSUER unset DELETE /api/settings/oidc answers 404 and the security status has oidc: null", async () => {
-	setup({ linked: true, env: { 0xProfTrade_OIDC_ISSUER: undefined } });
+test("with OSMORA_MAILS_OIDC_ISSUER unset DELETE /api/settings/oidc answers 404 and the security status has oidc: null", async () => {
+	setup({ linked: true, env: { OSMORA_MAILS_OIDC_ISSUER: undefined } });
 	const u1 = await user("u1");
 	const res = await unlink({ Cookie: u1.cookie }, { stepUpToken: await grant("u1", u1.token, "oidc.unlink") });
 	assert.equal(res.status, 404);
@@ -490,7 +490,7 @@ const statusOf = async (cookie) => {
 
 test("the security status reports OIDC state and a usable-password flag", async () => {
 	// OIDC off
-	setup({ env: { 0xProfTrade_OIDC_ISSUER: undefined } });
+	setup({ env: { OSMORA_MAILS_OIDC_ISSUER: undefined } });
 	let u1 = await user("u1");
 	let status = await statusOf(u1.cookie);
 	assert.equal(status.oidc, null);
@@ -515,8 +515,8 @@ test("the security status reports OIDC state and a usable-password flag", async 
 	status = await statusOf(u1.cookie);
 	assert.deepEqual(status.oidc, { label: "Acme ID", linked: true, linkedAt: new Date(linkedAt).toISOString() });
 
-	// 0xProfTrade_PASSWORD_LOGIN off: the password is not usable even though the hash is there
-	setup({ linked: true, env: { 0xProfTrade_PASSWORD_LOGIN: "off" } });
+	// OSMORA_MAILS_PASSWORD_LOGIN off: the password is not usable even though the hash is there
+	setup({ linked: true, env: { OSMORA_MAILS_PASSWORD_LOGIN: "off" } });
 	u1 = await user("u1");
 	status = await statusOf(u1.cookie);
 	assert.equal(status.passwordSet, false);

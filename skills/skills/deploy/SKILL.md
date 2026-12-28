@@ -7,7 +7,7 @@ description: Deploy the person's own Osmora-Mails (on Cloudflare, Docker or Verc
 
 The person wants their own Osmora-Mails online, or a plugin added to it. You do the work; they make the choices and enter the secrets.
 
-The docs are the truth. Read them first, from the Osmora-Mails folder or at `https://github.com/0xProfTrade/Osmora-Mails/tree/main/docs`. Do not copy them from memory.
+The docs are the truth. Read them first, from the Osmora-Mails folder or at `https://github.com/0xProfTrade/OsmoraMails/tree/main/docs`. Do not copy them from memory.
 
 ## How to talk
 
@@ -40,7 +40,7 @@ Follow "Updating Osmora-Mails" in `docs/deployment.md` (Cloudflare, Vercel) or "
 Plugins are downloaded from GitHub when Osmora-Mails is built. Which line to add depends on whose plugin it is. Details: `docs/apps-and-plugins.md` and `docs/releasing-a-plugin.md`.
 
 1. **Official plugin.** Admin → Plugins → install, or the `manage_plugins` tool of the `manage` skill. It takes effect after a rebuild.
-2. **Someone else's plugin.** In `Osmora-Mails.config.json`, add one line inside `plugins`: `"<owner>/0xProfTrade-<id>": "<version>"`. Exact version, no ranges. Then rebuild or redeploy (Cloudflare, Vercel: push to the repository; Docker: build the image again).
+2. **Someone else's plugin.** In `osmoramails.config.json`, add one line inside `plugins`: `"<owner>/0xProfTrade-<id>": "<version>"`. Exact version, no ranges. Then rebuild or redeploy (Cloudflare, Vercel: push to the repository; Docker: build the image again).
 
 Before adding someone else's plugin:
 

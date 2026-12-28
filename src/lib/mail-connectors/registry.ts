@@ -1,4 +1,4 @@
-import type { ConnectorDomain, ConnectorProvider, ConnectorRouteInput, MailConnector, MailHost } from "@Osmora-Mails/plugin-sdk/mail";
+import type { ConnectorDomain, ConnectorProvider, ConnectorRouteInput, MailConnector, MailHost } from "@osmoramails/plugin-sdk/mail";
 import { mailConnectors } from "@/plugins/generated-mail";
 import { createMailHost } from "./host";
 

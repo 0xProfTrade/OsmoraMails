@@ -133,7 +133,7 @@ test("the env passes variables through and falls back to the production domain",
 	const env = runtimeEnv.createVercelEnv({ ...vars, RESEND_API_KEY: "re_1", APP_URL: undefined, VERCEL_PROJECT_PRODUCTION_URL: "app.vercel.app" });
 	assert.equal(env.RESEND_API_KEY, "re_1");
 	assert.equal(env.APP_URL, "https://app.vercel.app");
-	assert.equal(env.Osmora-Mails_RUNTIME, "vercel");
+	assert.equal(env.OSMORA_MAILS_RUNTIME, "vercel");
 });
 
 test("a queue send publishes to QStash with the delay and an attempt counter", async () => {
@@ -210,7 +210,7 @@ test("presigned URLs match the AWS published example", async () => {
 function uploadEnv(runtime, objects) {
 	return {
 		...vars,
-		Osmora-Mails_RUNTIME: runtime,
+		OSMORA_MAILS_RUNTIME: runtime,
 		BUCKET: {
 			get: async (key) => (objects.has(key) ? { size: objects.get(key).length, arrayBuffer: async () => new TextEncoder().encode(objects.get(key)).buffer } : null),
 			delete: async (key) => void objects.delete(key),
@@ -264,7 +264,7 @@ test("Vercel Blob is used only without an S3 or Backblaze bucket", () => {
 });
 
 test("an upload ticket for Blob carries the headers to send", async () => {
-	const env = { Osmora-Mails_RUNTIME: "vercel", UPLOAD_PRESIGNER: async (key, size) => ({ url: `https://blob.example/${size}`, headers: { "x-vercel-blob-access": "private" } }) };
+	const env = { OSMORA_MAILS_RUNTIME: "vercel", UPLOAD_PRESIGNER: async (key, size) => ({ url: `https://blob.example/${size}`, headers: { "x-vercel-blob-access": "private" } }) };
 	const ticket = await uploads.createUploadTicket(env, "u1", 5);
 	assert.match(ticket.key, /^request-uploads\/u1\//);
 	assert.equal(ticket.url, "https://blob.example/5");

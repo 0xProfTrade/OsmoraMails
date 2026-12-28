@@ -30,7 +30,7 @@ export function browserSupportsPush(): boolean {
 	);
 }
 
-export async function registerOsmora-MailsServiceWorker(): Promise<ServiceWorkerRegistration> {
+export async function registerOsmoraMailsServiceWorker(): Promise<ServiceWorkerRegistration> {
 	if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported by this browser");
 	const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
 	return registration;
@@ -73,7 +73,7 @@ export async function getPushState(): Promise<{
 	}
 	const [config, registration] = await Promise.all([
 		loadPushConfig(),
-		registerOsmora-MailsServiceWorker(),
+		registerOsmoraMailsServiceWorker(),
 	]);
 	const subscription = await registration.pushManager.getSubscription();
 	if (subscription && config.enabled && Notification.permission === "granted") {
@@ -95,7 +95,7 @@ export async function enablePushNotifications(): Promise<void> {
 	const config = await loadPushConfig();
 	if (!config.enabled || !config.publicKey) throw new Error("Push notifications are not configured on this server");
 
-	const registration = await registerOsmora-MailsServiceWorker();
+	const registration = await registerOsmoraMailsServiceWorker();
 	let subscription = await registration.pushManager.getSubscription();
 	if (!subscription) {
 		subscription = await registration.pushManager.subscribe({

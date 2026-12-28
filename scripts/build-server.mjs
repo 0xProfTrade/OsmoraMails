@@ -19,6 +19,6 @@ await build({
 	],
 	alias: { "cloudflare:workers": "./server/runtime/cloudflare-workers.ts" },
 	banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
-	define: { "process.env.Osmora-Mails_RUNTIME": '"node"' },
+	define: { "process.env.OSMORA_MAILS_RUNTIME": '"node"' },
 	logLevel: "info",
 });

@@ -10,7 +10,7 @@ Run Osmora-Mails as one container on your own server instead of Cloudflare Worke
 ## Quick start
 
 ```bash
-git clone https://github.com/0xProfTrade/Osmora-Mails && cd Osmora-Mails
+git clone https://github.com/0xProfTrade/OsmoraMails && cd OsmoraMails
 cp .env.docker.example .env.docker
 ```
 
@@ -47,9 +47,9 @@ SMTP_URL=smtps://user:pass@smtp.example.com:465
 
 ## Prebuilt image (no build)
 
-> **The image has a new address: `ghcr.io/0xProfTrade/Osmora-Mails`.** If your `docker-compose.image.yml` names `ghcr.io/hieunc229/Osmora-Mails`, change its `image:` line, then run `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Your data stays. The old address gets no new images.
+> **The image has a new address: `ghcr.io/0xproftrade/osmoramails`.** If your `docker-compose.image.yml` names `ghcr.io/hieunc229/Osmora-Mails`, change its `image:` line, then run `docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d`. Your data stays. The old address gets no new images.
 
-Each published release publishes `ghcr.io/0xProfTrade/Osmora-Mails` for `linux/amd64` and `linux/arm64`. You need only `docker-compose.image.yml` and `.env.docker`:
+Each published release publishes `ghcr.io/0xproftrade/osmoramails` for `linux/amd64` and `linux/arm64`. You need only `docker-compose.image.yml` and `.env.docker`:
 
 ```bash
 docker compose -f docker-compose.image.yml up -d
@@ -71,7 +71,7 @@ With Compose, set the same build arg under `build:` in `docker-compose.yml`.
 
 ### Plugins from their own repositories
 
-Plugins live in their own repositories: `docker build` downloads the official ones and any other listed in `Osmora-Mails.config.json` (tag `v<version>`) and installs them in the image. The prebuilt image has only the official plugins. See [Releasing a plugin](releasing-a-plugin.md#docker). To build without reaching GitHub, pass `--build-arg Osmora-Mails_PLUGIN_REPOSITORY_BASE=<mirror>`.
+Plugins live in their own repositories: `docker build` downloads the official ones and any other listed in `osmoramails.config.json` (tag `v<version>`) and installs them in the image. The prebuilt image has only the official plugins. See [Releasing a plugin](releasing-a-plugin.md#docker). To build without reaching GitHub, pass `--build-arg OSMORA_MAILS_PLUGIN_REPOSITORY_BASE=<mirror>`.
 
 ## Receiving mail
 
@@ -167,7 +167,7 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 | `APP_URL` | request origin | Public URL. Browser changes must come from this origin. **Required for password reset**; also for read receipts, unless the domain has a tracking host. |
 | `TRUST_PROXY` | unset | `1` trusts `X-Forwarded-For` and `X-Forwarded-Proto` from your proxy. Without `APP_URL`, the same-origin check uses `Host` plus that scheme. |
 | `MAX_HTTP_HEADER_SIZE` | `65536` | Largest request headers in bytes (minimum 16384). The email relay needs room for long header chains; too small gives error 431. |
-| `CF_EMAIL_WORKER_NAME` | `Osmora-Mails` | Worker that new Email Routing rules target. If you change it, recreate rules that target `Osmora-Mails`. |
+| `CF_EMAIL_WORKER_NAME` | `osmora-mails` | Worker that new Email Routing rules target. If you change it, recreate rules that target the previous Worker. |
 | `TURNSTILE_SECRET_KEY` | unset | Bot protection on login and reset forms (needs `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time) |
 
 ### Database and storage
@@ -208,11 +208,11 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `0xProfTrade_OIDC_ISSUER` | unset | OpenID Connect issuer URL, such as `https://tenant.auth0.com` (`https`, or `http` on `localhost`, `127.0.0.1` or `[::1]`; a bare host gets `https://`). Unset turns single sign-on off; a half-set or malformed configuration also turns it off, with a warning in the log. |
-| `0xProfTrade_OIDC_CLIENT_ID`, `0xProfTrade_OIDC_CLIENT_SECRET` | unset | Credentials of the client registered at the provider (both required) |
-| `0xProfTrade_OIDC_LABEL` | `SSO` | Text on the sign-in button (at most 40 characters) |
-| `0xProfTrade_OIDC_REQUIRED_CLAIMS` | unset | JSON object of claims an ID token must carry with exactly these values, such as `{"idp":"github"}` |
-| `0xProfTrade_PASSWORD_LOGIN` | unset | `off` refuses password sign-in, step-up by password, password change and reset; passkeys and single sign-on still work. Keep a passkey first. |
+| `OSMORA_MAILS_OIDC_ISSUER` | unset | OpenID Connect issuer URL, such as `https://tenant.auth0.com` (`https`, or `http` on `localhost`, `127.0.0.1` or `[::1]`; a bare host gets `https://`). Unset turns single sign-on off; a half-set or malformed configuration also turns it off, with a warning in the log. |
+| `OSMORA_MAILS_OIDC_CLIENT_ID`, `OSMORA_MAILS_OIDC_CLIENT_SECRET` | unset | Credentials of the client registered at the provider (both required) |
+| `OSMORA_MAILS_OIDC_LABEL` | `SSO` | Text on the sign-in button (at most 40 characters) |
+| `OSMORA_MAILS_OIDC_REQUIRED_CLAIMS` | unset | JSON object of claims an ID token must carry with exactly these values, such as `{"idp":"github"}` |
+| `OSMORA_MAILS_PASSWORD_LOGIN` | unset | `off` refuses password sign-in, step-up by password, password change and reset; passkeys and single sign-on still work. Keep a passkey first. |
 
 Setup steps are in [single sign-on](single-sign-on.md). `APP_URL` must be set for single sign-on: the redirect URI to register at the provider is `<APP_URL>/api/auth/oidc/callback`.
 
@@ -235,7 +235,7 @@ Needs Node.js 22.
 ```bash
 npm ci
 npm run build:node
-Osmora-Mails_RUNTIME=node NODE_ENV=production DATA_DIR=./data node dist/server.mjs
+OSMORA_MAILS_RUNTIME=node NODE_ENV=production DATA_DIR=./data node dist/server.mjs
 ```
 
 Port 25 needs root or `setcap cap_net_bind_service=+ep`. Otherwise set `SMTP_INBOUND_PORT=2525` and forward the port.

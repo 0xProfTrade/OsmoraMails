@@ -4,7 +4,7 @@ import { databaseDrivers } from "@/plugins/generated-db";
 export async function loadDriver<T>(driver: string): Promise<T> {
 	const connector = databaseDrivers.find((candidate) => candidate.driver === driver);
 	if (!connector) {
-		throw new Error(`The database connector for "${driver}" is not in this build. Set the build variable Osmora-Mails_DB_DRIVER=${driver} (or add the connector to "plugins" in Osmora-Mails.config.json) and redeploy.`);
+		throw new Error(`The database connector for "${driver}" is not in this build. Set the build variable OSMORA_MAILS_DB_DRIVER=${driver} (or add the connector to "plugins" in osmoramails.config.json) and redeploy.`);
 	}
 	return (await connector.load()) as T;
 }

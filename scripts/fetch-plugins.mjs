@@ -1,28 +1,28 @@
 #!/usr/bin/env node
 /**
- * Downloads the plugins `Osmora-Mails.config.json` names (the starter set when it names none), each at its exact version, into
+ * Downloads the plugins `osmoramails.config.json` names (the starter set when it names none), each at its exact version, into
  * `packages/plugin-<id>` (gitignored). `<id>` comes from the main organization's `plugin-<id>`, `owner/name` from that
  * GitHub account. Run before the resolver. A mismatched pin can be resolved interactively.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchPinnedPlugins, linkPlugins } from "./fetch-plugins-utils.mjs";
 import { planPluginDownloads, savePluginPinChoices } from "./plugin-version-prompt-utils.mjs";
-import { parseListFile, requiredDownloads } from "./resolve-plugins-utils.mjs";
+import { buildPluginList, pluginListPath, requiredDownloads } from "./resolve-plugins-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const listPath = join(root, "Osmora-Mails.config.json");
+const listPath = pluginListPath(root);
 let entries = [];
 let configText;
 if (existsSync(listPath)) {
 	try {
 		const text = readFileSync(listPath, "utf8");
-		entries = parseListFile(text).entries;
+		entries = buildPluginList(text).entries;
 		configText = text;
 	} catch (error) {
-		console.warn(`Osmora-Mails.config.json is unreadable, downloading no plugins: ${error.message}`);
+		console.warn(`${basename(listPath)} is unreadable, using the starter plugins: ${error.message}`);
 	}
 }
 const packagesDir = join(root, "packages");
@@ -31,7 +31,8 @@ for (const directory of existsSync(packagesDir) ? readdirSync(packagesDir) : [])
 	const manifest = join(packagesDir, directory, "package.json");
 	if (!existsSync(manifest) || !existsSync(join(packagesDir, directory, ".git"))) continue;
 	const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-	if (pkg.Osmora-Mails?.id) checkouts.set(pkg.Osmora-Mails.id, { directory, version: pkg.version });
+	const plugin = pkg.osmoramails ?? pkg["Osmora-Mails"];
+	if (plugin?.id) checkouts.set(plugin.id, { directory, version: pkg.version });
 }
 let plan;
 try {
@@ -48,16 +49,16 @@ try {
 } catch (error) {
 	// The source is down, or the release is not there: the build stops rather than going on without the plugin.
 	const wanted = Object.entries(pins).map(([id, pin]) => `${id} ${pin.version} (${pin.repo})`).join(", ");
-	console.error(`Could not download the plugins Osmora-Mails.config.json lists: ${wanted}. ${error.message.split("\n")[0]}`);
+	console.error(`Could not download plugins for ${basename(listPath)}. Check read access and release tags. ${error.message.split("\n")[0]}\nRequired: ${wanted}`);
 	process.exit(1);
 }
 for (const [what, ids] of Object.entries(changed)) if (ids.length) console.log(`Plugins ${what}: ${ids.join(", ")}`);
 // Plugins' npm dependencies: the default ones are in Osmora-Mails's own package.json, so `npm ci` installed them; anything
 // else is installed here. `--no-save` keeps package.json and the lock file.
-const missing = Object.keys(pins).flatMap((id) => {
+const missing = [...Object.keys(pins), ...checkouts.keys()].flatMap((id) => {
 	const manifest = join(packagesDir, `plugin-${id}`, "package.json");
 	if (!existsSync(manifest)) return [];
-	return Object.entries(JSON.parse(readFileSync(manifest, "utf8")).dependencies ?? {}).filter(([name]) => !name.startsWith("@Osmora-Mails/") && !existsSync(join(root, "node_modules", name))).map(([name, range]) => `${name}@${range}`);
+	return Object.entries(JSON.parse(readFileSync(manifest, "utf8")).dependencies ?? {}).filter(([name]) => !/^@osmora-?mails\//i.test(name) && !existsSync(join(root, "node_modules", name))).map(([name, range]) => `${name}@${range}`);
 });
 if (missing.length) {
 	console.log(`Installing what the downloaded plugins need: ${missing.join(", ")}`);

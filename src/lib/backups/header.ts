@@ -22,7 +22,7 @@ export async function buildBackupHeader(db: D1Database): Promise<BackupHeader> {
 		if (!isMissingTableError(error)) throw error;
 	}
 	return {
-		Osmora-Mails: catalog.coreVersion,
+		"Osmora-Mails": catalog.coreVersion,
 		plugins: catalog.available.map((plugin) => ({ id: plugin.id, version: plugin.version, enabled: !off.has(plugin.id), migration: newest.get(plugin.id) ?? null })),
 	};
 }

@@ -43,7 +43,7 @@ await build({
 });
 const { POST } = await import(pathToFileURL(join(directory, "route.mjs")).href);
 
-const env = { Osmora-Mails_URL: "https://mail.example.com", INBOUND_WEBHOOK_SECRET: "secret" };
+const env = { OSMORA_MAILS_URL: "https://mail.example.com", INBOUND_WEBHOOK_SECRET: "secret" };
 
 function message() {
 	const forwarded = [];

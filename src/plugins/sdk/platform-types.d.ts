@@ -14,7 +14,7 @@ export type StorageConnector = {
 	open(env: Readonly<Record<string, unknown>>): R2Bucket | null;
 	/**
 	 * For a storage connector plugin: whether its variables are set, so Osmora-Mails uses it without being told. Without
-	 * it, the connector is used only when `Osmora-Mails_STORAGE` names its id. When `Osmora-Mails_STORAGE` is unset, Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) win over any plugin; when it names a storage, that one is used and nothing else.
+	 * it, the connector is used only when `OSMORA_MAILS_STORAGE` names its id. When `OSMORA_MAILS_STORAGE` is unset, Backblaze B2 and AWS S3 (`B2_*`, `S3_*`) win over any plugin; when it names a storage, that one is used and nothing else.
 	 */
 	configured?(env: Readonly<Record<string, unknown>>): boolean;
 	/** What is half set up, in plain words, for the storage status of Admin → System; null when nothing is wrong. */

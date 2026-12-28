@@ -8,7 +8,7 @@ import { build } from "esbuild";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const directory = mkdtempSync(join(root, "node_modules", "Osmora-Mails-mysql-upsert-"));
 after(() => rmSync(directory, { recursive: true, force: true }));
-process.env.Osmora-Mails_DB_DIALECT = "mysql";
+process.env.OSMORA_MAILS_DB_DIALECT = "mysql";
 await build({
 	stdin: {
 		contents: `

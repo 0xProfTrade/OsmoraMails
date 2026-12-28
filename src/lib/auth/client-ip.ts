@@ -12,7 +12,7 @@
 export function getClientIp(request: Request): string | null {
 	// On Vercel only the headers the platform overwrites count: nothing strips a client-sent cf-connecting-ip
 	// there, and trusting it would let a caller pick its own rate-limit bucket.
-	if (process.env.Osmora-Mails_RUNTIME === "vercel") {
+	if (process.env.OSMORA_MAILS_RUNTIME === "vercel") {
 		return (
 			headerValue(request, "x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
 			headerValue(request, "x-real-ip") ||

@@ -5,6 +5,13 @@ import { createdMigrationTables, MIGRATION_FOLDERS } from "./plugin-migration-fi
 
 export const PRESETS = ["minimal", "full", "legacy"];
 
+/** Older installations still keep their exact version pins in the original file. */
+export function pluginListPath(root) {
+	const current = join(root, "osmoramails.config.json");
+	const legacy = join(root, "mailflare.config.json");
+	return !existsSync(current) && existsSync(legacy) ? legacy : current;
+}
+
 function parseVersion(version) {
 	const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version);
 	if (!match) throw new Error(`Invalid version "${version}"`);
@@ -48,24 +55,35 @@ const stringList = (value, what) => {
 	return value;
 };
 
-/** The GitHub account that holds the plugins `Osmora-Mails.config.json` names without an owner. */
-export const PLUGIN_ORGANIZATION = "0xProfTrade";
+/** The GitHub account that holds the plugins `osmoramails.config.json` names without an owner. */
+export const PLUGIN_ORGANIZATION = "Osmora-Capital";
 
 /** Official plugins live in `plugin-<id>` of the main organization; others name theirs `0xProfTrade-<id>` by convention. */
 export const OFFICIAL_REPOSITORY_PREFIX = "plugin-";
 export const COMMUNITY_REPOSITORY_PREFIX = "0xProfTrade-";
 
-/**
- * The starter set: what an installation with no plugin list builds, and the version used for a name listed without
- * one (the first shape of the file). An installation with a list downloads only the plugins that list names (plus what
- * `requiredDownloads` says its environment cannot do without). Change a version here with each plugin release this
- * Osmora-Mails should ship.
- */
-export const DEFAULT_PLUGINS = Object.fromEntries([
-	"app-booking", "app-calendar", "app-calls", "app-contacts", "app-drive", "app-email", "app-launcher", "calls-cloudflare", "calls-jitsi", "email-client",
-	"db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
-	"email-cloudflare", "email-imap", "email-notes", "email-resend", "email-ses", "email-smtp", "email-unified-inbox", "storage-r2",
-].map((id) => [id, "1.0.0"]).concat([["email-tracking", "1.0.1"]]));
+// These providers first shipped on Osmora-Capital at v1.0.1.
+const migratedProviders = [
+	"calls-cloudflare", "db-d1", "db-libsql", "db-mysql", "db-neon", "db-pglite", "db-planetscale", "db-postgres", "db-postgres-js",
+	"email-cloudflare", "email-resend", "email-ses", "email-unified-inbox", "storage-r2",
+];
+export const DEFAULT_PLUGINS = {
+	"email-client": "1.0.0", "app-launcher": "1.0.2", "app-booking": "1.0.2", "app-calendar": "1.0.2",
+	"app-calls": "1.0.2", "app-contacts": "1.0.2", "app-drive": "1.0.3", "app-email": "1.0.4",
+	"email-notes": "1.0.0", "email-tracking": "1.0.1",
+	...Object.fromEntries(migratedProviders.map(id => [id, "1.0.1"])),
+};
+
+// Recognize only the complete, original starter list. Never upgrade a custom pin or rewrite the installation's file.
+export function buildPluginList(text) {
+	const list = parseListFile(text);
+	if (list.entry === "app-launcher" && list.entries.length === Object.keys(DEFAULT_PLUGINS).length &&
+		list.entries.every(({ key, id, version }) => key === id && Object.hasOwn(DEFAULT_PLUGINS, id) &&
+			version === (migratedProviders.includes(id) ? "1.0.0" : DEFAULT_PLUGINS[id]))) {
+		for (const entry of list.entries) entry.version = DEFAULT_PLUGINS[entry.id];
+	}
+	return list;
+}
 
 /**
  * Plugins that changed their id before plugins carried `Osmora-Mails.oldNames`: a list written then still names the old
@@ -73,7 +91,7 @@ export const DEFAULT_PLUGINS = Object.fromEntries([
  */
 export const RENAMED_PLUGINS = { tracking: "email-tracking" };
 
-const PLUGIN_KEY = /^(?:([\w.-]+)\/)?([a-z0-9][a-z0-9-]*)$/;
+const PLUGIN_KEY = /^(?:([\w.-]+)\/)?((?:0xProfTrade-)?[a-z0-9][a-z0-9-]*)$/;
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
 
 /**
@@ -88,13 +106,14 @@ export function listEntry(key, version, organization = PLUGIN_ORGANIZATION) {
 	const [, owner = null, name] = match;
 	const prefix = !owner || owner === organization ? OFFICIAL_REPOSITORY_PREFIX : COMMUNITY_REPOSITORY_PREFIX;
 	const id = owner && name.startsWith(prefix) ? name.slice(prefix.length) : name;
+	if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`plugins: "${key}" is not a plugin name`);
 	return { key, id, owner, repo: owner ? key : officialRepository(name, organization), version };
 }
 
 export const officialRepository = (id, organization = PLUGIN_ORGANIZATION) => `${organization}/${OFFICIAL_REPOSITORY_PREFIX}${id}`;
 
 /**
- * `Osmora-Mails.config.json`: `{ "plugins": { "<name>": "1.2.3" } }`, each plugin at one exact version (empty or
+ * `osmoramails.config.json`: `{ "plugins": { "<name>": "1.2.3" } }`, each plugin at one exact version (empty or
  * missing: the plugins of `DEFAULT_PLUGINS`). Returns the plugin ids (`plugins`) and the entries.
  * The first shape, a list of ids without versions, is still read: each plugin at its default version.
  */
@@ -123,7 +142,7 @@ export function parseListFile(text, organization = PLUGIN_ORGANIZATION) {
 
 export class PluginVersionMismatch extends Error {
 	constructor(entry, checkout) {
-		super(`Osmora-Mails.config.json asks for ${entry.id} ${entry.version}, but your checkout in packages/plugin-${entry.id} is ${checkout}; set it to "${checkout}", or check out ${entry.version} there`);
+		super(`osmoramails.config.json asks for ${entry.id} ${entry.version}, but your checkout in packages/plugin-${entry.id} is ${checkout}; set it to "${checkout}", or check out ${entry.version} there`);
 		this.entry = entry;
 		this.checkout = checkout;
 	}
@@ -146,7 +165,7 @@ export function pluginDownloads(entries, local, defaults = DEFAULT_PLUGINS, orga
 	for (const entry of listed) {
 		const checkout = local.get(entry.id);
 		if (checkout !== undefined) {
-			if (entry.owner) throw new Error(`Osmora-Mails.config.json takes ${entry.id} from ${entry.repo}, but packages/plugin-${entry.id} is your own checkout; list it as "${entry.id}"`);
+			if (entry.owner) throw new Error(`osmoramails.config.json takes ${entry.id} from ${entry.repo}, but packages/plugin-${entry.id} is your own checkout; list it as "${entry.id}"`);
 			if (entry.version && checkout !== entry.version) throw new PluginVersionMismatch(entry, checkout);
 			continue;
 		}
@@ -170,8 +189,8 @@ export function requiredDownloads(env) {
 export function requiredPluginProblems(catalog, needed, drivers = []) {
 	const have = new Set(catalog.map((plugin) => plugin.id));
 	return [
-		...needed.filter((id) => !have.has(id)).map((id) => `This build needs the plugin "${id}"; add it to "plugins" in Osmora-Mails.config.json`),
-		...drivers.filter((driver) => !catalog.some((plugin) => plugin.driver === driver)).map((driver) => `DATABASE_DRIVER "${driver}" needs a database connector plugin that provides it (for example db-postgres); add it to "plugins" in Osmora-Mails.config.json`),
+		...needed.filter((id) => !have.has(id)).map((id) => `This build needs the plugin "${id}"; add it to "plugins" in osmoramails.config.json`),
+		...drivers.filter((driver) => !catalog.some((plugin) => plugin.driver === driver)).map((driver) => `DATABASE_DRIVER "${driver}" needs a database connector plugin that provides it (for example db-postgres); add it to "plugins" in osmoramails.config.json`),
 	];
 }
 
@@ -433,7 +452,7 @@ export function validateCatalog(catalog) {
 	for (const plugin of catalog) {
 		for (const needed of Object.keys(dependencyMap(plugin.requires, `${plugin.id} requires`))) {
 			const target = byId.get(needed);
-			if (!target) throw new Error(`Plugin ${plugin.id} requires ${needed}, which is not a known plugin; add it to "plugins" in Osmora-Mails.config.json`);
+			if (!target) throw new Error(`Plugin ${plugin.id} requires ${needed}, which is not a known plugin; add it to "plugins" in osmoramails.config.json`);
 			if (plugin.kind === "app" && target.kind !== "app") throw new Error(`App ${plugin.id} requires the plugin ${needed}; an app may only require other apps`);
 		}
 	}
@@ -475,14 +494,14 @@ export function selectPlugins({ catalog, list, preset, coreVersion, required = [
 		for (const id of list.plugins) {
 			// A list written by another release may name a plugin this one does not have: that must not break the build.
 			if (byId.has(id)) selected.add(id);
-			else warnings.push(`Ignoring unknown plugin "${id}" from Osmora-Mails.config.json`);
+			else warnings.push(`Ignoring unknown plugin "${id}" from osmoramails.config.json`);
 		}
 	}
 	for (const id of selected) {
 		const plugin = byId.get(id);
-		if (plugin.Osmora-Mails && !satisfies(coreVersion, plugin.Osmora-Mails)) throw new Error(`Plugin ${id} supports Osmora-Mails ${plugin.Osmora-Mails}, not ${coreVersion}`);
+		if (plugin["Osmora-Mails"] && !satisfies(coreVersion, plugin["Osmora-Mails"])) throw new Error(`Plugin ${id} supports Osmora-Mails ${plugin["Osmora-Mails"]}, not ${coreVersion}`);
 		for (const [needed, range] of Object.entries(dependencyMap(plugin.requires, `${id} requires`))) {
-			if (!selected.has(needed)) throw new Error(`Plugin ${id} requires ${needed}, which is not in this build; add it to "plugins" in Osmora-Mails.config.json`);
+			if (!selected.has(needed)) throw new Error(`Plugin ${id} requires ${needed}, which is not in this build; add it to "plugins" in osmoramails.config.json`);
 			const have = byId.get(needed).version;
 			if (have && !satisfies(have, range)) throw new Error(`Plugin ${id} needs ${needed} ${range}; this build has ${have}`);
 		}
@@ -507,10 +526,12 @@ const PATCHED_GLOBALS = /\b(?:globalThis|self|window|global)\s*(?:\.\s*(?:fetch|
 
 /** Why a plugin may not make this import, or null when it may. `inside` says the target stays in the package. */
 export function importViolation(specifier, { dependencies, inside, app = false, coreDependencies = [], isolated = false, own = null }) {
+	specifier = specifier.replace(/^@osmora-mails\//i, "@osmoramails/");
+	own = own?.replace(/^@osmora-mails\//i, "@osmoramails/");
 	if (specifier.startsWith(".") || specifier.startsWith("/")) return inside ? null : "reaches outside the plugin package";
-	if (specifier === "@Osmora-Mails/plugin-sdk" || specifier === "@Osmora-Mails/plugin-sdk/ui" || specifier === "@Osmora-Mails/plugin-sdk/mail" || specifier === "@Osmora-Mails/plugin-sdk/platform" || specifier === "@Osmora-Mails/plugin-sdk/video" || specifier === "@Osmora-Mails/plugin-sdk/aws") return null;
+	if (specifier === "@osmoramails/plugin-sdk" || specifier === "@osmoramails/plugin-sdk/ui" || specifier === "@osmoramails/plugin-sdk/mail" || specifier === "@osmoramails/plugin-sdk/platform" || specifier === "@osmoramails/plugin-sdk/video" || specifier === "@osmoramails/plugin-sdk/aws") return null;
 	// Apps never import each other: a link between apps is a service or a register entry. The package's own name is fine.
-	if (app && /^@Osmora-Mails\/plugin-app-/.test(specifier) && specifier.split("/").slice(0, 2).join("/") !== own) return "imports another app; use a service or a register entry";
+	if (app && /^@osmoramails\/plugin-app-/.test(specifier) && specifier.split("/").slice(0, 2).join("/") !== own) return "imports another app; use a service or a register entry";
 	// An app that is moved out of core (`isolated`) uses the plugin SDK only; the others still run on the system layer.
 	if (specifier.startsWith("@/")) return app && !isolated ? null : isolated ? "imports core code; an isolated app uses the plugin SDK only" : "imports core code; use the plugin SDK";
 	if (specifier.startsWith("cloudflare:")) return "reaches platform bindings directly";
@@ -524,11 +545,11 @@ export function patchesGlobals(source) {
 }
 
 /**
- * The database driver the build environment names, if any: Osmora-Mails_DB_DRIVER, else what the runtime
+ * The database driver the build environment names, if any: OSMORA_MAILS_DB_DRIVER, else what the runtime
  * variables say. `resolve` is `resolveDatabaseConfig` of src/db/dialect.ts.
  */
 export function buildDatabaseDriver(env, resolve) {
-	const named = env.Osmora-Mails_DB_DRIVER?.trim();
+	const named = (env.OSMORA_MAILS_DB_DRIVER ?? env["Osmora-Mails_DB_DRIVER"])?.trim();
 	const url = env.DATABASE_URL?.trim() || env.TURSO_DATABASE_URL?.trim();
 	try {
 		if (named) return resolve({ DATABASE_DRIVER: named, DATABASE_URL: url || "unset:" }).driver;
@@ -545,12 +566,13 @@ export function buildDatabaseDriver(env, resolve) {
 
 /**
  * The storage connector the build cannot do without: `storage-r2` for a Worker build, unless another storage is
- * named at build time (secrets are usually only set at runtime, so Osmora-Mails_STORAGE says so; `r2` itself needs it). The self-hosted
+ * named at build time (secrets are usually only set at runtime, so OSMORA_MAILS_STORAGE says so; `r2` itself needs it). The self-hosted
  * and Vercel builds bring their own bucket and need no connector.
  */
 export function storageRequired(env) {
-	if (env.Osmora-Mails_RUNTIME === "node" || env.Osmora-Mails_RUNTIME === "vercel" || env.VERCEL) return null;
-	const named = env.Osmora-Mails_STORAGE?.trim().toLowerCase();
+	const runtime = env.OSMORA_MAILS_RUNTIME ?? env["Osmora-Mails_RUNTIME"];
+	if (runtime === "node" || runtime === "vercel" || env.VERCEL) return null;
+	const named = (env.OSMORA_MAILS_STORAGE ?? env["Osmora-Mails_STORAGE"])?.trim().toLowerCase();
 	// A named storage is the only one used. R2 needs its connector; every other name is served by something else
 	// (B2, S3, or a storage plugin in the build, which fails at start-up when it is missing).
 	if (named) return named === "r2" ? "storage-r2" : null;
@@ -563,8 +585,8 @@ export function validateListVersions(catalog, entries) {
 	for (const entry of entries ?? []) {
 		if (!entry.version) continue;
 		const found = catalog.find((plugin) => plugin.id === entry.id);
-		if (!found) throw new Error(`Osmora-Mails.config.json asks for ${entry.id} ${entry.version} (${entry.repo}), but it was not downloaded; run "node scripts/fetch-plugins.mjs"`);
-		if (found.version !== entry.version) throw new Error(`Osmora-Mails.config.json asks for ${entry.id} ${entry.version}, but this build has ${entry.id} ${found.version}`);
+		if (!found) throw new Error(`osmoramails.config.json asks for ${entry.id} ${entry.version} (${entry.repo}), but it was not downloaded; run "node scripts/fetch-plugins.mjs"`);
+		if (found.version !== entry.version) throw new Error(`osmoramails.config.json asks for ${entry.id} ${entry.version}, but this build has ${entry.id} ${found.version}`);
 	}
 }
 

@@ -37,7 +37,7 @@ When building or editing plugin UI, follow the [plugin UI guidance](references/b
 | A video call service | video provider |
 | Send or receive mail through a service | mail service plugin, shows up in the Domains page by itself. If the service speaks SMTP, the existing SMTP plugin is enough: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` |
 | A different database | database plugin (SQLite, PostgreSQL or MySQL kind), picked with `DATABASE_DRIVER` |
-| A different place for files | storage plugin, picked with `Osmora-Mails_STORAGE` |
+| A different place for files | storage plugin, picked with `OSMORA_MAILS_STORAGE` |
 
 ## Not possible yet
 
@@ -49,6 +49,6 @@ Do not work around it, and do not edit Osmora-Mails to make it fit.
 
 ## Where to work
 
-You need a Osmora-Mails folder: its `package.json` says `"name": "Osmora-Mails"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/0xProfTrade/Osmora-Mails` and ask where to put it. Read its `AGENTS.md`.
+You need a Osmora-Mails folder: its `package.json` says `"name": "Osmora-Mails"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/0xProfTrade/OsmoraMails` and ask where to put it. Read its `AGENTS.md`.
 
-You only create files in `packages/plugin-<id>/` (and one line in `Osmora-Mails.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.
+You only create files in `packages/plugin-<id>/` (and one line in `osmoramails.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.

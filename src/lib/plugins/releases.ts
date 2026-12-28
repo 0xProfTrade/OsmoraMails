@@ -44,7 +44,9 @@ async function getJson<T>(url: string, fetcher: typeof fetch): Promise<T | null>
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 
 /** The addresses a manifest's `app` block claims; nothing when it is not an app. */
-function appClaims(app: { href?: unknown; pages?: unknown; routes?: unknown } | undefined): Pick<PluginRelease, "app"> {
+type ReleaseMetadata = { osmoramails?: string; "Osmora-Mails"?: string; sdk?: string; requires?: unknown; app?: { href?: unknown; pages?: unknown; routes?: unknown } };
+
+function appClaims(app: ReleaseMetadata["app"]): Pick<PluginRelease, "app"> {
 	return app && typeof app.href === "string" ? { app: { href: app.href, pages: strings(app.pages), routes: strings(app.routes) } } : {};
 }
 
@@ -54,18 +56,19 @@ export async function fetchPluginReleases(repository: string, fetcher: typeof fe
 	if (!list) return { repository, releases: [], error: "The releases could not be read" };
 	const published = list.filter((release) => !release.draft && !release.prerelease && versionOfTag(release.tag_name)).slice(0, MAX_RELEASES);
 	const releases = await Promise.all(published.map(async (release): Promise<PluginRelease | null> => {
-		const manifest = await getJson<{ version?: string; Osmora-Mails?: { Osmora-Mails?: string; sdk?: string; requires?: unknown; app?: { href?: unknown; pages?: unknown; routes?: unknown } } }>(`${RAW}/${repository}/${release.tag_name}/package.json`, fetcher);
+		const manifest = await getJson<{ version?: string; osmoramails?: ReleaseMetadata; "Osmora-Mails"?: ReleaseMetadata }>(`${RAW}/${repository}/${release.tag_name}/package.json`, fetcher);
 		const version = versionOfTag(release.tag_name) as string;
 		if (!manifest || (manifest.version && manifest.version !== version)) return null;
+		const metadata = manifest.osmoramails ?? manifest["Osmora-Mails"];
 		let requires: Record<string, string> = {};
 		try {
-			requires = dependencyMap(manifest.Osmora-Mails?.requires);
+			requires = dependencyMap(metadata?.requires);
 		} catch {
 			return null;
 		}
 		const tree = await getJson<{ tree?: { path: string }[] }>(`${API}/repos/${repository}/git/trees/${encodeURIComponent(release.tag_name)}?recursive=1`, fetcher);
 		const migrations = (tree?.tree ?? []).flatMap((entry) => (/^migrations\/sqlite\/([^/]+)\.sql$/.exec(entry.path)?.[1] ? [/^migrations\/sqlite\/([^/]+)\.sql$/.exec(entry.path)?.[1] as string] : [])).sort();
-		return { version, tag: release.tag_name, notes: release.body ?? "", publishedAt: release.published_at, Osmora-Mails: manifest.Osmora-Mails?.Osmora-Mails ?? null, sdk: manifest.Osmora-Mails?.sdk ?? null, requires, ...appClaims(manifest.Osmora-Mails?.app), migrations };
+		return { version, tag: release.tag_name, notes: release.body ?? "", publishedAt: release.published_at, "Osmora-Mails": metadata?.osmoramails ?? metadata?.["Osmora-Mails"] ?? null, sdk: metadata?.sdk ?? null, requires, ...appClaims(metadata?.app), migrations };
 	}));
 	return { repository, releases: releases.filter((release): release is PluginRelease => !!release), error: null };
 }
@@ -82,8 +85,8 @@ export async function readReleases(env: CloudflareEnv): Promise<ReleaseSnapshot 
  * the release's migration files, which only the repository has.
  */
 function listedReleases(entry: PluginIndexEntry, installedVersion: string): PluginReleases {
-	const { repository, version, publishedAt, notes, Osmora-Mails, sdk, requires } = entry;
-	const release = { version, tag: `v${version}`, notes, publishedAt, Osmora-Mails, sdk, requires, migrations: [] };
+	const { repository, version, publishedAt, notes, "Osmora-Mails": coreRange, sdk, requires } = entry;
+	const release = { version, tag: `v${version}`, notes, publishedAt, "Osmora-Mails": coreRange, sdk, requires, migrations: [] };
 	return { repository, releases: compareVersionStrings(version, installedVersion) >= 0 ? [release] : [], error: null, fromList: true };
 }
 

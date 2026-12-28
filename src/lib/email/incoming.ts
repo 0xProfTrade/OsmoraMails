@@ -1,8 +1,8 @@
-import type { IncomingMailAdapter } from "@Osmora-Mails/plugin-sdk/mail";
+import type { IncomingMailAdapter } from "@osmoramails/plugin-sdk/mail";
 import { getDb } from "@/db";
 import { recordRuleMatch, resolveInboundAddress, type RoutingDecision } from "@/lib/email/routing";
 import { matchReportAddress } from "@/lib/deliverability/report-address";
-import { forwardedMarker, Osmora-Mails_FORWARDED_HEADER } from "@/lib/email/account-forwarding";
+import { forwardedMarker, OSMORA_MAILS_FORWARDED_HEADER } from "@/lib/email/account-forwarding";
 
 /** A routing decision, or `report`: DMARC report mail, which only the report queue consumer may touch. */
 export type IncomingDecision = RoutingDecision | { action: "report" };
@@ -53,7 +53,7 @@ export async function forwardMessage(
 	destination: string,
 ): Promise<boolean> {
 	try {
-		await message.forward(destination, { [Osmora-Mails_FORWARDED_HEADER]: await forwardedMarker(env, message.headers) });
+		await message.forward(destination, { [OSMORA_MAILS_FORWARDED_HEADER]: await forwardedMarker(env, message.headers) });
 		return true;
 	} catch (error) {
 		console.error(`Forwarding failed for ${message.to} -> ${destination}`, error);

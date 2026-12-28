@@ -12,13 +12,13 @@ import { fileURLToPath } from "node:url";
 import { pluginDirectories } from "./plugin-dirs.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const listFile = join(root, "Osmora-Mails.config.json");
+const listFile = join(root, "osmoramails.config.json");
 const saved = existsSync(listFile) ? readFileSync(listFile, "utf8") : null;
 const packages = [...pluginDirectories(root).values()].map((directory) => JSON.parse(readFileSync(join(directory, "package.json"), "utf8")));
-const manifests = packages.map((pkg) => pkg.Osmora-Mails);
+const manifests = packages.map((pkg) => (pkg.osmoramails ?? pkg["Osmora-Mails"]));
 const apps = manifests.filter((manifest) => manifest.kind === "app").map((manifest) => manifest.id);
 const all = manifests.map((manifest) => manifest.id);
-const versions = Object.fromEntries(packages.map((pkg) => [pkg.Osmora-Mails.id, pkg.version]));
+const versions = Object.fromEntries(packages.map((pkg) => [(pkg.osmoramails ?? pkg["Osmora-Mails"]).id, pkg.version]));
 /** The plugin and everything that requires it (a plugin cannot stay when what it requires is gone). */
 function withDependents(id) {
 	const gone = new Set([id]);
@@ -33,7 +33,7 @@ function withDependents(id) {
 	return gone;
 }
 const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7)?.split(",");
-const run = (command, args) => spawnSync(command, args, { cwd: root, encoding: "utf8", env: { ...process.env, Osmora-Mails_PLUGINS_PRESET: "" } });
+const run = (command, args) => spawnSync(command, args, { cwd: root, encoding: "utf8", env: { ...process.env, OSMORA_MAILS_PLUGINS_PRESET: "" } });
 let failed = 0;
 try {
 	for (const app of apps.filter((id) => !only || only.includes(id))) {

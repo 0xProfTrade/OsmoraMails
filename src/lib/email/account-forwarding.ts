@@ -5,7 +5,7 @@ import { getEmailAddress } from "@/lib/email/address";
 import { resolveInboundAddress } from "@/lib/email/routing";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
 
-export const Osmora-Mails_FORWARDED_HEADER = "X-Osmora-Mails-Forwarded";
+export const OSMORA_MAILS_FORWARDED_HEADER = "X-Osmora-Mails-Forwarded";
 
 /** Server-only secrets the loop-guard marker can be keyed with, in order of preference. */
 function markerSecret(env: CloudflareEnv): string | null {

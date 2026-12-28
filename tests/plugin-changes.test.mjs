@@ -59,7 +59,7 @@ test("the workflow takes its inputs only through env and pushes without force", 
 	const text = readFileSync(join(root, ".github/workflows/plugin-update.yml"), "utf8");
 	const uses = text.split("\n").filter((line) => /\$\{\{\s*inputs\./.test(line) && !/^\s*description:/.test(line));
 	assert.deepEqual(uses.map((line) => line.trim()), ["CHANGES: ${{ inputs.changes }}", "BASE: ${{ inputs.base }}"]);
-	assert.match(text, /Osmora-Mails_UPDATE_TOKEN/);
+	assert.match(text, /OSMORA_MAILS_UPDATE_TOKEN/);
 	assert.match(text, /workflow_dispatch/);
 	assert.ok(!/--force|push -f|\+HEAD/.test(text));
 });
@@ -72,7 +72,7 @@ test("a build downloads the starter set and what its list names", () => {
 	const listed = pluginDownloads(parseListFile('{"plugins":{"app-email":"1.0.0"}}').entries, new Map(), DEFAULT_PLUGINS, undefined, ["db-d1"]);
 	assert.deepEqual(Object.keys(listed).sort(), Object.keys(DEFAULT_PLUGINS).sort(), "the whole starter set is downloaded; the list decides what is built");
 	assert.equal(requiredPluginProblems([{ id: "app-email" }], ["db-d1"], ["postgres"]).length, 2);
-	assert.match(requiredPluginProblems([{ id: "app-email" }], ["db-d1"])[0], /add it to "plugins" in Osmora-Mails\.config\.json/);
+	assert.match(requiredPluginProblems([{ id: "app-email" }], ["db-d1"])[0], /add it to "plugins" in osmoramails\.config\.json/);
 });
 
 test("a dependency that names an old id is read as the new one; two claims on one old name stop the build", () => {
@@ -84,14 +84,14 @@ test("a dependency that names an old id is read as the new one; two claims on on
 	assert.throws(() => oldNameMap([{ id: "a", oldNames: ["b"] }, { id: "b" }]), /plugin of its own/);
 });
 
-const entry = (id, extra = {}) => ({ id, name: id, kind: "feature", description: "", author: null, icon: null, repository: `0xProfTrade/plugin-${id}`, version: "1.0.0", publishedAt: null, notes: "", Osmora-Mails: null, sdk: null, requires: {}, oldNames: [], app: null, ...extra });
-const plugin = (id, extra = {}) => ({ id, name: id, description: null, version: "1.0.0", kind: "feature", legacy: false, requires: [], capabilities: [], repository: `0xProfTrade/plugin-${id}`, ...extra });
+const entry = (id, extra = {}) => ({ id, name: id, kind: "feature", description: "", author: null, icon: null, repository: `Osmora-Capital/plugin-${id}`, version: "1.0.0", publishedAt: null, notes: "", "Osmora-Mails": null, sdk: null, requires: {}, oldNames: [], app: null, ...extra });
+const plugin = (id, extra = {}) => ({ id, name: id, description: null, version: "1.0.0", kind: "feature", legacy: false, requires: [], capabilities: [], repository: `Osmora-Capital/plugin-${id}`, ...extra });
 const emailApp = () => plugin("app-email", { kind: "app", app: { href: "/inbox", pages: [], routes: [], menu: true } });
-const base = (over) => ({ installed: [emailApp(), plugin("email-tracking")], included: ["app-email", "email-tracking"], listed: new Map(), usage: new Map(), coreVersion: "1.0.0", sdkVersion: "1.0.0", core: { pages: [], api: [] }, organization: "0xProfTrade", ...over });
+const base = (over) => ({ installed: [emailApp(), plugin("email-tracking")], included: ["app-email", "email-tracking"], listed: new Map(), usage: new Map(), coreVersion: "1.0.0", sdkVersion: "1.0.0", core: { pages: [], api: [] }, organization: "Osmora-Capital", ...over });
 const listOf = (...entries) => new Map(entries.map((item) => [item.id, item]));
 
 test("the plugin list is untrusted text: cleaned, cut, and unusable entries left out", () => {
-	const parsed = lib.parsePluginIndex({ format: 1, plugins: [{ id: "good", repository: "0xProfTrade/plugin-good", version: "v1.0.0", name: "Go\u0000od".repeat(100), icon: "javascript:alert(1)", kind: "weird", oldNames: ["old", "Bad Name", "good"], description: 5 }, { id: "../etc", repository: "x/y", version: "1.0.0" }, { id: "no-version", repository: "a/b" }] });
+	const parsed = lib.parsePluginIndex({ format: 1, plugins: [{ id: "good", repository: "Osmora-Capital/plugin-good", version: "v1.0.0", name: "Go\u0000od".repeat(100), icon: "javascript:alert(1)", kind: "weird", oldNames: ["old", "Bad Name", "good"], description: 5 }, { id: "../etc", repository: "x/y", version: "1.0.0" }, { id: "no-version", repository: "a/b" }] });
 	assert.deepEqual([...parsed.keys()], ["good"]);
 	const good = parsed.get("good");
 	assert.equal(good.icon, null);
@@ -104,10 +104,10 @@ test("the plugin list is untrusted text: cleaned, cut, and unusable entries left
 
 test("a plugin is found by its id, or by an old name when it is an official plugin", () => {
 	const index = listOf(entry("email-tracking", { oldNames: ["tracking"] }));
-	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "0xProfTrade/plugin-tracking" }, "0xProfTrade")?.renamed, true);
+	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "0xProfTrade")?.renamed, true);
 	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "acme/tracking" }, "0xProfTrade"), null, "someone else's plugin is never replaced");
-	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "0xProfTrade/plugin-email-tracking" }, "0xProfTrade")?.renamed, false);
-	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "0xProfTrade/plugin-tracking" }, "0xProfTrade")?.renamed, false, "a live id is never an old name");
+	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "Osmora-Capital/plugin-email-tracking" }, "0xProfTrade")?.renamed, false);
+	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "0xProfTrade")?.renamed, false, "a live id is never an old name");
 });
 
 test("installing a plugin together with the one it needs is judged as a whole", () => {
@@ -122,7 +122,7 @@ test("installing a plugin together with the one it needs is judged as a whole", 
 });
 
 test("what does not fit is named: Osmora-Mails version, SDK, dependency range and address", () => {
-	const listed = listOf(entry("app-new", { kind: "app", Osmora-Mails: ">=2.0.0", sdk: "^9.0.0", app: { href: "/inbox", pages: [], routes: [] } }));
+	const listed = listOf(entry("app-new", { kind: "app", "Osmora-Mails": ">=2.0.0", sdk: "^9.0.0", app: { href: "/inbox", pages: [], routes: [] } }));
 	const plan = lib.planChanges(base({ listed, request: { action: "install", ids: ["app-new"] } }));
 	assert.ok(plan.problems.some((problem) => /needs Osmora-Mails >=2\.0\.0; this is 1\.0\.0/.test(problem)));
 	assert.ok(plan.problems.some((problem) => /plugin SDK/.test(problem)));

@@ -4,6 +4,6 @@
  * Elsewhere this is the platform's `fetch`. Redirects are never followed by the installed version.
  */
 export function publicFetch(input: string | URL, init?: RequestInit): Promise<Response> {
-	const guarded = (globalThis as { __Osmora-MailsPublicFetch?: typeof publicFetch }).__Osmora-MailsPublicFetch;
+	const guarded = (globalThis as { __OsmoraMailsPublicFetch?: typeof publicFetch }).__OsmoraMailsPublicFetch;
 	return guarded ? guarded(input, init) : fetch(input, init);
 }

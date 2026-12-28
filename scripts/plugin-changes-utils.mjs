@@ -1,12 +1,12 @@
 /**
- * Changes to `Osmora-Mails.config.json` made by an admin: plugins to set (add or change version) and plugins to remove.
+ * Changes to `osmoramails.config.json` made by an admin: plugins to set (add or change version) and plugins to remove.
  * One implementation for the Admin screen (which shows the file to copy by hand), the server (which sends the change to
  * the GitHub Action) and the Action itself (scripts/apply-plugin-changes.mjs), so all three agree. Pure.
  */
 import { DEFAULT_PLUGINS, listEntry, PLUGIN_ORGANIZATION } from "./resolve-plugins-utils.mjs";
 
 const MAX_CHANGES = 100;
-const NAME = /^(?:[\w.-]+\/)?[a-z0-9][a-z0-9-]*$/;
+const NAME = /^(?:[\w.-]+\/(?:0xProfTrade-)?)?[a-z0-9][a-z0-9-]*$/;
 
 /** `{ set: { "<name>": "1.2.3" }, remove: ["<name>"] }`, checked. Throws a readable error on anything else. */
 export function parseChanges(text) {
@@ -48,7 +48,7 @@ function baseList(data) {
 }
 
 /**
- * Applies the changes to the text of `Osmora-Mails.config.json` (null: no file yet). Every other setting (`entry`) stays.
+ * Applies the changes to the text of `osmoramails.config.json` (null: no file yet). Every other setting (`entry`) stays.
  * A set name replaces the entry of the same plugin even when it was listed under another name (a rename or another
  * owner). Returns the new text and the list.
  */
@@ -58,9 +58,9 @@ export function applyChanges(text, changes, organization = PLUGIN_ORGANIZATION) 
 		try {
 			data = JSON.parse(text);
 		} catch {
-			throw new Error("Osmora-Mails.config.json is not valid JSON; fix or delete it");
+			throw new Error("osmoramails.config.json is not valid JSON; fix or delete it");
 		}
-		if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Osmora-Mails.config.json must be a JSON object");
+		if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("osmoramails.config.json must be a JSON object");
 	}
 	const plugins = baseList(data);
 	const byId = new Map(Object.keys(plugins).map((key) => [listEntry(key, plugins[key], organization).id, key]));

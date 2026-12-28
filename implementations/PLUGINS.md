@@ -43,7 +43,7 @@ Goal: move optional features and connectors out of the core build. A plugin is i
 | Database connectors become connector plugins | **Decided**, done |
 | Sending and receiving providers become connector plugins (same type as database connectors) | **Decided** |
 | Plugin list: a file in the installation repo, written and committed by the running app ([section 10.2](#102-automatic-upgrade-for-existing-installations)). Replaces the build-time call to the live app | **Decided** |
-| One file, `Osmora-Mails.config.json`, with one key: `plugins` (the ids to build; empty means every plugin), plus `pinned` for releases from other repositories. Replaced the earlier `Osmora-Mails.plugins.json` with `app` and `include` (owner, 2026-12-11) | **Decided** |
+| One file, `osmoramails.config.json`, with one key: `plugins` (the ids to build; empty means every plugin), plus `pinned` for releases from other repositories. Replaced the earlier `Osmora-Mails.plugins.json` with `app` and `include` (owner, 2026-12-11) | **Decided** |
 | The self-update workflow stays unchanged and does not keep the file (see [section 10.2](#102-automatic-upgrade-for-existing-installations)) | **Decided** |
 | Existing installs keep an extracted feature's plugin **only if the feature is used** (see [section 10](#10-migrating-existing-features-to-plugins)) | **Decided** |
 | Single package manager for workspaces: **npm** workspaces (`packages/*`), `yarn.lock` removed | **Decided** |
@@ -56,7 +56,7 @@ Goal: move optional features and connectors out of the core build. A plugin is i
 
 Lives in core plus one SDK package in `packages/`.
 
-### `@Osmora-Mails/plugin-sdk`
+### `@osmoramails/plugin-sdk`
 
 - `definePlugin`, `defineConnector`, hook types, capability names, `ctx` types.
 - Re-exports the design system so plugin UI follows the same rules (no raw `<button>`, tokens only).
@@ -214,7 +214,7 @@ Connectors are a plugin type (`defineConnector`) with a fixed interface per kind
 - **As built:** a connector is the lazy loader of one library; the executors stay in `src/db/drivers/*`.
 - **D1 moved to a platform connector** (`packages/plugin-db-d1`, see PLUGINS-IMPL.md, Platform connectors). better-sqlite3 and bun:sqlite stay in core and run through the same D1-shaped adapter.
 - Dialect logic stays in core: schema kit, `compat.ts`, `sql.ts`, `introspect.ts`, migrations. Only executors move.
-- `DATABASE_URL` is usually a runtime secret, invisible at build time on Cloudflare. A build var (`Osmora-Mails_DB_DRIVER`) or the plugin list file must name the connector.
+- `DATABASE_URL` is usually a runtime secret, invisible at build time on Cloudflare. A build var (`OSMORA_MAILS_DB_DRIVER`) or the plugin list file must name the connector.
 - At runtime, a clear error when the URL needs a connector that is not in the build.
 - Measure the bundle first (`dist` is about 25 MB) to confirm the saving is worth it.
 
@@ -391,7 +391,7 @@ Safety rules:
 - **Open tracking**: keep the `/api/i/*` GIF stub in core forever, so pixels in mail already sent never 404, used or not. The composer toggle and Domains card disappear when the plugin is absent.
 - **Resend / SES**: keep `/api/inbound/*` and `/api/provider-events/*` as aliases so the webhook and SNS subscriptions already registered keep working. If the plugin is absent while a domain still references it, the Domains page shows "connector missing, redeploy" and those endpoints answer 404 (the provider retries).
 - **Cloudflare**: extracted last. Receiving stays wired through the `worker.ts` `email` export until the registry can contribute that handler.
-- **Database connectors**: the transition release keeps every driver. Trimming uses the active driver from detection, or `Osmora-Mails_DB_DRIVER` when set at build time.
+- **Database connectors**: the transition release keeps every driver. Trimming uses the active driver from detection, or `OSMORA_MAILS_DB_DRIVER` when set at build time.
 
 ### 10.6 Rollback
 

@@ -11,21 +11,21 @@ Same package as in build.md, with these differences:
 `src/video.ts`:
 
 ```ts
-import { defineVideoProvider } from "@Osmora-Mails/plugin-sdk/video";
+import { defineVideoProvider } from "@osmoramails/plugin-sdk/video";
 
 export default defineVideoProvider({
 	provider: "example",
 	name: "Example Video",
-	env: ["0xProfTrade_EXAMPLE_VIDEO_KEY"],
+	env: ["OSMORA_MAILS_EXAMPLE_VIDEO_KEY"],
 	allowedHosts: ["api.example.com"],
 	validate: (host) => {
-		if (!host.env.0xProfTrade_EXAMPLE_VIDEO_KEY) throw new Error("Set 0xProfTrade_EXAMPLE_VIDEO_KEY to use Example Video.");
+		if (!host.env.OSMORA_MAILS_EXAMPLE_VIDEO_KEY) throw new Error("Set OSMORA_MAILS_EXAMPLE_VIDEO_KEY to use Example Video.");
 	},
 	ensureRoom: async (host, request) => {
 		const response = await host.fetch("https://api.example.com/v1/rooms", {
 			method: "POST",
 			headers: {
-				Authorization: `Bearer ${host.env.0xProfTrade_EXAMPLE_VIDEO_KEY}`,
+				Authorization: `Bearer ${host.env.OSMORA_MAILS_EXAMPLE_VIDEO_KEY}`,
 				"Content-Type": "application/json",
 				"Idempotency-Key": request.requestId,
 			},

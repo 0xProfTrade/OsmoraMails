@@ -1,6 +1,6 @@
 name: Plugin list update
 
-# Started by the Admin → System screen. Changes Osmora-Mails.config.json (which plugins are built, at which version),
+# Started by the Admin → System screen. Changes osmoramails.config.json (which plugins are built, at which version),
 # checks that each changed plugin's release downloads and matches its id and version, then commits and pushes once.
 # The push is what deploys.
 
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       base:
-        description: Git object id of Osmora-Mails.config.json the admin saw, or "none" when there was no file.
+        description: Git object id of osmoramails.config.json the admin saw, or "none" when there was no file.
         required: true
         type: string
 
@@ -29,17 +29,17 @@ jobs:
     steps:
       - name: Check update token
         env:
-          UPDATE_TOKEN: ${{ secrets.Osmora-Mails_UPDATE_TOKEN }}
+          UPDATE_TOKEN: ${{ secrets.OSMORA_MAILS_UPDATE_TOKEN }}
         run: |
           if [ -z "${UPDATE_TOKEN}" ]; then
-            echo "::error::Add Osmora-Mails_UPDATE_TOKEN as a repository Actions secret."
+            echo "::error::Add OSMORA_MAILS_UPDATE_TOKEN as a repository Actions secret."
             exit 1
           fi
 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.Osmora-Mails_UPDATE_TOKEN }}
+          token: ${{ secrets.OSMORA_MAILS_UPDATE_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           git config user.name "Osmora-Mails-update"
           git config user.email "Osmora-Mails-update@users.noreply.github.com"
-          git add Osmora-Mails.config.json
+          git add osmoramails.config.json
           if git diff --cached --quiet; then
             echo "The plugin list is already as requested."
             exit 0

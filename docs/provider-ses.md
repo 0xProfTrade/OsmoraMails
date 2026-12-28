@@ -31,9 +31,9 @@ Osmora-Mails tests the key before saving and lists missing permissions. For send
 
 **Receiving setup** works only in some regions (for example `us-east-1`, `us-west-2`, `eu-west-1`). It creates, and is safe to run again:
 
-1. An S3 bucket `Osmora-Mails-inbound-<account>-<region>` that only SES can write to; leftovers expire after one day (best effort).
+1. An S3 bucket `osmora-mails-inbound-<account>-<region>` that only SES can write to; leftovers expire after one day (best effort).
 2. An SNS topic that only SES can publish to, subscribed to `/api/inbound/ses` with a secret token.
-3. A receipt rule in your active rule set. `Osmora-Mails-inbound` is created and activated only if you have none.
+3. A receipt rule in your active rule set. `osmora-mails-inbound` is created and activated only if you have none.
 4. The MX record `inbound-smtp.<region>.amazonaws.com`.
 
 Each message is read from your bucket, processed and deleted. Infected messages are dropped.

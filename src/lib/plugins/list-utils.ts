@@ -33,7 +33,7 @@ export function removalBlocker(id: string, available: CatalogPlugin[], usage: Ma
 }
 
 /** The main organization, for a catalog written before it carried one. Same as `PLUGIN_ORGANIZATION` in scripts/resolve-plugins-utils.mjs. */
-export const PLUGIN_ORGANIZATION = "0xProfTrade";
+export const PLUGIN_ORGANIZATION = "Osmora-Capital";
 
 /**
  * Plugins that changed their id before plugins declared `Osmora-Mails.oldNames`. Same as `RENAMED_PLUGINS` in
@@ -61,7 +61,7 @@ export function listKey(plugin: Pick<CatalogPlugin, "id" | "repository">, organi
 }
 
 /**
- * Reads `Osmora-Mails.config.json` for rewriting: `plugins` maps each name to its exact version. The first shape, a list
+ * Reads `osmoramails.config.json` for rewriting: `plugins` maps each name to its exact version. The first shape, a list
  * of ids, is read with no versions (`null`), which the next write fills in. Throws on anything else, so a rewrite
  * never loses the admin's own list.
  */

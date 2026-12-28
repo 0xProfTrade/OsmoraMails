@@ -63,9 +63,9 @@ test("category conditions select promotions or everything else", async (t) => {
 			('promo', 'u', 'inbound', 'a@x.test', 'o@one.test', 'received', 'promotions', 1),
 			('plain', 'u', 'inbound', 'b@x.test', 'o@one.test', 'received', NULL, 2);
 	`);
-	globalThis.__Osmora-MailsNodeEnv = { DB: database, Osmora-Mails_RUNTIME: "node" };
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
-	const db = m.getDb(globalThis.__Osmora-MailsNodeEnv);
+	globalThis.__OsmoraMailsNodeEnv = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
+	const db = m.getDb(globalThis.__OsmoraMailsNodeEnv);
 	const ids = async (q) => (await db.select({ id: m.messages.id }).from(m.messages).where(...m.buildSearchConditions(q))).map((row) => row.id).sort();
 	assert.deepEqual(await ids("category:promotions"), ["promo"]);
 	assert.deepEqual(await ids("category:primary"), ["plain"]);

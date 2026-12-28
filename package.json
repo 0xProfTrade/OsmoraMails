@@ -1,5 +1,5 @@
 {
-  "name": "Osmora-Mails",
+  "name": "osmora-mails",
   "version": "0.6.5",
   "private": true,
   "workspaces": [
@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "npm run db:bundle && vp dev . --port 3000",
     "build": "npm run db:bundle && vp build .",
-    "build:next": "npm run db:bundle && Osmora-Mails_RUNTIME=node next build",
+    "build:next": "npm run db:bundle && OSMORA_MAILS_RUNTIME=node next build",
     "start": "vp preview . --port 3000",
     "lint": "vp lint .",
     "deploy": "npm run build && npm run deploy:worker",
@@ -21,18 +21,18 @@
     "db:bundle": "node scripts/generate-migration-bundle.mjs && node scripts/generate-docs-bundle.mjs && node scripts/fetch-plugins.mjs && node scripts/resolve-plugins.mjs",
     "test": "npm run db:bundle && node --test tests/*.test.mjs packages/*/tests/*.test.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:generate:pg": "Osmora-Mails_DB_DIALECT=postgres drizzle-kit generate --config=drizzle.config.pg.ts",
-    "db:generate:mysql": "Osmora-Mails_DB_DIALECT=mysql drizzle-kit generate --config=drizzle.config.mysql.ts",
+    "db:generate:pg": "OSMORA_MAILS_DB_DIALECT=postgres drizzle-kit generate --config=drizzle.config.pg.ts",
+    "db:generate:mysql": "OSMORA_MAILS_DB_DIALECT=mysql drizzle-kit generate --config=drizzle.config.mysql.ts",
     "db:smoke": "node scripts/run-ts.mjs scripts/db-smoke.ts",
     "auth:recovery-link": "node scripts/run-ts.mjs scripts/passkey-recovery-link.ts",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "migrate": "wrangler d1 migrations apply DB",
     "db:seed": "curl -X POST http://localhost:3000/api/seed",
-    "build:node": "npm run db:bundle && Osmora-Mails_RUNTIME=node next build && node scripts/build-server.mjs",
+    "build:node": "npm run db:bundle && OSMORA_MAILS_RUNTIME=node next build && node scripts/build-server.mjs",
     "build:vercel": "npm run db:bundle && node scripts/build-vercel.mjs",
-    "start:node": "Osmora-Mails_RUNTIME=node NODE_ENV=production node dist/server.mjs",
-    "dev:node": "npm run db:bundle && node scripts/build-server.mjs && Osmora-Mails_RUNTIME=node node dist/server.mjs",
+    "start:node": "OSMORA_MAILS_RUNTIME=node NODE_ENV=production node dist/server.mjs",
+    "dev:node": "npm run db:bundle && node scripts/build-server.mjs && OSMORA_MAILS_RUNTIME=node node dist/server.mjs",
     "test:e2e": "playwright test"
   },
   "cloudflare": {

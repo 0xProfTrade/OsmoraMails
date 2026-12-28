@@ -55,9 +55,9 @@ A **dialect** is the SQL variant. A **driver** is the library that connects.
 | PostgreSQL | `node-postgres`, `postgres-js`, `neon`, `pglite` | Supabase, Neon, Vercel Postgres, Prisma Postgres, RDS, Cloud SQL, self-hosted |
 | MySQL | `mysql2`, `planetscale` | MySQL 8, MariaDB 11, TiDB, PlanetScale, Aurora |
 
-Every driver except `d1`, `better-sqlite3` and `bun-sqlite` is a plugin (Admin → System). A build includes the one named by `DATABASE_URL`, `DATABASE_DRIVER` or `Osmora-Mails_DB_DRIVER`. Cloudflare builds usually cannot read runtime secrets, so if the app reports that a driver is not in the build, add `Osmora-Mails_DB_DRIVER` (a value from the table) as a build variable and rebuild.
+Every driver except `d1`, `better-sqlite3` and `bun-sqlite` is a plugin (Admin → System). A build includes the one named by `DATABASE_URL`, `DATABASE_DRIVER` or `OSMORA_MAILS_DB_DRIVER`. Cloudflare builds usually cannot read runtime secrets, so if the app reports that a driver is not in the build, add `OSMORA_MAILS_DB_DRIVER` (a value from the table) as a build variable and rebuild.
 
-**Another database.** A plugin can bring its own driver for a SQLite, PostgreSQL or MySQL database. List it in `Osmora-Mails.config.json`, set `DATABASE_DRIVER` to its driver name and `DATABASE_URL`. The dialect comes from the start of the URL (`postgres://`, `mysql://`, `libsql://`, `file:`); for any other address set `Osmora-Mails_DB_DIALECT` to `sqlite`, `postgres` or `mysql`. A driver that is not in the build stops with a message that names it. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
+**Another database.** A plugin can bring its own driver for a SQLite, PostgreSQL or MySQL database. List it in `osmoramails.config.json`, set `DATABASE_DRIVER` to its driver name and `DATABASE_URL`. The dialect comes from the start of the URL (`postgres://`, `mysql://`, `libsql://`, `file:`); for any other address set `OSMORA_MAILS_DB_DIALECT` to `sqlite`, `postgres` or `mysql`. A driver that is not in the build stops with a message that names it. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
 Aliases such as `pg`, `postgres`, `supabase`, `vercel`, `turso`, `mysql`, `tidb` and `mariadb` work. SingleStore and other databases are not supported.
 
@@ -137,17 +137,17 @@ DATABASE_URL=postgres://postgres:pw@127.0.0.1:5432/Osmora-Mails npm run dev:node
 
 ## Test a database
 
-`db:smoke` applies the migrations and runs the queries the app needs. Set `Osmora-Mails_DB_DIALECT` to match the URL.
+`db:smoke` applies the migrations and runs the queries the app needs. Set `OSMORA_MAILS_DB_DIALECT` to match the URL.
 
 ```bash
 # PostgreSQL without a server
-Osmora-Mails_DB_DIALECT=postgres npm run db:smoke -- pglite://memory
+OSMORA_MAILS_DB_DIALECT=postgres npm run db:smoke -- pglite://memory
 
 # Real servers
 docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=pw -e POSTGRES_DB=Osmora-Mails postgres:17
 docker run -d -p 3306:3306 -e MYSQL_ROOT_PASSWORD=pw -e MYSQL_DATABASE=Osmora-Mails mysql:8.4
-Osmora-Mails_DB_DIALECT=postgres npm run db:smoke -- postgres://postgres:pw@127.0.0.1:5432/Osmora-Mails
-Osmora-Mails_DB_DIALECT=mysql npm run db:smoke -- mysql://root:pw@127.0.0.1:3306/Osmora-Mails
+OSMORA_MAILS_DB_DIALECT=postgres npm run db:smoke -- postgres://postgres:pw@127.0.0.1:5432/Osmora-Mails
+OSMORA_MAILS_DB_DIALECT=mysql npm run db:smoke -- mysql://root:pw@127.0.0.1:3306/Osmora-Mails
 ```
 
 ## Migrations

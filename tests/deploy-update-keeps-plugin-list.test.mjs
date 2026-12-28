@@ -11,7 +11,7 @@ const scratch = mkdtempSync(join(tmpdir(), "Osmora-Mails-update-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
 // The workflow's "Replace repository with upstream source" step, run for real against local repositories.
-const workflow = readFileSync(join(root, ".github/workflows/deploy-update.yml"), "utf8");
+const workflow = readFileSync(join(root, ".github/workflows/deploy-update.yml"), "utf8").replaceAll("\r\n", "\n");
 const stepStart = workflow.indexOf("- name: Replace repository with upstream source");
 const script = workflow.slice(workflow.indexOf("run: |\n", stepStart) + "run: |\n".length, workflow.indexOf("      - name: Push update"))
 	.split("\n").map((line) => line.replace(/^ {10}/, "")).join("\n");
@@ -33,7 +33,7 @@ function scenario({ withList }) {
 	git(install, "config", "user.email", "t@example.test");
 	const list = `${JSON.stringify({ plugins: { "app-email": "1.0.0", "acme/app-demo": "1.2.3" } }, null, "\t")}\n`;
 	if (withList) {
-		writeFileSync(join(install, "Osmora-Mails.config.json"), list);
+		writeFileSync(join(install, "osmoramails.config.json"), list);
 		git(install, "add", "-A");
 		git(install, "commit", "-q", "-m", "installation list");
 	}
@@ -41,7 +41,7 @@ function scenario({ withList }) {
 	git(upstream, "commit", "-q", "-am", "v2");
 	const target = git(upstream, "rev-parse", "HEAD");
 	const gitConfig = join(base, "gitconfig");
-	writeFileSync(gitConfig, `[url "${upstream}"]\n\tinsteadOf = https://github.com/acme/Osmora-Mails.git\n`);
+	writeFileSync(gitConfig, `[url "${upstream.replaceAll("\\", "/")}"]\n\tinsteadOf = https://github.com/acme/Osmora-Mails.git\n`);
 	const run = () => spawnSync("bash", ["-c", script], { cwd: install, encoding: "utf8", env: { ...env, GIT_CONFIG_GLOBAL: gitConfig, UPDATE_SOURCE_REPOSITORY: "acme/Osmora-Mails", TARGET: target, GH_TOKEN: "x", GITHUB_REF_NAME: "main", RUNNER_TEMP: base } });
 	return { install, list, run, target };
 }
@@ -51,8 +51,8 @@ test("an update replaces the tree but keeps the installation's plugin list and t
 	const result = run();
 	assert.equal(result.status, 0, result.stderr + result.stdout);
 	assert.equal(readFileSync(join(install, "app.txt"), "utf8"), "v2");
-	assert.equal(readFileSync(join(install, "Osmora-Mails.config.json"), "utf8"), list);
-	assert.match(git(install, "ls-files"), /Osmora-Mails\.config\.json/);
+	assert.equal(readFileSync(join(install, "osmoramails.config.json"), "utf8"), list);
+	assert.match(git(install, "ls-files"), /osmoramails\.config\.json/);
 	assert.match(git(install, "log", "-1", "--format=%s"), /^Update Osmora-Mails from/);
 });
 
@@ -71,5 +71,5 @@ test("an installation without a plugin list updates as before and does not get o
 	const result = run();
 	assert.equal(result.status, 0, result.stderr + result.stdout);
 	assert.equal(readFileSync(join(install, "app.txt"), "utf8"), "v2");
-	assert.equal(existsSync(join(install, "Osmora-Mails.config.json")), false);
+	assert.equal(existsSync(join(install, "osmoramails.config.json")), false);
 });

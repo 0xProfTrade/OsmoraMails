@@ -2,17 +2,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PREFIX = "@Osmora-Mails/plugin-sdk/host/";
+const PREFIX = "@osmoramails/plugin-sdk/host/";
 
 /**
- * An app reaches system code as `@Osmora-Mails/plugin-sdk/host/<path>`, which is `@/<path>`. Tests that bundle app code and
+ * An app reaches system code as `@osmoramails/plugin-sdk/host/<path>`, which is `@/<path>`. Tests that bundle app code and
  * stub or alias `@/…` use this: `alias: hostAliases(root)` for plain builds, `hostAlias` first in `plugins` when other
  * plugins match `@/…` specifiers (the specifier is resolved again as `@/<path>` so those stubs still apply).
  */
-export const hostAliases = () => ({ "@Osmora-Mails/plugin-sdk/host": join(root, "src") });
+export const hostAliases = () => ({ "@osmoramails/plugin-sdk/host": join(root, "src") });
 export const hostAlias = {
 	name: "Osmora-Mails-host-alias",
 	setup(build) {
-		build.onResolve({ filter: /^@Osmora-Mails\/plugin-sdk\/host\// }, (args) => build.resolve(`@/${args.path.slice(PREFIX.length)}`, { kind: args.kind, resolveDir: args.resolveDir, importer: args.importer }));
+		build.onResolve({ filter: /^@osmoramails\/plugin-sdk\/host\// }, (args) => build.resolve(`@/${args.path.slice(PREFIX.length)}`, { kind: args.kind, resolveDir: args.resolveDir, importer: args.importer }));
 	},
 };

@@ -12,7 +12,7 @@ export type PluginRelease = {
 	notes: string;
 	publishedAt: string | null;
 	/** Ranges the release states in its manifest. */
-	Osmora-Mails: string | null;
+	"Osmora-Mails": string | null;
 	sdk: string | null;
 	requires: Record<string, string>;
 	/** The addresses an app release claims (`Osmora-Mails.app` of its manifest), so a clash is found before it is chosen. */
@@ -73,8 +73,8 @@ export function assessRelease(input: { release: PluginRelease; installed: Instal
 	const problems: string[] = [];
 	let core = false;
 	let dependency = false;
-	if (release.Osmora-Mails && !satisfies(coreVersion, release.Osmora-Mails)) {
-		problems.push(`Needs Osmora-Mails ${release.Osmora-Mails}; this is ${coreVersion}`);
+	if (release["Osmora-Mails"] && !satisfies(coreVersion, release["Osmora-Mails"])) {
+		problems.push(`Needs Osmora-Mails ${release["Osmora-Mails"]}; this is ${coreVersion}`);
 		core = true;
 	}
 	if (release.sdk && !satisfies(sdkVersion, release.sdk)) {

@@ -66,7 +66,7 @@ export async function confirmDestructive(){return false;}
 
 await build({
   stdin: {
-    contents: readFileSync(process.env.Osmora-Mails_TEST_COMPOSE_SOURCE || join(root, "src/components/compose/compose-form.tsx"), "utf8"),
+    contents: readFileSync(process.env.OSMORA_MAILS_TEST_COMPOSE_SOURCE || join(root, "src/components/compose/compose-form.tsx"), "utf8"),
     sourcefile: "compose-form.tsx",
     resolveDir: join(root, "src/components/compose"),
     loader: "tsx",

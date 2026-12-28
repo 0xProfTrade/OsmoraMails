@@ -21,8 +21,8 @@ async function setup(t) {
 		UPDATE users SET created_by_user_id = 'admin' WHERE id = 'member';
 		INSERT INTO license_settings (id, instance_id, plan, state, updated_at) VALUES ('default', 'inst', 'team', 'active', 1);
 	`);
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	const token = await app.createSession(env, "admin");
 	const context = { params: Promise.resolve({ id: "member" }) };
 	const request = (path, method, body, contentType) => new Request(`http://localhost${path}`, {

@@ -21,7 +21,10 @@ interface CloudflareEnv {
 	/** Encrypts saved MCP tokens (at least 16 characters). Without it they are stored in plain text after a warning. */
 	MCP_ENCRYPTION_KEY?: string;
 	/** The installation's encryption key (at least 16 characters): saved passwords of outside mail accounts; MCP falls back to it. */
-	Osmora-Mails_ENCRYPTION_KEY?: string;
+	OSMORA_MAILS_ENCRYPTION_KEY?: string;
+	/** Alias used by the email-client plugin. */
+	osmoramails_ENCRYPTION_KEY?: string;
+	"Osmora-Mails_ENCRYPTION_KEY"?: string;
 	/** Encrypts secret plugin settings (at least 16 characters); falls back to MCP_ENCRYPTION_KEY. */
 	PLUGIN_ENCRYPTION_KEY?: string;
 	// The outbound queue also carries webhook retries and import job chunks so that scheduled redelivery needs no extra binding.
@@ -75,7 +78,7 @@ interface CloudflareEnv {
 	S3_ACCESS_KEY_ID?: string;
 	S3_SECRET_ACCESS_KEY?: string;
 	CF_TOKEN?: string;
-	/** Deployed Worker name Email Routing rules target; defaults to "Osmora-Mails". */
+	/** Deployed Worker name Email Routing rules target; defaults to "osmora-mails". */
 	CF_EMAIL_WORKER_NAME?: string;
 	CF_API_KEY?: string;
 	CF_EMAIL?: string;
@@ -84,7 +87,7 @@ interface CloudflareEnv {
 	GITHUB_UPDATE_REF?: string;
 	GITHUB_UPDATE_REPO?: string;
 	/** "node" when served by the self-hosted runtime in server/, "vercel" on Vercel; unset on Workers. */
-	Osmora-Mails_RUNTIME?: "node" | "vercel";
+	OSMORA_MAILS_RUNTIME?: "node" | "vercel";
 	/** Shared secret the Cloudflare email relay signs inbound webhooks with (self-hosted only). */
 	INBOUND_WEBHOOK_SECRET?: string;
 	BACKUP_RECOVERY_SECRET?: string;
@@ -105,28 +108,28 @@ interface CloudflareEnv {
 	/** Public origin of this install (https://mail.example.com) when it sits behind a proxy. */
 	APP_URL?: string;
 	/** Node runtime only: OpenID Connect issuer URL (https, or http on loopback). Unset turns single sign-on off. */
-	0xProfTrade_OIDC_ISSUER?: string;
+	OSMORA_MAILS_OIDC_ISSUER?: string;
 	/** Node runtime only: OpenID Connect client id. */
-	0xProfTrade_OIDC_CLIENT_ID?: string;
+	OSMORA_MAILS_OIDC_CLIENT_ID?: string;
 	/** Node runtime only: OpenID Connect client secret. Keep this secret. */
-	0xProfTrade_OIDC_CLIENT_SECRET?: string;
+	OSMORA_MAILS_OIDC_CLIENT_SECRET?: string;
 	/** Node runtime only: text on the sign-in button (default "SSO", at most 40 characters). */
-	0xProfTrade_OIDC_LABEL?: string;
+	OSMORA_MAILS_OIDC_LABEL?: string;
 	/** Node runtime only: JSON object of claims an ID token must carry with exactly these values. */
-	0xProfTrade_OIDC_REQUIRED_CLAIMS?: string;
+	OSMORA_MAILS_OIDC_REQUIRED_CLAIMS?: string;
 	/** Node runtime only: "off" refuses password sign-in, step-up by password, password change and reset. */
-	0xProfTrade_PASSWORD_LOGIN?: string;
-	/** Older name of 0xProfTrade_OIDC_ISSUER, used when that one is unset. */
+	OSMORA_MAILS_PASSWORD_LOGIN?: string;
+	/** Older name of OSMORA_MAILS_OIDC_ISSUER, used when that one is unset. */
 	OIDC_ISSUER?: string;
-	/** Older name of 0xProfTrade_OIDC_CLIENT_ID, used when that one is unset. */
+	/** Older name of OSMORA_MAILS_OIDC_CLIENT_ID, used when that one is unset. */
 	OIDC_CLIENT_ID?: string;
-	/** Older name of 0xProfTrade_OIDC_CLIENT_SECRET, used when that one is unset. */
+	/** Older name of OSMORA_MAILS_OIDC_CLIENT_SECRET, used when that one is unset. */
 	OIDC_CLIENT_SECRET?: string;
-	/** Older name of 0xProfTrade_OIDC_LABEL, used when that one is unset. */
+	/** Older name of OSMORA_MAILS_OIDC_LABEL, used when that one is unset. */
 	OIDC_LABEL?: string;
-	/** Older name of 0xProfTrade_OIDC_REQUIRED_CLAIMS, used when that one is unset. */
+	/** Older name of OSMORA_MAILS_OIDC_REQUIRED_CLAIMS, used when that one is unset. */
 	OIDC_REQUIRED_CLAIMS?: string;
-	/** Older name of 0xProfTrade_PASSWORD_LOGIN, used when that one is unset. */
+	/** Older name of OSMORA_MAILS_PASSWORD_LOGIN, used when that one is unset. */
 	PASSWORD_LOGIN?: string;
 	/** Node runtime only: set when a reverse proxy terminates TLS, so x-forwarded-proto is trusted. */
 	TRUST_PROXY?: string;

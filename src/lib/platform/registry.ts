@@ -1,9 +1,9 @@
-import type { D1Connector, StorageConnector } from "@Osmora-Mails/plugin-sdk/platform";
+import type { D1Connector, StorageConnector } from "@osmoramails/plugin-sdk/platform";
 import { platformConnectors } from "@/plugins/generated-platform";
 
 export class MissingPlatformConnectorError extends Error {
 	constructor(what: string, id: string) {
-		super(`The ${what} connector is not in this build. Install "${id}" on Admin → System (or add it to "plugins" in Osmora-Mails.config.json) and redeploy.`);
+		super(`The ${what} connector is not in this build. Install "${id}" on Admin → System (or add it to "plugins" in osmoramails.config.json) and redeploy.`);
 	}
 }
 

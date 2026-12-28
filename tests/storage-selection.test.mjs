@@ -34,58 +34,58 @@ const S3 = { S3_BUCKET: "b", S3_REGION: "us-east-1", S3_ACCESS_KEY_ID: "a", S3_S
 const B2 = { B2_KEY_ID: "k", B2_APPLICATION_KEY: "s", B2_BUCKET: "b", B2_ENDPOINT: "s3.us-west-004.backblazeb2.com" };
 const base = { BUCKET: "r2-binding", DB: "d1" };
 
-test("Osmora-Mails_STORAGE names a plugin: that plugin serves BUCKET", () => {
-	const env = withStorage({ ...base, Osmora-Mails_STORAGE: "example", EXAMPLE_BUCKET: "x" });
+test("OSMORA_MAILS_STORAGE names a plugin: that plugin serves BUCKET", () => {
+	const env = withStorage({ ...base, OSMORA_MAILS_STORAGE: "example", EXAMPLE_BUCKET: "x" });
 	assert.deepEqual(env.BUCKET, { from: "example" });
 	assert.equal(env.DB, "d1");
 });
 
-test("Osmora-Mails_STORAGE=r2 keeps R2 even while a plugin's variables are set", () => {
-	const env = { ...base, Osmora-Mails_STORAGE: "r2", EXAMPLE_BUCKET: "x" };
+test("OSMORA_MAILS_STORAGE=r2 keeps R2 even while a plugin's variables are set", () => {
+	const env = { ...base, OSMORA_MAILS_STORAGE: "r2", EXAMPLE_BUCKET: "x" };
 	assert.equal(activeStorage(env).provider, "r2");
 	assert.equal(withStorage(env).BUCKET, "r2-binding");
 });
 
 test("a named plugin beats S3_* and B2_*", () => {
-	const env = withStorage({ ...base, ...S3, ...B2, Osmora-Mails_STORAGE: "example", EXAMPLE_BUCKET: "x" });
+	const env = withStorage({ ...base, ...S3, ...B2, OSMORA_MAILS_STORAGE: "example", EXAMPLE_BUCKET: "x" });
 	assert.deepEqual(env.BUCKET, { from: "example" });
 });
 
 test("a named s3 or backblaze beats the others, and needs its own variables", () => {
-	assert.equal(activeStorage({ ...base, ...S3, ...B2, Osmora-Mails_STORAGE: "s3" }).provider, "s3");
-	assert.equal(activeStorage({ ...base, ...S3, ...B2, Osmora-Mails_STORAGE: "b2" }).provider, "backblaze");
-	assert.equal(activeStorage({ ...base, ...S3, ...B2, Osmora-Mails_STORAGE: " Backblaze " }).provider, "backblaze");
-	assert.throws(() => withStorage({ ...base, ...B2, Osmora-Mails_STORAGE: "s3" }), /Osmora-Mails_STORAGE=s3, but AWS S3 is not set up/);
-	assert.throws(() => withStorage({ ...base, ...S3, Osmora-Mails_STORAGE: "backblaze" }), /Osmora-Mails_STORAGE=backblaze, but Backblaze B2 is not set up/);
+	assert.equal(activeStorage({ ...base, ...S3, ...B2, OSMORA_MAILS_STORAGE: "s3" }).provider, "s3");
+	assert.equal(activeStorage({ ...base, ...S3, ...B2, OSMORA_MAILS_STORAGE: "b2" }).provider, "backblaze");
+	assert.equal(activeStorage({ ...base, ...S3, ...B2, OSMORA_MAILS_STORAGE: " Backblaze " }).provider, "backblaze");
+	assert.throws(() => withStorage({ ...base, ...B2, OSMORA_MAILS_STORAGE: "s3" }), /OSMORA_MAILS_STORAGE=s3, but AWS S3 is not set up/);
+	assert.throws(() => withStorage({ ...base, ...S3, OSMORA_MAILS_STORAGE: "backblaze" }), /OSMORA_MAILS_STORAGE=backblaze, but Backblaze B2 is not set up/);
 });
 
 test("a name that is not in the build stops with an error that names it, and never falls back", () => {
 	for (const extra of [{}, S3, B2, { EXAMPLE_BUCKET: "x" }]) {
-		assert.throws(() => withStorage({ ...base, ...extra, Osmora-Mails_STORAGE: "ghost" }), /Osmora-Mails_STORAGE=ghost, but there is no storage "ghost" in this build/);
+		assert.throws(() => withStorage({ ...base, ...extra, OSMORA_MAILS_STORAGE: "ghost" }), /OSMORA_MAILS_STORAGE=ghost, but there is no storage "ghost" in this build/);
 	}
 });
 
 test("a built-in name the runtime does not have stops with an error", () => {
-	assert.throws(() => withStorage({ ...base, Osmora-Mails_STORAGE: "files" }), /files is only available on the self-hosted Node server/);
-	assert.throws(() => withStorage({ ...base, Osmora-Mails_STORAGE: "vercel-blob" }), /only available on Vercel/);
-	assert.throws(() => withStorage({ ...base, Osmora-Mails_RUNTIME: "node", Osmora-Mails_STORAGE: "r2" }), /only available on Cloudflare Workers/);
-	assert.equal(activeStorage({ ...base, Osmora-Mails_RUNTIME: "node", Osmora-Mails_STORAGE: "files", ...S3 }).provider, "files");
-	assert.equal(activeStorage({ ...base, Osmora-Mails_RUNTIME: "vercel", Osmora-Mails_STORAGE: "vercel-blob", ...S3 }).provider, "vercel-blob");
+	assert.throws(() => withStorage({ ...base, OSMORA_MAILS_STORAGE: "files" }), /files is only available on the self-hosted Node server/);
+	assert.throws(() => withStorage({ ...base, OSMORA_MAILS_STORAGE: "vercel-blob" }), /only available on Vercel/);
+	assert.throws(() => withStorage({ ...base, OSMORA_MAILS_RUNTIME: "node", OSMORA_MAILS_STORAGE: "r2" }), /only available on Cloudflare Workers/);
+	assert.equal(activeStorage({ ...base, OSMORA_MAILS_RUNTIME: "node", OSMORA_MAILS_STORAGE: "files", ...S3 }).provider, "files");
+	assert.equal(activeStorage({ ...base, OSMORA_MAILS_RUNTIME: "vercel", OSMORA_MAILS_STORAGE: "vercel-blob", ...S3 }).provider, "vercel-blob");
 });
 
 test("a named plugin that is not set up stops with an error", () => {
-	assert.throws(() => withStorage({ ...base, Osmora-Mails_STORAGE: "example" }), /storage plugin "example" is selected but not set up/);
+	assert.throws(() => withStorage({ ...base, OSMORA_MAILS_STORAGE: "example" }), /storage plugin "example" is selected but not set up/);
 });
 
 test("nothing named: B2, then S3, then a plugin with its variables, then the platform's own", () => {
 	assert.equal(withStorage(base).BUCKET, "r2-binding");
 	assert.equal(activeStorage(base).provider, "r2");
-	assert.equal(activeStorage({ ...base, Osmora-Mails_RUNTIME: "node" }).provider, "files");
-	assert.equal(activeStorage({ ...base, Osmora-Mails_RUNTIME: "vercel" }).provider, "vercel-blob");
+	assert.equal(activeStorage({ ...base, OSMORA_MAILS_RUNTIME: "node" }).provider, "files");
+	assert.equal(activeStorage({ ...base, OSMORA_MAILS_RUNTIME: "vercel" }).provider, "vercel-blob");
 	assert.equal(activeStorage({ ...base, EXAMPLE_BUCKET: "x" }).provider, "example");
 	assert.equal(activeStorage({ ...base, EXAMPLE_BUCKET: "x", ...S3 }).provider, "s3");
 	assert.equal(activeStorage({ ...base, EXAMPLE_BUCKET: "x", ...S3, ...B2 }).provider, "backblaze");
-	assert.equal(requestedStorage({ Osmora-Mails_STORAGE: "  " }), null);
+	assert.equal(requestedStorage({ OSMORA_MAILS_STORAGE: "  " }), null);
 });
 
 test("selectStorage skips the R2 connector when looking for plugins", () => {
@@ -94,8 +94,8 @@ test("selectStorage skips the R2 connector when looking for plugins", () => {
 
 test("the build asks for storage-r2 only when R2 is what will be used", () => {
 	assert.equal(storageRequired({}), "storage-r2");
-	assert.equal(storageRequired({ Osmora-Mails_STORAGE: "r2", B2_BUCKET: "x" }), "storage-r2");
-	assert.equal(storageRequired({ Osmora-Mails_STORAGE: "example" }), null);
-	assert.equal(storageRequired({ Osmora-Mails_STORAGE: "backblaze" }), null);
+	assert.equal(storageRequired({ OSMORA_MAILS_STORAGE: "r2", B2_BUCKET: "x" }), "storage-r2");
+	assert.equal(storageRequired({ OSMORA_MAILS_STORAGE: "example" }), null);
+	assert.equal(storageRequired({ OSMORA_MAILS_STORAGE: "backblaze" }), null);
 	assert.equal(storageRequired({ B2_BUCKET: "x" }), null);
 });

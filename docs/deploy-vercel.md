@@ -52,7 +52,7 @@ Choose one:
 
 > **Warning: check the [Blob Hobby limits](https://vercel.com/docs/vercel-blob/usage-and-pricing).** 1 GB, 10,000 simple and 2,000 advanced operations a month. Each stored file is an advanced operation and each message stores several, so a few hundred messages can use the month. Over a limit, you lose Blob for 30 days and mail stops.
 
-Unless `Osmora-Mails_STORAGE` names one (`vercel-blob`, `s3`, `backblaze` or a plugin), an S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
+Unless `OSMORA_MAILS_STORAGE` names one (`vercel-blob`, `s3`, `backblaze` or a plugin), an S3 or B2 bucket wins over Blob. Changing storage does not move existing files.
 
 ### Bucket CORS
 
@@ -114,10 +114,10 @@ Vercel cannot accept SMTP. Choose one:
 
 **Cloudflare Email Routing relay**
 
-1. Deploy [`deploy/cloudflare-email-relay`](../deploy/cloudflare-email-relay/README.md). Set its `Osmora-Mails_URL` to your deployment.
+1. Deploy [`deploy/cloudflare-email-relay`](../deploy/cloudflare-email-relay/README.md). Set its `OSMORA_MAILS_URL` to your deployment.
 2. Give both the same `INBOUND_WEBHOOK_SECRET`.
 3. Route the catch-all to the relay.
-4. If Osmora-Mails manages the zone with `CF_TOKEN`, set `CF_EMAIL_WORKER_NAME=Osmora-Mails-email-relay`.
+4. If Osmora-Mails manages the zone with `CF_TOKEN`, set `CF_EMAIL_WORKER_NAME=osmora-mails-email-relay`.
 
 Redeploy an older relay: only the current one delivers messages over 4 MB.
 
@@ -129,7 +129,7 @@ Use Resend or SES per domain, `SMTP_URL`, or `CF_ACCOUNT_ID` with `CF_TOKEN`. Se
 
 ## Single sign-on
 
-Optional sign-in through your own OpenID Connect provider. Set the `0xProfTrade_OIDC_*` variables; see [single sign-on](single-sign-on.md).
+Optional sign-in through your own OpenID Connect provider. Set the `OSMORA_MAILS_OIDC_*` variables; see [single sign-on](single-sign-on.md).
 
 ## AI assistant
 

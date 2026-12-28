@@ -1,21 +1,21 @@
 ---
 name: publish
-description: Publish a Osmora-Mails extension release and open its listing or version-update pull request on 0xProfTrade/extensions. Also use for requests to list a release already published on GitHub.
+description: Publish a Osmora-Mails extension release and open its listing or version-update pull request on Osmora-Capital/extensions. Also use for requests to list a release already published on GitHub.
 ---
 
 # Publish a Osmora-Mails extension
 
-The library is `extensions.json` in `0xProfTrade/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
+The library is `extensions.json` in `Osmora-Capital/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
 
 ## How to talk
 
 - Short, plain words. Say what you will do, then wait for a yes before each public step.
-- Public steps include pushing the extension, publishing a release, forking `0xProfTrade/extensions`, pushing a branch, and opening the pull request. Anyone can see them.
+- Public steps include pushing the extension, publishing a release, forking `Osmora-Capital/extensions`, pushing a branch, and opening the pull request. Anyone can see them.
 
 ## Choose the release
 
 1. **Find the plugin.** Use the current folder if its `package.json` has a `Osmora-Mails` block, else `packages/plugin-*` in the Osmora-Mails folder. If several, ask which.
-2. **Check the library.** Read `extensions.json` from `0xProfTrade/extensions` (`gh api repos/0xProfTrade/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
+2. **Check the library.** Read `extensions.json` from `Osmora-Capital/extensions` (`gh api repos/Osmora-Capital/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
 3. **Select the workflow.**
    - **Publish an existing extension.** Follow [A new version](../create/references/publish.md#a-new-version) to choose the next SemVer version and publish its GitHub release. Continue with the library pull request below. If the release was already published for this same update, use it and finish the pull request.
    - **Publish for the first time.** Follow [First release](../create/references/publish.md#first-release), then open a pull request for the new entry.
@@ -26,7 +26,7 @@ The library is `extensions.json` in `0xProfTrade/extensions`. Admin → System �
 1. **Confirm the release.** Make sure `Osmora-Mails.repository` is set, the repository is public, and `gh release view v<version> --repo <repository>` finds the release. Use `package.json` and `README.md` from that tag. The package version must match the tag.
 2. **Find the entry.** Read the library using the command above if you have not already. The same id and repository means an update. Stop if another repository owns the id. If the version is already listed or a pull request for it is open, report that and stop.
 3. **Check the version.** For an update, use a version newer than the one listed.
-4. **Ask once:** "I will open a pull request on 0xProfTrade/extensions that lists <name> <version>. Anyone can see it. OK?"
+4. **Ask once:** "I will open a pull request on Osmora-Capital/extensions that lists <name> <version>. Anyone can see it. OK?"
 5. **Make the entry** from `package.json` and the release. Nothing left out:
 
 ```json
@@ -53,10 +53,10 @@ The library is `extensions.json` in `0xProfTrade/extensions`. Admin → System �
    - Add `oldNames` only if the plugin was renamed, and the app address claims (`app`) only for an app, copied as the other app entries show.
    - Take `publishedAt` and `notes` from `gh release view v<version> --repo <repository> --json publishedAt,body`.
 6. **Open the pull request.**
-   - `gh repo fork 0xProfTrade/extensions --clone` in the scratchpad or a temp folder, never inside the plugin folder. Branch `add-<id>` (update: `update-<id>-<version>`).
+   - `gh repo fork Osmora-Capital/extensions --clone` in the scratchpad or a temp folder, never inside the plugin folder. Branch `add-<id>` (update: `update-<id>-<version>`).
    - Put the entry in the `plugins` array, ordered by `id`, tabs for indentation, same layout as the other entries. Do not touch any other entry.
-   - Commit `Add <name> <version>` (update: `Update <name> to <version>`), push, `gh pr create --repo 0xProfTrade/extensions`. Description: what it does, repository and release links, what it needs (keys, settings, data that leaves Osmora-Mails).
-7. **Report** the GitHub release and pull request links. The new version appears in the Library once a maintainer merges the pull request. Until then they can install it from `Osmora-Mails.config.json` (lines in the `create` skill).
+   - Commit `Add <name> <version>` (update: `Update <name> to <version>`), push, `gh pr create --repo Osmora-Capital/extensions`. Description: what it does, repository and release links, what it needs (keys, settings, data that leaves Osmora-Mails).
+7. **Report** the GitHub release and pull request links. The new version appears in the Library once a maintainer merges the pull request. Until then they can install it from `osmoramails.config.json` (lines in the `create` skill).
 
 ## Rules
 

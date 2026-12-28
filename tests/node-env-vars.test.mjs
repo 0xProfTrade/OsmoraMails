@@ -23,12 +23,12 @@ const forwarded = {
 	APNS_TEAM_ID: "team",
 	APNS_PRIVATE_KEY: "pem",
 	APNS_RELAY_URL: "https://relay.example.com",
-	0xProfTrade_OIDC_ISSUER: "https://idp.example.com/realms/x",
-	0xProfTrade_OIDC_CLIENT_ID: "Osmora-Mails",
-	0xProfTrade_OIDC_CLIENT_SECRET: "secret",
-	0xProfTrade_OIDC_LABEL: "Acme ID",
-	0xProfTrade_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
-	0xProfTrade_PASSWORD_LOGIN: "off",
+	OSMORA_MAILS_OIDC_ISSUER: "https://idp.example.com/realms/x",
+	OSMORA_MAILS_OIDC_CLIENT_ID: "Osmora-Mails",
+	OSMORA_MAILS_OIDC_CLIENT_SECRET: "secret",
+	OSMORA_MAILS_OIDC_LABEL: "Acme ID",
+	OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+	OSMORA_MAILS_PASSWORD_LOGIN: "off",
 };
 
 test("the Node runtime env carries the documented variables, including the signed-header hardening flag", (t) => {

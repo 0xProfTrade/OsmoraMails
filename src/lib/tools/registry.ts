@@ -1,4 +1,4 @@
-import type { ToolEntry } from "@Osmora-Mails/plugin-sdk";
+import type { ToolEntry } from "@osmoramails/plugin-sdk";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { ToolSet } from "ai";
 import { z } from "zod";

@@ -1,4 +1,4 @@
-import type { SetupCheckResult } from "@Osmora-Mails/plugin-sdk";
+import type { SetupCheckResult } from "@osmoramails/plugin-sdk";
 
 export const CHECK_TIMEOUT_MS = 5000;
 

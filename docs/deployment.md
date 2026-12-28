@@ -39,9 +39,9 @@ Rules:
 - Set a lifecycle rule that keeps only the last version and deletes unfinished large files after a few days.
 - Drive uploads buffer one 64 MB part at a time. B2 and S3 require at least 5 MB for every part but the last.
 
-**Another storage service.** A storage plugin brings its own: list it in `Osmora-Mails.config.json` and set `Osmora-Mails_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `Osmora-Mails_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
+**Another storage service.** A storage plugin brings its own: list it in `osmoramails.config.json` and set `OSMORA_MAILS_STORAGE` to its id (or set the variables it names, if it detects them). The plugin replaces R2. With `OSMORA_MAILS_STORAGE` unset, B2 and S3 still win when their variables are set, then a plugin whose variables are set.
 
-**`Osmora-Mails_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Osmora-Mails stops with an error that names it. It never uses another one. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
+**`OSMORA_MAILS_STORAGE` picks exactly one storage.** When set, it is used ahead of everything else, `B2_*` and `S3_*` included: `backblaze` (or `b2`), `s3`, `r2`, `files` (self-hosted), `vercel-blob` (Vercel) or a plugin's id. If that storage is not in the build, not set up or not available on this runtime, Osmora-Mails stops with an error that names it. It never uses another one. `GET /api/v1/storage` reports the active storage. `GET /api/v1/storage` shows which one is active. See [Releasing a plugin](releasing-a-plugin.md#a-mail-service-a-database-or-file-storage).
 
 Test storage with `POST /api/v1/storage` (admin key with the `storage` scope) or the `manage_storage` MCP tool with `action: "test"`. It writes, reads and deletes a small object.
 
@@ -72,12 +72,12 @@ The button runs `.github/workflows/deploy-update.yml` in your repository. It com
    | Cloudflare Worker | `GITHUB_UPDATE_TOKEN` | Secret | The token |
    | Cloudflare Worker | `GITHUB_UPDATE_REPO` | Variable | Your repository, `owner/repository` |
    | Cloudflare Worker | `GITHUB_UPDATE_REF` | Variable, optional | Branch to update; default branch if unset |
-   | GitHub → Actions | `Osmora-Mails_UPDATE_TOKEN` | Secret | The same token |
-   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `0xProfTrade/Osmora-Mails` |
+   | GitHub → Actions | `OSMORA_MAILS_UPDATE_TOKEN` | Secret | The same token |
+   | GitHub → Actions | `UPDATE_SOURCE_REPOSITORY` | Variable, optional | Upstream; default `0xProfTrade/OsmoraMails` |
 
-3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/0xProfTrade/Osmora-Mails/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
+3. Check that `.github/workflows/deploy-update.yml` exists on the branch. If it is missing or older, copy the [current workflow](https://github.com/0xProfTrade/OsmoraMails/blob/main/.github/workflows/deploy-update.yml) once by hand. A workflow cannot install itself.
 
-4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Osmora-Mails update, so an installation made before it exists must **update Osmora-Mails once**; until then the screen says so. The workflow needs the same `Osmora-Mails_UPDATE_TOKEN` secret (Contents: read and write on this repository).
+4. Installing, updating and removing plugins (Admin → System) uses a second workflow, `.github/workflows/plugin-update.yml`, with the same token and variables. It arrives with a Osmora-Mails update, so an installation made before it exists must **update Osmora-Mails once**; until then the screen says so. The workflow needs the same `OSMORA_MAILS_UPDATE_TOKEN` secret (Contents: read and write on this repository).
 
 ### Database migrations
 
@@ -85,7 +85,7 @@ Deploying and migrating are separate steps.
 
 - If your Cloudflare deploy command contains `wrangler d1 migrations apply DB --remote`, remove it and use `npm run deploy`.
 - Each migration runs in one batch. On failure it is rolled back, the filename is shown, and you can retry.
-- **Apply migrations soon after a deploy.** Incoming mail that needs a missing table or column is retried every 5 minutes, up to 12 times (about an hour). Other failures back off for up to about four hours. After the last attempt, the Worker copies the email to `dead/` and keeps the original for any delivered message that still references it. If the copy fails, Cloudflare sends the job to `Osmora-Mails-inbound-dlq`. Use the job’s `rawR2Key` to find the original and requeue it after fixing the problem. Cloudflare orphan cleanup keeps the original for at least 29 days, covering both queues’ retention windows. Automatic updates apply migrations from the 5-minute cron.
+- **Apply migrations soon after a deploy.** Incoming mail that needs a missing table or column is retried every 5 minutes, up to 12 times (about an hour). Other failures back off for up to about four hours. After the last attempt, the Worker copies the email to `dead/` and keeps the original for any delivered message that still references it. If the copy fails, Cloudflare sends the job to `osmora-mails-inbound-dlq`. Use the job’s `rawR2Key` to find the original and requeue it after fixing the problem. Cloudflare orphan cleanup keeps the original for at least 29 days, covering both queues’ retention windows. Automatic updates apply migrations from the 5-minute cron.
 - The self-hosted server applies migrations at startup, so it does not have this problem.
 
 ### Writing migrations (contributors)

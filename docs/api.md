@@ -17,7 +17,7 @@ Creating a key that reaches mail or administers the installation asks you to con
 
 ```bash
 curl https://mail.example.com/api/v1/send \
-  -H "Authorization: Bearer $Osmora-Mails_API_KEY" \
+  -H "Authorization: Bearer $OSMORA_MAILS_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "mailboxId": "<mailbox id>",

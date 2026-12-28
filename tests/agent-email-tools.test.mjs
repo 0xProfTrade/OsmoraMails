@@ -41,7 +41,7 @@ const { SqliteDatabase, applyMigrations, createAgentChatStream, runEmailTool, re
 after(() => rmSync(bundleDirectory, { recursive: true, force: true }));
 
 test("assistant reads mail, creates an editable reply draft, and invokes tools through chat", async (t) => {
-	const directory = mkdtempSync(join(tmpdir(), "Osmora-Mails-agent-"));
+	const directory = mkdtempSync(join(tmpdir(), "osmora-mails-agent-"));
 	const database = new SqliteDatabase(join(directory, "Osmora-Mails.sqlite"));
 	t.after(() => {
 		database.db.close();
@@ -119,8 +119,8 @@ test("assistant reads mail, creates an editable reply draft, and invokes tools t
 	const draftEvents = (await new Response(drafted.stream).text()).trim().split("\n").map((line) => JSON.parse(line));
 	assert.ok(draftEvents.some((event) => event.type === "tool" && event.name === "draft_reply" && event.state === "complete" && event.result.draftId));
 	assert.equal(database.db.prepare("SELECT count(*) AS count FROM agent_send_approvals").get().count, 0);
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	const token = await createSession(env, "user-1");
 	const request = new Request("http://Osmora-Mails.local/api/agent/chat", { method: "POST", headers: { Origin: "http://Osmora-Mails.local", Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ mailboxId: "mailbox-1", text: "What arrived in my inbox?" }) });
 	const routeResponse = await postAgentChat(request);

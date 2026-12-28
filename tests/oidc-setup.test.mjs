@@ -66,11 +66,11 @@ function setup({ env = {}, adminUser = { id: "u1", role: "admin", isPrimaryAdmin
 		admin: adminUser,
 		env: {
 			APP_URL: ORIGIN,
-			0xProfTrade_OIDC_ISSUER: idp.issuer,
-			0xProfTrade_OIDC_CLIENT_ID: idp.clientId,
-			0xProfTrade_OIDC_CLIENT_SECRET: idp.clientSecret,
-			0xProfTrade_OIDC_LABEL: "Acme ID",
-			0xProfTrade_PASSWORD_LOGIN: "off",
+			OSMORA_MAILS_OIDC_ISSUER: idp.issuer,
+			OSMORA_MAILS_OIDC_CLIENT_ID: idp.clientId,
+			OSMORA_MAILS_OIDC_CLIENT_SECRET: idp.clientSecret,
+			OSMORA_MAILS_OIDC_LABEL: "Acme ID",
+			OSMORA_MAILS_PASSWORD_LOGIN: "off",
 			...env,
 		},
 	};
@@ -128,7 +128,7 @@ test("the admin routes answer 403 to a non-admin, and the list is empty with sin
 	setup({ adminUser: null });
 	assert.equal((await admin.GET(new Request(`${ORIGIN}/api/admin/sso-setup`))).status, 403);
 	assert.equal((await post(admin, { userIds: ["u2"], mode: "link" })).status, 403);
-	setup({ env: { 0xProfTrade_OIDC_ISSUER: "" } });
+	setup({ env: { OSMORA_MAILS_OIDC_ISSUER: "" } });
 	const off = await (await admin.GET(new Request(`${ORIGIN}/api/admin/sso-setup`))).json();
 	assert.deepEqual({ enabled: off.enabled, users: off.users }, { enabled: false, users: [] });
 	assert.equal((await post(admin, { userIds: ["u2"], mode: "link" })).status, 409);
@@ -154,7 +154,7 @@ test("with no sender nothing is claimed as sent; without APP_URL on the self-hos
 	globalThis.oidcSetup.noSender = true;
 	const { results } = await (await post(admin, { userIds: ["u2"], mode: "email" })).json();
 	assert.equal(results[0].status, "no_sender");
-	setup({ env: { APP_URL: "", Osmora-Mails_RUNTIME: "node" } });
+	setup({ env: { APP_URL: "", OSMORA_MAILS_RUNTIME: "node" } });
 	const refused = await post(admin, { userIds: ["u2"], mode: "link" });
 	assert.equal(refused.status, 409);
 	assert.equal(count("SELECT count(*) AS n FROM oidc_attempts"), 0);
@@ -209,7 +209,7 @@ test("start answers 404 with single sign-on off and refuses a foreign browser or
 	setup();
 	const token = tokenOf(await makeLink("u2"));
 	assert.equal((await post(start, { token }, { "Sec-Fetch-Site": "cross-site" })).status, 403);
-	setup({ env: { 0xProfTrade_OIDC_ISSUER: "" } });
+	setup({ env: { OSMORA_MAILS_OIDC_ISSUER: "" } });
 	assert.equal((await post(start, { token })).status, 404);
 });
 

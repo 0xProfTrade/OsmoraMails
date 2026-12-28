@@ -22,7 +22,7 @@ export function expectedRequestOrigin(request: Request): string {
 			return url.origin;
 		}
 	}
-	if (env?.Osmora-Mails_RUNTIME !== "node") return url.origin;
+	if (env?.OSMORA_MAILS_RUNTIME !== "node") return url.origin;
 	const appUrl = env.APP_URL?.trim();
 	if (appUrl) {
 		try {

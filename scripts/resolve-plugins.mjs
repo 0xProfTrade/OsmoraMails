@@ -3,16 +3,16 @@
  * Chooses the plugins of this build and writes `src/plugins/generated*` with static imports, so a plugin that
  * is not listed never reaches the bundle. Runs before every dev server, build and test (`db:bundle`).
  *
- * Inputs: packages/* with a "Osmora-Mails" field in package.json, `Osmora-Mails.config.json`, and the optional
- * Osmora-Mails_PLUGINS_PRESET (minimal, full, legacy).
+ * Inputs: packages/* with an "osmoramails" field in package.json, `osmoramails.config.json`, and the optional
+ * OSMORA_MAILS_PLUGINS_PRESET (minimal, full, legacy).
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";
 import { checkMigrationFiles, readMigrationFiles } from "./plugin-migration-files.mjs";
-import { buildDatabaseDriver, dependencyMap, importViolation, oldNameMap, orderByDependencies, parseListFile, patchesGlobals, PLUGIN_ORGANIZATION, renameDependencies, requiredPluginProblems, scanCorePaths, schemaTableNames, selectPlugins, storageRequired, validateAppPaths, validateListVersions, validateOwnedTables, validateSdkRanges } from "./resolve-plugins-utils.mjs";
+import { buildDatabaseDriver, buildPluginList, dependencyMap, importViolation, oldNameMap, orderByDependencies, patchesGlobals, pluginListPath, PLUGIN_ORGANIZATION, renameDependencies, requiredPluginProblems, scanCorePaths, schemaTableNames, selectPlugins, storageRequired, validateAppPaths, validateListVersions, validateOwnedTables, validateSdkRanges } from "./resolve-plugins-utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const packagesDir = join(root, "packages");
@@ -27,10 +27,11 @@ function readCatalog() {
 			const manifest = join(base, directory, "package.json");
 			if (!existsSync(manifest)) return [];
 			const pkg = readJson(manifest);
-			if (!pkg.Osmora-Mails) return [];
-			if (seen.has(pkg.Osmora-Mails.id)) throw new Error(`Plugin ${pkg.Osmora-Mails.id} is in both ${seen.get(pkg.Osmora-Mails.id)} and ${relative(root, join(base, directory))}; take it out of Osmora-Mails.config.json or remove the built-in copy`);
-			seen.set(pkg.Osmora-Mails.id, relative(root, join(base, directory)));
-			return [{ ...pkg.Osmora-Mails, ...(pkg.Osmora-Mails.app ? { app: { order: 100, ...pkg.Osmora-Mails.app } } : {}), package: pkg.name, version: pkg.version, directory: join(base, directory), dependencies: Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }), ui: !!pkg.exports?.["./ui"], databaseDriver: !!pkg.exports?.["./driver"], mailConnector: !!pkg.exports?.["./mail"], platformConnector: !!pkg.exports?.["./platform"], videoProvider: !!pkg.exports?.["./video"], appRoutes: !!pkg.exports?.["./routes"], appPages: !!pkg.exports?.["./pages"] }];
+			const plugin = pkg.osmoramails ?? pkg["Osmora-Mails"];
+			if (!plugin) return [];
+			if (seen.has(plugin.id)) throw new Error(`Plugin ${plugin.id} is in both ${seen.get(plugin.id)} and ${relative(root, join(base, directory))}; take it out of osmoramails.config.json or remove the built-in copy`);
+			seen.set(plugin.id, relative(root, join(base, directory)));
+			return [{ ...plugin, "Osmora-Mails": plugin.osmoramails ?? plugin["Osmora-Mails"], ...(plugin.app ? { app: { order: 100, ...plugin.app } } : {}), package: pkg.name, version: pkg.version, directory: join(base, directory), dependencies: Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }), ui: !!pkg.exports?.["./ui"], databaseDriver: !!pkg.exports?.["./driver"], mailConnector: !!pkg.exports?.["./mail"], platformConnector: !!pkg.exports?.["./platform"], videoProvider: !!pkg.exports?.["./video"], appRoutes: !!pkg.exports?.["./routes"], appPages: !!pkg.exports?.["./pages"] }];
 		});
 }
 
@@ -130,25 +131,25 @@ async function main() {
 	const migrationFiles = new Map(catalog.map((plugin) => [plugin.id, readMigrationFiles(plugin)]));
 	validateOwnedTables(catalog, coreTables, migrationFiles);
 	for (const plugin of catalog) checkMigrationFiles(plugin, migrationFiles.get(plugin.id), coreTables);
-	const listPath = join(root, "Osmora-Mails.config.json");
+	const listPath = pluginListPath(root);
 	let list = null;
 	if (existsSync(listPath)) {
 		try {
-			list = parseListFile(readFileSync(listPath, "utf8"));
+			list = buildPluginList(readFileSync(listPath, "utf8"));
 		} catch (error) {
 			// An unreadable list builds everything rather than removing a feature.
-			console.warn(`Osmora-Mails.config.json is unreadable, building every plugin: ${error.message}`);
+			console.warn(`${basename(listPath)} is unreadable, building every plugin: ${error.message}`);
 		}
 	}
 	const coreVersion = readJson(join(root, "package.json")).version;
 	validateSdkRanges(catalog, readJson(join(root, "src", "plugins", "sdk", "package.json")).version);
 	validateListVersions(catalog, list?.entries);
-	const preset = process.env.Osmora-Mails_PLUGINS_PRESET?.trim() || undefined;
+	const preset = process.env.OSMORA_MAILS_PLUGINS_PRESET?.trim() || undefined;
 	const { ids, warnings } = selectPlugins({ catalog, list, preset, coreVersion, required: await requiredPlugins(catalog) });
 	for (const warning of warnings) console.warn(warning);
 	const selected = catalog.filter((plugin) => ids.includes(plugin.id));
 	const entry = oldNameMap(catalog).get(list?.entry ?? "app-email") ?? list?.entry ?? "app-email";
-	if (list?.entry && !selected.some((plugin) => plugin.id === entry && plugin.app)) console.warn(`"entry" in Osmora-Mails.config.json names "${entry}", which is not an app in this build; accounts open the default page`);
+	if (list?.entry && !selected.some((plugin) => plugin.id === entry && plugin.app)) console.warn(`"entry" in osmoramails.config.json names "${entry}", which is not an app in this build; accounts open the default page`);
 	// An app may open its own address, but not one Osmora-Mails serves itself or another app owns.
 	const coreAddresses = scanCorePaths(root);
 	validateAppPaths(selected, coreAddresses);
@@ -158,39 +159,39 @@ async function main() {
 	const output = join(root, "src", "plugins");
 	const withUi = selected.filter((plugin) => plugin.ui);
 	writeFileSync(join(output, "generated.ts"), `// Written by scripts/resolve-plugins.mjs. Server only.
-import type { PluginDefinition } from "@Osmora-Mails/plugin-sdk";
+import type { PluginDefinition } from "@osmoramails/plugin-sdk";
 ${selected.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}";\n`).join("")}
 export const plugins: PluginDefinition[] = [${selected.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	writeFileSync(join(output, "generated-ui.tsx"), `"use client";
 
 // Written by scripts/resolve-plugins.mjs. Kept apart from generated.ts so server code never reaches the browser.
-import type { PluginUi } from "@Osmora-Mails/plugin-sdk/ui";
+import type { PluginUi } from "@osmoramails/plugin-sdk/ui";
 ${withUi.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/ui";\n`).join("")}
 export const pluginUis: PluginUi[] = [${withUi.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	const drivers = selected.filter((plugin) => plugin.databaseDriver);
 	writeFileSync(join(output, "generated-db.ts"), `// Written by scripts/resolve-plugins.mjs. Database connectors, loaded before any plugin host exists.
-import type { DatabaseDriverConnector } from "@Osmora-Mails/plugin-sdk";
+import type { DatabaseDriverConnector } from "@osmoramails/plugin-sdk";
 ${drivers.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/driver";\n`).join("")}
 export const databaseDrivers: DatabaseDriverConnector[] = [${drivers.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	const connectors = selected.filter((plugin) => plugin.mailConnector);
 	writeFileSync(join(output, "generated-mail.ts"), `// Written by scripts/resolve-plugins.mjs. Mail provider connectors. Server only.
-import type { MailConnector } from "@Osmora-Mails/plugin-sdk/mail";
+import type { MailConnector } from "@osmoramails/plugin-sdk/mail";
 ${connectors.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/mail";\n`).join("")}
 // Each connector types its own send config; core only passes it back.
 export const mailConnectors = [${connectors.map((plugin) => identifier(plugin.id)).join(", ")}] as unknown as MailConnector[];
 `);
 	const platform = selected.filter((plugin) => plugin.platformConnector);
 	writeFileSync(join(output, "generated-platform.ts"), `// Written by scripts/resolve-plugins.mjs. Platform connectors: object storage and D1. Server only.
-import type { PlatformConnector } from "@Osmora-Mails/plugin-sdk/platform";
+import type { PlatformConnector } from "@osmoramails/plugin-sdk/platform";
 ${platform.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/platform";\n`).join("")}
 export const platformConnectors: PlatformConnector[] = [${platform.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
 	const video = selected.filter((plugin) => plugin.videoProvider);
 	writeFileSync(join(output, "generated-video.ts"), `// Written by scripts/resolve-plugins.mjs. Video providers for the Calls app. Server only.
-import type { VideoProvider } from "@Osmora-Mails/plugin-sdk/video";
+import type { VideoProvider } from "@osmoramails/plugin-sdk/video";
 ${video.map((plugin) => `import ${identifier(plugin.id)} from "${plugin.package}/video";\n`).join("")}
 export const videoProviders: VideoProvider[] = [${video.map((plugin) => identifier(plugin.id)).join(", ")}];
 `);
@@ -217,7 +218,7 @@ export const builtApps: BuiltApp[] = ${JSON.stringify(apps.map((plugin) => ({ id
 	// Migrations of the plugins in this build, each after the plugins it needs; the host applies them after core.
 	const migrationPlugins = orderByDependencies(selected).filter((plugin) => plugin.tables?.length).map((plugin) => ({ id: plugin.id, tables: plugin.tables, migrations: migrationFiles.get(plugin.id) }));
 	writeFileSync(join(output, "generated-migrations.json"), `${JSON.stringify({ plugins: migrationPlugins }, null, "\t")}\n`);
-	const available = catalog.map(({ directory, mailConnector, provider, sends, id, tables, files, isolated, sdk, repository, cleanupBlocked, dataRemoval, name, description, version, kind, legacy, required, requires, uses, Osmora-Mails, capabilities, driver, app, oldNames }) => {
+	const available = catalog.map(({ directory, mailConnector, provider, sends, id, tables, files, isolated, sdk, repository, cleanupBlocked, dataRemoval, name, description, version, kind, legacy, required, requires, uses, "Osmora-Mails": coreRange, capabilities, driver, app, oldNames }) => {
 		const requiresMap = dependencyMap(requires, `${id} requires`);
 		const usesMap = dependencyMap(uses, `${id} uses`);
 		return {
@@ -241,7 +242,7 @@ export const builtApps: BuiltApp[] = ${JSON.stringify(apps.map((plugin) => ({ id
 			kind: kind ?? "feature",
 			legacy: !!legacy,
 			required: !!required,
-			Osmora-Mails: Osmora-Mails ?? null,
+			"Osmora-Mails": coreRange ?? null,
 			requires: Object.keys(requiresMap),
 			requiresRanges: requiresMap,
 			uses: Object.keys(usesMap),

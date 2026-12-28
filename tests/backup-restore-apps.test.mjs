@@ -67,7 +67,7 @@ test("a backup records versions, every plugin's state and the files each app ref
 	const sqlite = database();
 	sqlite.prepare("INSERT INTO plugin_states (plugin_id, enabled, updated_at) VALUES ('app-drive', 0, 1)").run();
 	const document = await backupOf(sqlite);
-	assert.equal(typeof document.header.Osmora-Mails, "string");
+	assert.equal(typeof document.header["Osmora-Mails"], "string");
 	const drive = document.header.plugins.find((plugin) => plugin.id === "app-drive");
 	assert.equal(drive.enabled, false);
 	assert.equal(typeof drive.version, "string");
@@ -85,9 +85,9 @@ const apps = [
 	{ id: "app-calendar", name: "Calendar", version: "1.0.0", enabled: true, inBuild: true, tables: ["calendar_events"], present: ["calendar_events"], migration: null },
 	{ id: "app-booking", name: "Booking", version: "1.0.0", enabled: true, inBuild: true, tables: ["booking_events", "bookings"], present: ["booking_events", "bookings"], migration: "0001_bookings" },
 ];
-const current = (overrides = []) => ({ Osmora-Mails: "1.0.0", apps: apps.map((app) => ({ ...app, ...(overrides.find((item) => item.id === app.id) ?? {}) })), plugins: apps.map((app) => ({ id: app.id, version: app.version, enabled: true })), fingerprint: "f" });
+const current = (overrides = []) => ({ "Osmora-Mails": "1.0.0", apps: apps.map((app) => ({ ...app, ...(overrides.find((item) => item.id === app.id) ?? {}) })), plugins: apps.map((app) => ({ id: app.id, version: app.version, enabled: true })), fingerprint: "f" });
 const documentWith = (tables, header) => ({ format: "Osmora-Mails-database-backup", version: 2, createdAt: "2026-01-01T00:00:00.000Z", ...(header ? { header } : {}), tables });
-const header = (plugins = [], Osmora-Mails = "1.0.0") => ({ Osmora-Mails, plugins });
+const header = (plugins = [], version = "1.0.0") => ({ "Osmora-Mails": version, plugins });
 const preview = (document, installation = current(), files = []) => lib.buildRestorePreview({ document, current: installation, files, digest: "d" });
 const optionIds = (conflict) => conflict.options.map((option) => option.id);
 

@@ -17,7 +17,7 @@ await build({
 			export * as contactsRoute from "./packages/plugin-app-contacts/src/routes/contacts.ts";
 			export * as messageRoute from "./packages/plugin-app-email/src/routes/messages/[messageId]/route.ts";
 			export * as threadRoute from "./packages/plugin-app-email/src/routes/messages/[messageId]/thread/route.ts";
-			export { createOsmora-MailsMcpHandler } from "./src/lib/mcp/server.ts";
+			export { createOsmoraMailsMcpHandler } from "./src/lib/mcp/server.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "delegate-access-test-entry.ts",
@@ -32,7 +32,7 @@ await build({
 	alias: { "next/headers": "next/headers.js", "next/server": "next/server.js", "cloudflare:workers": "./server/runtime/cloudflare-workers.ts" },
 	logLevel: "silent",
 });
-const { SqliteDatabase, applyMigrations, createSession, getUserFromSession, contactsRoute, messageRoute, threadRoute, createOsmora-MailsMcpHandler } =
+const { SqliteDatabase, applyMigrations, createSession, getUserFromSession, contactsRoute, messageRoute, threadRoute, createOsmoraMailsMcpHandler } =
 	await import(pathToFileURL(join(directory, "entry.mjs")).href);
 
 // The primary admin owns a shared inbox; Sam is a member of it with the permission each test sets.
@@ -56,11 +56,11 @@ async function fixture(t, permission) {
 	database.db.prepare("INSERT INTO mailbox_access (id, mailbox_id, user_id, permission, created_by_user_id, created_at) VALUES ('grant', 'm-shared', 'sam', ?, 'primary', 1)").run(permission);
 	const deleted = [];
 	const env = {
-		DB: database, Osmora-Mails_RUNTIME: "node", APP_URL: "https://mail.test",
+		DB: database, OSMORA_MAILS_RUNTIME: "node", APP_URL: "https://mail.test",
 		BUCKET: { async delete(keys) { deleted.push(...[keys].flat()); } },
 	};
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	const token = await createSession(env, "sam");
 	return {
 		sql: database.db,
@@ -99,7 +99,7 @@ test("a shared-inbox manager cannot delete a contact never seen on that inbox", 
 });
 
 async function callMcpTool(f, principal, name, args) {
-	const handler = createOsmora-MailsMcpHandler(f.env, principal, "https://mail.test", "Bearer test");
+	const handler = createOsmoraMailsMcpHandler(f.env, principal, "https://mail.test", "Bearer test");
 	try {
 		const response = await handler.fetch(new Request("https://mail.test/mcp", {
 			method: "POST",

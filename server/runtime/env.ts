@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getDatabaseConfig, withDatabase } from "@/db/with-database";
 import { withStorage } from "@/lib/storage";
+import { withPluginEnv } from "@/lib/runtime";
 import { openFileBucket } from "./file-bucket";
 import { mailerConfigFromEnv, openMailer, type Mailer } from "./mailer";
 import { openAssets, openRateLimiter } from "./misc";
@@ -11,7 +12,9 @@ import { openSqliteDatabase, type SqliteDatabase } from "./sqlite-database";
 import type { NodeRuntime } from "./types";
 
 function optional(name: string): string | undefined {
-	const value = process.env[name]?.trim();
+	const value = process.env[name]?.trim() || (name.startsWith("OSMORA_MAILS_")
+		? process.env[name.replace("OSMORA_MAILS_", "Osmora-Mails_")]?.trim() || process.env[name.replace("OSMORA_MAILS_", "0xProfTrade_")]?.trim()
+		: undefined);
 	return value || undefined;
 }
 
@@ -28,9 +31,9 @@ export function createNodeRuntime(): NodeRuntime {
 	const database = getDatabaseConfig({}).driver === "d1" ? openSqliteDatabase(join(dataDir, "Osmora-Mails.sqlite")) : undefined;
 	const bucket = openFileBucket(join(dataDir, "blobs"));
 	const mailer = openMailer(mailerConfigFromEnv());
-	const inboundQueue = openQueue("Osmora-Mails-inbound");
-	const outboundQueue = openQueue("Osmora-Mails-outbound");
-	const agentQueue = openQueue("Osmora-Mails-agent");
+	const inboundQueue = openQueue("osmora-mails-inbound");
+	const outboundQueue = openQueue("osmora-mails-outbound");
+	const agentQueue = openQueue("osmora-mails-agent");
 	const realtime = new RealtimeHubRegistry();
 	const publicDir = resolve(optional("PUBLIC_DIR") ?? "./public");
 
@@ -44,6 +47,8 @@ export function createNodeRuntime(): NodeRuntime {
 		AI_MODEL: optional("AI_MODEL"),
 		AI_BASE_URL: optional("AI_BASE_URL"),
 		AI_API_KEY: optional("AI_API_KEY"),
+		OSMORA_MAILS_ENCRYPTION_KEY: optional("OSMORA_MAILS_ENCRYPTION_KEY"),
+		osmoramails_ENCRYPTION_KEY: optional("osmoramails_ENCRYPTION_KEY"),
 		MCP_ENCRYPTION_KEY: optional("MCP_ENCRYPTION_KEY"),
 		PLUGIN_ENCRYPTION_KEY: optional("PLUGIN_ENCRYPTION_KEY"),
 		REALTIME: realtime.namespace(),
@@ -72,7 +77,7 @@ export function createNodeRuntime(): NodeRuntime {
 		GITHUB_UPDATE_REF: optional("GITHUB_UPDATE_REF"),
 		GITHUB_UPDATE_REPO: optional("GITHUB_UPDATE_REPO"),
 		// Marks the runtime for the few places that must behave differently.
-		Osmora-Mails_RUNTIME: "node",
+		OSMORA_MAILS_RUNTIME: "node",
 		APP_URL: optional("APP_URL")?.replace(/\/$/, ""),
 		// Whether a reverse proxy sits in front: its x-forwarded-proto is then trusted (server/index.ts).
 		TRUST_PROXY: optional("TRUST_PROXY"),
@@ -90,12 +95,12 @@ export function createNodeRuntime(): NodeRuntime {
 		// them here they never reached the code (INBOUND_REQUIRE_SIGNED_HEADERS=1 stayed off).
 		INBOUND_REQUIRE_SIGNED_HEADERS: optional("INBOUND_REQUIRE_SIGNED_HEADERS"),
 		// Node-only sign-in settings: they reach the code only through this list.
-		0xProfTrade_OIDC_ISSUER: optional("0xProfTrade_OIDC_ISSUER"),
-		0xProfTrade_OIDC_CLIENT_ID: optional("0xProfTrade_OIDC_CLIENT_ID"),
-		0xProfTrade_OIDC_CLIENT_SECRET: optional("0xProfTrade_OIDC_CLIENT_SECRET"),
-		0xProfTrade_OIDC_LABEL: optional("0xProfTrade_OIDC_LABEL"),
-		0xProfTrade_OIDC_REQUIRED_CLAIMS: optional("0xProfTrade_OIDC_REQUIRED_CLAIMS"),
-		0xProfTrade_PASSWORD_LOGIN: optional("0xProfTrade_PASSWORD_LOGIN"),
+		OSMORA_MAILS_OIDC_ISSUER: optional("OSMORA_MAILS_OIDC_ISSUER"),
+		OSMORA_MAILS_OIDC_CLIENT_ID: optional("OSMORA_MAILS_OIDC_CLIENT_ID"),
+		OSMORA_MAILS_OIDC_CLIENT_SECRET: optional("OSMORA_MAILS_OIDC_CLIENT_SECRET"),
+		OSMORA_MAILS_OIDC_LABEL: optional("OSMORA_MAILS_OIDC_LABEL"),
+		OSMORA_MAILS_OIDC_REQUIRED_CLAIMS: optional("OSMORA_MAILS_OIDC_REQUIRED_CLAIMS"),
+		OSMORA_MAILS_PASSWORD_LOGIN: optional("OSMORA_MAILS_PASSWORD_LOGIN"),
 		OIDC_ISSUER: optional("OIDC_ISSUER"),
 		OIDC_CLIENT_ID: optional("OIDC_CLIENT_ID"),
 		OIDC_CLIENT_SECRET: optional("OIDC_CLIENT_SECRET"),
@@ -116,7 +121,7 @@ export function createNodeRuntime(): NodeRuntime {
 		APNS_PRIVATE_KEY: optional("APNS_PRIVATE_KEY"),
 		APNS_RELAY_URL: optional("APNS_RELAY_URL"),
 	} as unknown as CloudflareEnv;
-	const storageEnv = withDatabase(withStorage(env));
+	const storageEnv = withDatabase(withStorage(withPluginEnv(env)));
 	realtime.bindEnv(storageEnv);
 
 	return {

@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { parsePinnedPlugins } from "./resolve-plugins-utils.mjs";
 
 /** Where a pinned plugin's repository is cloned from. `owner/name` is GitHub; a local path or URL is for tests and mirrors. */
-export const repositoryUrl = (repo, base = process.env.Osmora-Mails_PLUGIN_REPOSITORY_BASE) => `${(base || "https://github.com").replace(/\/$/, "")}/${repo}.git`;
+export const repositoryUrl = (repo, base = process.env.OSMORA_MAILS_PLUGIN_REPOSITORY_BASE ?? process.env["Osmora-Mails_PLUGIN_REPOSITORY_BASE"]) => `${(base || "https://github.com").replace(/\/$/, "")}/${repo}.git`;
 
 /**
  * Makes sure `packages/plugin-<id>` holds each plugin of `pins` at its release tag `v<version>`, judged by the folder's
@@ -23,7 +23,8 @@ export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, che
 		if (!checkout && existsSync(join(target, ".git"))) continue;
 		const file = join(target, "package.json");
 		const have = !checkout && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-		if (have && have.version === pin.version && (have.Osmora-Mails?.repository ?? pin.repo) === pin.repo) continue;
+		const installed = have?.osmoramails ?? have?.["Osmora-Mails"];
+		if (installed?.id === id && have.version === pin.version && (installed.repository ?? pin.repo) === pin.repo) continue;
 		const staging = mkdtempSync(checkout ? join(packagesDir, ".Osmora-Mails-checkout-") : join(tmpdir(), "Osmora-Mails-plugin-"));
 		const release = checkout ? join(staging, "release") : staging;
 		const backup = join(staging, "checkout");
@@ -32,7 +33,8 @@ export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, che
 			if (!existsSync(join(release, "package.json"))) throw new Error(`${pin.repo} v${pin.version} has no package.json at its root`);
 			rmSync(join(release, ".git"), { recursive: true, force: true });
 			const manifest = JSON.parse(readFileSync(join(release, "package.json"), "utf8"));
-			if (manifest.Osmora-Mails?.id !== id) throw new Error(`${pin.repo} v${pin.version} is plugin "${manifest.Osmora-Mails?.id}", not "${id}"`);
+			const plugin = manifest.osmoramails ?? manifest["Osmora-Mails"];
+			if (plugin?.id !== id) throw new Error(`${pin.repo} v${pin.version} is plugin "${plugin?.id}", not "${id}"`);
 			if (manifest.version !== pin.version) throw new Error(`${pin.repo} tag v${pin.version} holds version ${manifest.version}`);
 			if (checkout) {
 				const source = join(packagesDir, checkout.directory);
@@ -54,7 +56,7 @@ export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, che
 function replaceCheckout({ id, checkout, source, target, release, backup }) {
 	const file = join(source, "package.json");
 	const current = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-	if (!existsSync(join(source, ".git")) || current?.Osmora-Mails?.id !== id || current.version !== checkout.version) {
+	if (!existsSync(join(source, ".git")) || (current?.osmoramails ?? current?.["Osmora-Mails"])?.id !== id || current.version !== checkout.version) {
 		throw new Error(`${source} changed during the download. Run the command again.`);
 	}
 	if (source !== target && lstatSync(target, { throwIfNoEntry: false })) throw new Error(`${target} already exists; the checkout is still at ${source}`);
@@ -72,7 +74,7 @@ function replaceCheckout({ id, checkout, source, target, release, backup }) {
 }
 
 /**
- * Links every folder of `packages/` into `node_modules` under its package name, under `node_modules/@Osmora-Mails`.
+ * Links every folder of `packages/` into `node_modules` under its package name.
  * Plugins are not npm workspaces (the lock file would list them), so without this they could not be imported.
  */
 export function linkPlugins(root) {
@@ -90,5 +92,5 @@ export function linkPlugins(root) {
 }
 
 function defaultClone(url, tag, destination) {
-	execFileSync("git", ["clone", "--quiet", "--depth", "1", "--branch", tag, url, destination], { stdio: ["ignore", "inherit", "inherit"] });
+	execFileSync("git", ["-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", tag, url, destination], { stdio: ["ignore", "inherit", "inherit"] });
 }

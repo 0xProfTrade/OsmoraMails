@@ -1,6 +1,6 @@
 # Osmora-Mails agent skills
 
-[Agent Skills](https://agentskills.io) that teach coding agents how to build for [Osmora-Mails](https://github.com/0xProfTrade/Osmora-Mails).
+[Agent Skills](https://agentskills.io) that teach coding agents how to build for [Osmora-Mails](https://github.com/0xProfTrade/OsmoraMails).
 
 | Skill | Use it for |
 | --- | --- |

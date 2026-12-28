@@ -48,7 +48,7 @@ const primaryOnlyPrefixes = [
   "/ai-usage",
 ];
 
-/** Reads the plugin list (0xProfTrade/extensions) and newer versions once per page load: reloading or reopening the tab checks again. */
+/** Reads the plugin list (Osmora-Capital/extensions) and newer versions once per page load: reloading or reopening the tab checks again. */
 function UpdateCheck() {
   const queryClient = useQueryClient();
   const user = useCurrentUser();

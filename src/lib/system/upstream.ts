@@ -9,7 +9,7 @@ import { keepLastGood, type UpstreamItem } from "./versions";
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
 /** The repository of the system itself, and of every package that has no repository of its own. */
-const SYSTEM_REPOSITORY = "0xProfTrade/Osmora-Mails";
+const SYSTEM_REPOSITORY = "0xProfTrade/OsmoraMails";
 const TIMEOUT_MS = 8000;
 
 export type UpstreamSnapshot = { checkedAt: string; systemVersion: string | null; items: UpstreamItem[] };
@@ -47,17 +47,17 @@ export async function fetchUpstream(available: Pick<CatalogPlugin, "id" | "packa
 	const [systemTag, index] = await Promise.all([tagOf(SYSTEM_REPOSITORY), fetchPluginIndex(fetcher)]);
 	const items = (await Promise.all(available.map(async (plugin): Promise<UpstreamItem | null> => {
 		const listed = indexEntry(index, plugin);
-		if (listed) return { id: plugin.id, version: listed.version, Osmora-Mails: listed.Osmora-Mails, requires: listed.requires };
+		if (listed) return { id: plugin.id, version: listed.version, "Osmora-Mails": listed["Osmora-Mails"], requires: listed.requires };
 		const own = plugin.repository && plugin.repository !== SYSTEM_REPOSITORY ? plugin.repository : null;
 		const tag = own ? await tagOf(own) : systemTag;
 		if (!tag || (!own && !plugin.package)) return null;
 		const manifest = await readJson(own ? `${RAW}/${own}/${tag}/package.json` : `${RAW}/${SYSTEM_REPOSITORY}/${tag}/packages/${plugin.package}/package.json`, fetcher);
-		const info = manifest?.Osmora-Mails as { id?: string; Osmora-Mails?: string; requires?: unknown } | undefined;
+		const info = (manifest?.osmoramails ?? manifest?.["Osmora-Mails"]) as { id?: string; osmoramails?: string; "Osmora-Mails"?: string; requires?: unknown } | undefined;
 		if (!manifest || !info || typeof manifest.version !== "string") return null;
 		// A plugin's own release must carry the version its tag names; anything else is a mislabelled release.
 		if (own && manifest.version !== versionOfTag(tag)) return null;
 		try {
-			return { id: plugin.id, version: manifest.version, Osmora-Mails: info.Osmora-Mails ?? null, requires: dependencyMap(info.requires) };
+			return { id: plugin.id, version: manifest.version, "Osmora-Mails": info.osmoramails ?? info["Osmora-Mails"] ?? null, requires: dependencyMap(info.requires) };
 		} catch {
 			return null;
 		}

@@ -38,10 +38,10 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
 
 1. Click the button and sign in if asked.
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/0xProfTrade/Osmora-Mails)
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/0xProfTrade/OsmoraMails)
 
 2. Choose the account that owns your domain.
-3. Set the app name to exactly `Osmora-Mails`. **Do not rename it.**
+3. Set the app name to exactly `osmora-mails`. **Do not rename it.**
 4. Add `CF_TOKEN` when asked for runtime variables or secrets. It differs from the token Cloudflare uses to deploy.
 5. Start the deployment and wait for it to finish.
 
@@ -85,16 +85,16 @@ Paste the prompt below into an agent with terminal access. Give it your account 
 See Cloudflare's [token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) and [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/).
 
 ```text
-Install Osmora-Mails from https://github.com/0xProfTrade/Osmora-Mails in my Cloudflare account.
+Install Osmora-Mails from https://github.com/0xProfTrade/OsmoraMails in my Cloudflare account.
 Ask me for my Cloudflare account ID, a scoped deployment API token, and a separate
 runtime CF_TOKEN through a secret input. Never print, commit, or place either token
 in a command argument or a tracked file. Use the deployment token only for Wrangler
 authentication (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
 
 Read README.md, docs/deploy-cloudflare.md, and wrangler.jsonc first. Keep the Worker name
-exactly Osmora-Mails. In the selected account, create or reuse the D1 database
-Osmora-Mails, R2 bucket Osmora-Mails-raw, and Queues Osmora-Mails-inbound,
-Osmora-Mails-outbound, and Osmora-Mails-agent. Set the D1 database_id in the local
+exactly osmora-mails. In the selected account, create or reuse the D1 database
+osmora-mails, R2 bucket osmora-mails-raw, and Queues osmora-mails-inbound,
+osmora-mails-outbound, osmora-mails-inbound-dlq, and osmora-mails-agent. Set the D1 database_id in the local
 Wrangler config without committing that account-specific ID. Install dependencies,
 run npm run deploy, and set the runtime CF_TOKEN as a Worker secret. Do not run
 remote D1 migrations manually; the /setup flow initializes the database.
@@ -104,6 +104,12 @@ open /setup, create the first admin account, and connect my domain there.
 ```
 
 ## Deploy manually
+
+For a new installation use the lowercase resource names in `wrangler.jsonc`. On an existing installation, verify the D1 ID, R2 bucket and queue names against the dashboard before deploying. Changing a resource name does not move data. If you keep a custom Worker name, set both `name` and the `WORKER_SELF_REFERENCE` service to that name and set `CF_EMAIL_WORKER_NAME` to match. Keep binding identifiers such as `DB` and `BUCKET` uppercase.
+
+The build reads `osmoramails.config.json` first and falls back to `mailflare.config.json`. It downloads the pinned releases and starter plugins from `Osmora-Capital/plugin-<id>` at `v<version>`. The build environment must have read access to each tag. For a mirror, set `OSMORA_MAILS_PLUGIN_REPOSITORY_BASE` to the base URL above the owner directory. Do not put credentials in that URL.
+
+All 24 starter plugins are public. The original, complete starter list is recognized at build time: the 14 providers first published as `1.0.1` resolve to that version without rewriting the file. Custom lists retain their exact pins. Before customizing an old starter list, compare its versions with `npx github:Osmora-Capital/osmoramails list`. Local checkouts from `npx github:Osmora-Capital/osmoramails add app-email` are optional; Cloudflare downloads releases directly from GitHub.
 
 Configure the Cloudflare bindings in `wrangler.jsonc`, then run:
 
@@ -134,7 +140,7 @@ Keep the same keys across deployments, or existing browser subscriptions stop wo
 
 ## Single sign-on
 
-Optional sign-in through your own OpenID Connect provider. Set the `0xProfTrade_OIDC_*` variables; see [single sign-on](single-sign-on.md).
+Optional sign-in through your own OpenID Connect provider. Set the `OSMORA_MAILS_OIDC_*` variables; see [single sign-on](single-sign-on.md).
 
 ## Database backups
 
@@ -149,7 +155,7 @@ Osmora-Mails exports database records as JSON into the storage bucket. Choose th
 
 ## Email assistant and MCP
 
-The assistant uses the Workers AI `AI` binding and the `Osmora-Mails-agent` queue.
+The assistant uses the Workers AI `AI` binding and the `osmora-mails-agent` queue.
 
 1. Create the queue in your account before deploying a configuration that declares it.
 2. On an existing database, apply pending migrations (needs `0032_add_agentic_mail.sql`).

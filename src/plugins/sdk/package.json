@@ -1,5 +1,5 @@
 {
-	"name": "@Osmora-Mails/plugin-sdk",
+	"name": "@osmoramails/plugin-sdk",
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",

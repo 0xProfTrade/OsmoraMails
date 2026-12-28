@@ -48,9 +48,9 @@ async function fixture(t, { migrate = true } = {}) {
 			('b-promo', 'u', 'b', 'inbound', 'x@x.test', 'b@one.test', 'received', 'promotions', 3),
 			('c-promo', 'u', 'c', 'inbound', 'x@x.test', 'c@one.test', 'received', 'promotions', 4);
 	`);
-	const env = { DB: database, Osmora-Mails_RUNTIME: "node" };
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	const env = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	return m.getDb(env);
 }
 

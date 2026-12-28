@@ -3,7 +3,7 @@ import test from "node:test";
 import relay from "../deploy/cloudflare-email-relay/src/index.ts";
 import { verifyInboundSignatureV2 } from "../src/lib/email/intake-signature.ts";
 
-const env = { Osmora-Mails_URL: "https://mail.example.com/", INBOUND_WEBHOOK_SECRET: "secret" };
+const env = { OSMORA_MAILS_URL: "https://mail.example.com/", INBOUND_WEBHOOK_SECRET: "secret" };
 
 function message() {
 	const calls = { rejected: [], forwarded: [] };

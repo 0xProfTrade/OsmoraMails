@@ -8,7 +8,8 @@ export function pluginDirectories(root) {
 	for (const name of existsSync(parent) ? readdirSync(parent).sort() : []) {
 		const manifest = join(parent, name, "package.json");
 		if (!existsSync(manifest)) continue;
-		const id = JSON.parse(readFileSync(manifest, "utf8")).Osmora-Mails?.id;
+		const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+		const id = (pkg.osmoramails ?? pkg["Osmora-Mails"])?.id;
 		if (id) found.set(id, join(parent, name));
 	}
 	return found;

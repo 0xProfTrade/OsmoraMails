@@ -63,7 +63,7 @@ node --test packages/plugin-<id>/tests/*.test.mjs
 ```
 
 - `db:bundle` applies the build rules. Your id must appear under "Plugins in this build". Report errors in files you did not touch; do not fix them.
-- Then `npm run dev` (restart after changing `package.json` or `Osmora-Mails.config.json`) and use it the way the person would: open the screen, press the button, send the message.
+- Then `npm run dev` (restart after changing `package.json` or `osmoramails.config.json`) and use it the way the person would: open the screen, press the button, send the message.
 - Say which part you could not try (a key you do not have, a service you cannot reach).
 
 ## 3. Screenshots
@@ -92,7 +92,7 @@ For apps, put screenshots in rows of up to four images. When there are more than
 
 Under **Install**, give both paths in this order.
 
-1. **Install as the only app.** Show how to deploy a fresh Osmora-Mails Core instance from source with a complete `Osmora-Mails.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Osmora-Mails version, build and setup steps, and the URL to open. For Docker, clear `Osmora-Mails_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `packages/plugin-sheets/README.md` for an example.
+1. **Install as the only app.** Show how to deploy a fresh Osmora-Mails Core instance from source with a complete `osmoramails.config.json` example. Pin the app and its required plugins, include the connectors the deployment needs (including a mail sender), and set `entry` to the app's id. Give the compatible Osmora-Mails version, build and setup steps, and the URL to open. For Docker, clear `OSMORA_MAILS_PLUGINS_PRESET` when building so the image follows the app's plugin list. See `packages/plugin-sheets/README.md` for an example.
 2. **Add to an existing Osmora-Mails installation.** Show the exact versioned entry to add and how to rebuild or redeploy and open the app. Keep the existing apps and landing page. If the current list is empty or missing, tell the reader to list the plugins they already use before adding the new entry.
 
 ### Feature plugin template
@@ -104,11 +104,11 @@ Fill in the GitHub owner, extension id, and release version. Read the owner with
 
 [![Version](https://img.shields.io/github/v/release/<owner>/0xProfTrade-<id>)](https://github.com/<owner>/0xProfTrade-<id>/releases)
 
-Posts the sender and subject of each new message to your chat channel. A plugin for [Osmora-Mails](https://github.com/0xProfTrade/Osmora-Mails).
+Posts the sender and subject of each new message to your chat channel. A plugin for [Osmora-Mails](https://github.com/0xProfTrade/OsmoraMails).
 
 ## Install
 
-1. In your Osmora-Mails's `Osmora-Mails.config.json`, add this line inside `plugins`:
+1. In your Osmora-Mails's `osmoramails.config.json`, add this line inside `plugins`:
 
    ```json
    "<owner>/0xProfTrade-<id>": "<version>"
@@ -119,7 +119,7 @@ Posts the sender and subject of each new message to your chat channel. A plugin 
 
 | Setting | What it is |
 | --- | --- |
-| `0xProfTrade_EXAMPLE_WEBHOOK_URL` | Where alerts go. Find it in your chat tool under Integrations |
+| `OSMORA_MAILS_EXAMPLE_WEBHOOK_URL` | Where alerts go. Find it in your chat tool under Integrations |
 
 If `plugins` is empty in that file, every official plugin is built. Add the official ones first, or the new line would leave them out.
 ````

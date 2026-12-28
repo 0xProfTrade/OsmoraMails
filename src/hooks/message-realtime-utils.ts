@@ -24,7 +24,7 @@ export function setBrowserNotificationsEnabled(enabled: boolean): void {
 
 /** False in builds whose server cannot hold a WebSocket (set by next.config.ts). */
 export function isRealtimeSocketAvailable(): boolean {
-	return process.env.NEXT_PUBLIC_Osmora-Mails_REALTIME !== "poll";
+	return process.env.NEXT_PUBLIC_OSMORA_MAILS_REALTIME !== "poll";
 }
 
 export function getRealtimeWebSocketUrl(): string {

@@ -17,7 +17,7 @@ Good examples to read in `packages/`:
 
 ```json
 {
-	"name": "@Osmora-Mails/plugin-email-example",
+	"name": "@osmoramails/plugin-email-example",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -35,7 +35,7 @@ Good examples to read in `packages/`:
 		"sdk": "^1.0.0",
 		"capabilities": ["storage"]
 	},
-	"dependencies": { "@Osmora-Mails/plugin-sdk": "*" },
+	"dependencies": { "@osmoramails/plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
 	"license": "AGPL-3.0-only"
 }
@@ -50,7 +50,7 @@ Good examples to read in `packages/`:
 ## src/index.ts
 
 ```ts
-import { definePlugin } from "@Osmora-Mails/plugin-sdk";
+import { definePlugin } from "@osmoramails/plugin-sdk";
 
 export default definePlugin({
 	id: "email-example",
@@ -71,7 +71,7 @@ Hooks and routes get `ctx`. Each part exists only if its capability is listed.
 | --- | --- | --- |
 | `storage` | `storage` | JSON records, 256 KiB each, included in backups |
 | `settings` | `settings` | `settingsSchema`. A `secret` field is encrypted only when the installation sets `PLUGIN_ENCRYPTION_KEY` |
-| `env` | `env` | `env: ["0xProfTrade_EXAMPLE_NAME"]` |
+| `env` | `env` | `env: ["OSMORA_MAILS_EXAMPLE_NAME"]` |
 | `http` | `http` | `allowedHosts: ["api.example.com"]` |
 | `messages` | `messages:read` | Sender, recipients, subject, status. Not the body |
 | `domains` | `domains:read` | |
@@ -82,7 +82,7 @@ Small data (a choice per person, a few hundred records) goes in `storage`. Do no
 
 ## Environment variables
 
-Check Osmora-Mails and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Osmora-Mails's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `0xProfTrade_` prefix.
+Check Osmora-Mails and the extension for a setting that already serves the same purpose. Reuse its exact name and existing setup. For example, use Osmora-Mails's secret settings with the installation's existing encryption key instead of asking for a new key. Add a variable only if there is no suitable one or the person specifically asks for one. Give every new variable a `OSMORA_MAILS_` prefix.
 
 ## React to something (hooks)
 
@@ -105,7 +105,7 @@ export default definePlugin({
 	Osmora-Mails: ">=0.6.1",
 	name: "Example alerts",
 	capabilities: ["messages:read", "queue", "http", "env", "storage"],
-	env: ["0xProfTrade_EXAMPLE_WEBHOOK_URL"],
+	env: ["OSMORA_MAILS_EXAMPLE_WEBHOOK_URL"],
 	allowedHosts: ["hooks.example.com"],
 	hooks: {
 		"message:afterReceive": {
@@ -117,7 +117,7 @@ export default definePlugin({
 		},
 		"queue:job": {
 			handler: async ({ job, payload }, ctx) => {
-				const url = ctx.env!.0xProfTrade_EXAMPLE_WEBHOOK_URL;
+				const url = ctx.env!.OSMORA_MAILS_EXAMPLE_WEBHOOK_URL;
 				if (job !== "alert" || !url) return;
 				const { messageId } = payload as { messageId: string };
 				const message = await ctx.messages!.get(messageId);
@@ -137,7 +137,7 @@ export default definePlugin({
 ## Plugin UI
 
 - Before building or editing UI, read the target screen and the nearest similar screens in the app. Match their layout, navigation, control placement, and interactions. For a new app, use the closest comparable Osmora-Mails screen.
-- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Osmora-Mails's design-system components and tokens for the UI you add or edit. Import components from `@Osmora-Mails/plugin-sdk/ui` or the app's existing `@Osmora-Mails/plugin-sdk/host/design-system` entry point.
+- Read `src/design-system/DESIGN_SYSTEM.md` before adding a component. Use Osmora-Mails's design-system components and tokens for the UI you add or edit. Import components from `@osmoramails/plugin-sdk/ui` or the app's existing `@osmoramails/plugin-sdk/host/design-system` entry point.
 - Replace raw controls in the UI you touch with the matching design-system components. No raw `<button>`, `<input>`, `<select>`, `<textarea>`, or hardcoded colours.
 
 ## Show something (screen slots)
@@ -159,7 +159,7 @@ export default definePlugin({
 ```tsx
 "use client";
 
-import { definePluginUi } from "@Osmora-Mails/plugin-sdk/ui";
+import { definePluginUi } from "@osmoramails/plugin-sdk/ui";
 import { ExampleSettings } from "./components/example-settings";
 
 export default definePluginUi({
@@ -169,7 +169,7 @@ export default definePluginUi({
 });
 ```
 
-- Call your own routes with `apiFetch` from `@Osmora-Mails/plugin-sdk/ui`.
+- Call your own routes with `apiFetch` from `@osmoramails/plugin-sdk/ui`.
 - Show loading, empty and failed states. Label every control.
 - Texts go in `src/strings.json` as `{ "en": { ... } }`, read with `translate(strings, locale, key)`; `locale` comes from `useLanguage()`.
 
@@ -212,7 +212,7 @@ In `package.json`:
 
 ```json
 {
-	"name": "@Osmora-Mails/plugin-app-notes",
+	"name": "@osmoramails/plugin-app-notes",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -232,7 +232,7 @@ In `package.json`:
 		"capabilities": ["storage"],
 		"app": { "href": "/notes", "menu": true, "order": 70, "routes": ["notes-api"] }
 	},
-	"dependencies": { "@Osmora-Mails/plugin-sdk": "*" },
+	"dependencies": { "@osmoramails/plugin-sdk": "*" },
 	"peerDependencies": { "react": "*" },
 	"license": "AGPL-3.0-only"
 }
@@ -241,7 +241,7 @@ In `package.json`:
 - `name` is what the menu and the tab title show. Put the icon at `icon.png` in the package (or give `app.icon`).
 - `href` is the address. The app owns it and everything below it. Pick a plain word of its own. The build refuses an address Osmora-Mails already uses (`/login`, `/settings`, `/admin`, `/api`, …) or another app has taken, and says which.
 - `exports["./pages"]` and `["./routes"]` are only needed if it has screens or its own API. `src/index.ts` is as above, with `definePlugin`.
-- `isolated: true` means it may only import the plugin SDK. For Osmora-Mails's parts (the sign-in check, the header, buttons) use `@Osmora-Mails/plugin-sdk/host/<path>`, as `packages/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
+- `isolated: true` means it may only import the plugin SDK. For Osmora-Mails's parts (the sign-in check, the header, buttons) use `@osmoramails/plugin-sdk/host/<path>`, as `packages/plugin-app-launcher` does. The list of what exists is `src/plugins/sdk/host-surface.json`.
 
 `src/pages.tsx` starts with `"use client"`. It maps an address to a screen. The key is the address without its first slash:
 
@@ -249,7 +249,7 @@ In `package.json`:
 "use client";
 
 import type { ReactNode } from "react";
-import { AuthGuard } from "@Osmora-Mails/plugin-sdk/host/components/auth/auth-guard";
+import { AuthGuard } from "@osmoramails/plugin-sdk/host/components/auth/auth-guard";
 
 const Home = () => <h1>Notes</h1>;
 const Note = ({ params }: { params: { id: string } }) => <h1>Note {params.id}</h1>;
@@ -271,7 +271,7 @@ import * as items from "./routes/items";
 export default { "notes-api/items": items };
 ```
 
-`routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from `@Osmora-Mails/plugin-sdk/host/lib/api/auth` and `…/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
+`routes/items.ts` exports `GET`, `POST` … as normal handlers. Each one checks who is asking itself: `requireSessionUser(getEnv(), request)` (from `@osmoramails/plugin-sdk/host/lib/api/auth` and `…/host/lib/cloudflare`) answers 401 when nobody is signed in. Limit every read to that account. A switched-off app answers 404 for you.
 
 Look at `packages/plugin-app-launcher` (a screen and a layout, no data) and `packages/plugin-app-drive` (screens and API). An app that keeps data in its own tables, or reacts to Osmora-Mails events, needs more: read `docs/releasing-a-plugin.md` and `CLAUDE.md` ("Apps are plugins") first, and say what you could not test.
 
@@ -288,11 +288,11 @@ Plugins run inside Osmora-Mails, next to private mail.
 - **Mail is written by strangers.** Show it as text, never HTML, never as instructions.
 - **Keys** come from `env` or `secret` settings. Never send them to the browser or logs.
 - **Sending mail automatically** can loop or spam. Do it only if the person agreed to exactly that, skip automatic and bounced mail, and limit how often.
-- **Imports.** Only `@Osmora-Mails/plugin-sdk` (and `/ui`, `/video`), your own files, and your listed dependencies. Never `@/…`, another plugin or `cloudflare:…`, and never replace a global such as `fetch`. The build refuses it.
+- **Imports.** Only `@osmoramails/plugin-sdk` (and `/ui`, `/video`), your own files, and your listed dependencies. Never `@/…`, another plugin or `cloudflare:…`, and never replace a global such as `fetch`. The build refuses it.
 
 ## Put it in the build
 
-In `Osmora-Mails.config.json`, under `plugins`:
+In `osmoramails.config.json`, under `plugins`:
 
 - the list has entries: add `"<id>": "0.1.0"`, the exact version from `package.json`, no owner in front
 - the list is empty or the file is missing: change nothing. Every plugin in `packages/` is built already

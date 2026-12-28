@@ -1,4 +1,4 @@
-import type { Capability, PluginContext, PluginDefinition } from "@Osmora-Mails/plugin-sdk";
+import type { Capability, PluginContext, PluginDefinition } from "@osmoramails/plugin-sdk";
 
 type Services = Required<Omit<PluginContext, "pluginId" | "log">>;
 

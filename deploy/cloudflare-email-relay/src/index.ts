@@ -6,7 +6,7 @@
  *
  * Route the domain's catch-all (and any address rules) to this Worker.
  */
-type Env = { Osmora-Mails_URL: string; INBOUND_WEBHOOK_SECRET: string };
+type Env = { OSMORA_MAILS_URL?: string; "Osmora-Mails_URL"?: string; INBOUND_WEBHOOK_SECRET: string };
 
 type Decision =
 	| { action: "reject"; reason: string }
@@ -64,7 +64,9 @@ export default {
 		}
 		const raw = await new Response(message.raw).arrayBuffer();
 		const headers = asciiJson(Object.fromEntries(message.headers));
-		const base = env.Osmora-Mails_URL.replace(/\/$/, "");
+		const origin = env.OSMORA_MAILS_URL || env["Osmora-Mails_URL"];
+		if (!origin) throw new Error("Set OSMORA_MAILS_URL on the relay Worker");
+		const base = origin.replace(/\/$/, "");
 		let decision: Decision;
 		try {
 			const uploadKey = raw.byteLength > STORAGE_THRESHOLD_BYTES ? await uploadToStorage(base, env.INBOUND_WEBHOOK_SECRET, raw) : null;

@@ -4,7 +4,7 @@ import { getGuestCallHeaders, getSecurityHeaders, GUEST_CALL_PREFIX } from "./sr
 // This file ships in the Docker image next to headers.ts only, so it must not import anything else.
 
 // "node" (self-hosted), "vercel", or undefined (Cloudflare, built by vinext). Vercel sets VERCEL on its builders.
-const runtime = process.env.Osmora-Mails_RUNTIME || (process.env.VERCEL ? "vercel" : undefined);
+const runtime = process.env.OSMORA_MAILS_RUNTIME || (process.env.VERCEL ? "vercel" : undefined);
 const isVercel = runtime === "vercel";
 
 /**
@@ -45,9 +45,9 @@ const nextConfig: NextConfig = {
 	serverExternalPackages: ["better-sqlite3", "nodemailer", "smtp-server", "ws"],
 	env: {
 		// Read by browser code: no WebSocket on Vercel, and large uploads go straight to object storage.
-		NEXT_PUBLIC_Osmora-Mails_REALTIME: isVercel ? "poll" : "",
-		NEXT_PUBLIC_Osmora-Mails_UPLOADS: isVercel ? "storage" : "",
-		...(isVercel ? { Osmora-Mails_RUNTIME: "vercel" } : {}),
+		NEXT_PUBLIC_OSMORA_MAILS_REALTIME: isVercel ? "poll" : "",
+		NEXT_PUBLIC_OSMORA_MAILS_UPLOADS: isVercel ? "storage" : "",
+		...(isVercel ? { OSMORA_MAILS_RUNTIME: "vercel" } : {}),
 	},
 	async headers() {
 		return [

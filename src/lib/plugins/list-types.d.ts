@@ -30,7 +30,7 @@ export type CatalogPlugin = {
 	/** Always in the build and never switched off or removed (Email while apps are being extracted). */
 	required?: boolean;
 	/** The system versions it works with, as a range. */
-	Osmora-Mails?: string | null;
+	"Osmora-Mails"?: string | null;
 	requires: string[];
 	/** Hard dependencies with their version ranges. */
 	requiresRanges?: Record<string, string>;
@@ -69,12 +69,12 @@ export type CatalogPlugin = {
 /** An address Osmora-Mails itself serves: a page, an API route or a file in `public`. Written by the resolver so Admin can tell what is taken. */
 export type CoreAddress = { segments: string[]; catchAll: boolean; file: string; owner?: string };
 
-export type PluginCatalog = { buildId: string; coreVersion: string; /** The GitHub account that holds plugins named without an owner. */ organization?: string; preset: string | null; /** The app an account opens first (`entry` in `Osmora-Mails.config.json`). */ entry?: string; /** What Osmora-Mails serves itself: `pages` by browser address, `api` by address below /api. */ coreAddresses?: { pages: CoreAddress[]; api: CoreAddress[] }; included: string[]; available: CatalogPlugin[]; /** Tables outside the core schema, in restore order. */ pluginTableOrder?: string[] };
+export type PluginCatalog = { buildId: string; coreVersion: string; /** The GitHub account that holds plugins named without an owner. */ organization?: string; preset: string | null; /** The app an account opens first (`entry` in `osmoramails.config.json`). */ entry?: string; /** What Osmora-Mails serves itself: `pages` by browser address, `api` by address below /api. */ coreAddresses?: { pages: CoreAddress[]; api: CoreAddress[] }; included: string[]; available: CatalogPlugin[]; /** Tables outside the core schema, in restore order. */ pluginTableOrder?: string[] };
 
 export type PluginUsage = { used: boolean; reason: string | null };
 
 /**
- * `Osmora-Mails.config.json`: each plugin to build at one exact version, `{ "<name>": "1.2.3" }` for the main
+ * `osmoramails.config.json`: each plugin to build at one exact version, `{ "<name>": "1.2.3" }` for the main
  * organization's repository `<name>`, `{ "<owner>/<name>": "1.2.3" }` for another GitHub account (empty: every plugin).
  */
 export type PluginListFile = { entry?: string; plugins: Record<string, string> };

@@ -12,7 +12,7 @@ type Versioned = Pick<CatalogPlugin, "id" | "name" | "version" | "Osmora-Mails" 
  */
 export function checkCompatibility(item: Versioned, all: Versioned[], systemVersion: string, inBuild: (id: string) => boolean): Compatibility {
 	const problems: string[] = [];
-	if (item.Osmora-Mails && !satisfies(systemVersion, item.Osmora-Mails)) problems.push(`Needs Osmora-Mails ${item.Osmora-Mails}; this is ${systemVersion}`);
+	if (item["Osmora-Mails"] && !satisfies(systemVersion, item["Osmora-Mails"])) problems.push(`Needs Osmora-Mails ${item["Osmora-Mails"]}; this is ${systemVersion}`);
 	const check = (ranges: Record<string, string> | undefined, ids: string[] | undefined, soft: boolean) => {
 		for (const id of ids ?? []) {
 			const other = all.find((candidate) => candidate.id === id);
@@ -29,7 +29,7 @@ export function checkCompatibility(item: Versioned, all: Versioned[], systemVers
 	return { ok: problems.length === 0, problems };
 }
 
-export type UpstreamItem = { id: string; version: string; Osmora-Mails: string | null; requires: Record<string, string> };
+export type UpstreamItem = { id: string; version: string; "Osmora-Mails": string | null; requires: Record<string, string> };
 
 export type UpdateStatus = {
 	/** A newer version exists upstream. */
@@ -49,7 +49,7 @@ export function isNewer(candidate: string, current: string): boolean {
 export function updateStatus(item: Pick<CatalogPlugin, "id" | "version">, upstream: UpstreamItem | undefined, installed: Pick<CatalogPlugin, "id" | "name" | "version">[], systemVersion: string, upstreamSystemVersion: string | null): UpdateStatus {
 	if (!upstream || !isNewer(upstream.version, item.version)) return { available: null, after: [] };
 	const after: string[] = [];
-	if (upstream.Osmora-Mails && !satisfies(systemVersion, upstream.Osmora-Mails)) after.push(`Osmora-Mails${upstreamSystemVersion ? ` ${upstreamSystemVersion}` : ""}`);
+	if (upstream["Osmora-Mails"] && !satisfies(systemVersion, upstream["Osmora-Mails"])) after.push(`Osmora-Mails${upstreamSystemVersion ? ` ${upstreamSystemVersion}` : ""}`);
 	for (const [id, range] of Object.entries(upstream.requires)) {
 		const have = installed.find((candidate) => candidate.id === id);
 		if (have && !satisfies(have.version, range)) after.push(`${have.name} ${range}`);

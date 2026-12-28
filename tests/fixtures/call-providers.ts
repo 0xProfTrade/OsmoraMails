@@ -1,6 +1,6 @@
-// Stands in for src/plugins/generated-video.ts in tests: the real Jitsi provider and one that can be made to fail.
-import jitsi from "../../packages/plugin-calls-jitsi/src/video";
-import type { VideoProvider } from "@Osmora-Mails/plugin-sdk/video";
+// Use the public starter provider and one that can be made to fail.
+import cloudflare from "../../packages/plugin-calls-cloudflare/src/video";
+import type { VideoProvider } from "@osmoramails/plugin-sdk/video";
 
 export const control = { fail: false, created: 0, cancelled: [] as string[] };
 
@@ -18,5 +18,5 @@ const flaky: VideoProvider = {
 	},
 };
 
-export const videoProviders: VideoProvider[] = [jitsi, flaky];
+export const videoProviders: VideoProvider[] = [cloudflare, flaky];
 (globalThis as { __videoControl?: typeof control }).__videoControl = control;

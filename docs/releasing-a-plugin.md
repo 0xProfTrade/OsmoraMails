@@ -2,7 +2,7 @@
 
 Every plugin and app lives in its own git repository and is installed at an exact release. This page is for plugin authors and administrators.
 
-The official ones are `0xProfTrade/plugin-<id>` (for example `0xProfTrade/plugin-app-booking`). The plugin SDK is part of Osmora-Mails itself, in `src/plugins/sdk`.
+The official ones are `Osmora-Capital/plugin-<id>` (for example `Osmora-Capital/plugin-app-booking`). The plugin SDK is part of Osmora-Mails itself, in `src/plugins/sdk`.
 
 ## What a plugin repository holds
 
@@ -31,7 +31,7 @@ An existing app that inherits tables from Osmora-Mails’s core migrations keeps
 
 ## An app with its own page and menu entry
 
-An app is found by Osmora-Mails from its own `package.json` and `Osmora-Mails.config.json` alone. Nothing inside Osmora-Mails names it: no file in `src/app`, no list.
+An app is found by Osmora-Mails from its own `package.json` and `osmoramails.config.json` alone. Nothing inside Osmora-Mails names it: no file in `src/app`, no list.
 
 ```json
 "Osmora-Mails": {
@@ -59,21 +59,21 @@ An app is found by Osmora-Mails from its own `package.json` and `Osmora-Mails.co
 | `pages` | More address prefixes the app owns, each with everything below it |
 | `routes` | Folders under `/api` the app owns |
 
-**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@Osmora-Mails/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
+**Screens.** `exports["./pages"]` is a file with `"use client"` whose default export maps an address to a screen. The key is the address without its first slash: `notes` is `/notes`, `notes/[id]` is `/notes/5`, `notes/[...rest]` is any depth. The values of `[id]` arrive in the `params` prop. A key `layout` is the frame around every screen: put `AuthGuard` in it (from `@osmoramails/plugin-sdk/host/components/auth/auth-guard`; `mode="public"` for pages anyone may open), the header, the sidebar. Without a `layout` the screens are shown to signed-in accounts only, on a plain page. `settings` is the app's settings screen in Admin → System, not an address. An address with no screen shows "not found".
 
 **API.** `exports["./routes"]` is a file whose default export maps a path below `/api` to a module of handlers (`GET`, `POST`, …): `"notes-api/items/[id]": itemRoute`. The path must be inside one of the `routes` folders. Each handler checks who is asking itself, like any Osmora-Mails route; a switched-off app answers 404 for all of them.
 
-**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Osmora-Mails serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `0xProfTrade/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
+**Addresses: first in, first served.** The app that is already there keeps its address; the newcomer is refused with a message that names who has it. An address is taken when Osmora-Mails serves it itself (`/login`, `/settings/…`, `/admin`, `/api`, a file in `public`, …), when another app claims it or a page inside it, or when another app uses the same first word for its API routes (a page `/jmap` while Email serves `/jmap`). The same rule is applied three times: `npm run db:bundle` stops with the message; Admin → System lists a release that takes a used address as "does not fit" with the reason, and the only option is to cancel; and Admin → System refuses to install such an app. Admin → System also keeps a health line, "App addresses are free", for apps waiting to be installed. Official releases listed in `Osmora-Capital/extensions` carry no address list, so they are only checked at build time. The app is shown to an account only while it is on (`Admin → System`).
 
 Osmora-Mails's own apps keep small files in `src/app` that open their screens; they are not needed for a new app.
 
 ## A mail service, a database or file storage
 
-None of these needs a change to Osmora-Mails. The plugin is listed in `Osmora-Mails.config.json` like any other and found by what it exports.
+None of these needs a change to Osmora-Mails. The plugin is listed in `osmoramails.config.json` like any other and found by what it exports.
 
-- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@Osmora-Mails/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `Osmora-Mails.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `packages/plugin-email-smtp`.
+- **Mail service.** `kind: "provider"`, `sends: true`, and `exports` has `"./mail"` with `defineMailConnector` from `@osmoramails/plugin-sdk/mail`. The provider id is the plugin id without `email-`, or `Osmora-Mails.provider`. Domains save that id as their sending or receiving provider. The connector sets its name, `check`, `setup`, `send` and the `inbound` and `events` routes; settings are environment variables. Example: `packages/plugin-email-smtp`.
 - **Database.** `kind: "database"`, `Osmora-Mails.driver` and `exports` `"./driver"` with `defineDatabaseDriver`. Besides `load` (the library) it gives `open(options, library)`, which returns a `SqlExecutor`: run one statement with its parameters and return rows. Selected with `DATABASE_DRIVER`. Check it with `npm run db:smoke -- <DATABASE_URL> <driver>`. Example: `packages/plugin-db-neon`.
-- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `Osmora-Mails_STORAGE=<id>`. Example: `packages/plugin-storage-r2`.
+- **File storage.** `exports` `"./platform"` with `defineStorageConnector`: `id`, `name`, `open(env)` returning a bucket (`get`, `head`, `put`, `delete`, `list`, multipart; `src/lib/storage/b2-bucket.ts` shows the shape) and optionally `configured(env)`. Selected with `OSMORA_MAILS_STORAGE=<id>`. Example: `packages/plugin-storage-r2`.
 
 ## Publish a release
 
@@ -83,7 +83,7 @@ None of these needs a change to Osmora-Mails. The plugin is listed in `Osmora-Ma
 
 ## Install a release
 
-`Osmora-Mails.config.json` lists every plugin to build, each at one exact version:
+`osmoramails.config.json` lists every plugin to build, each at one exact version:
 
 ```json
 {
@@ -102,18 +102,18 @@ None of these needs a change to Osmora-Mails. The plugin is listed in `Osmora-Ma
 
 The build runs `node scripts/fetch-plugins.mjs`, which downloads the plugins the list names plus the whole starter set (so a backup of any starter app can always be read), and the plugins the environment needs: it clones tag `v<version>` into `packages/plugin-<id>` (gitignored). A folder whose `package.json` already has that version (and repository) is left as it is. Replacing a folder with `.git` requires confirmation. If the source cannot be reached or the release is not there, the build stops.
 
-The list decides what is built, not what is downloaded: a starter plugin the list leaves out is downloaded but not built. A plugin that is not in the starter set and owns tables can only be removed together with its data, because Osmora-Mails could not find that data afterwards. Besides the list, the build adds what its environment cannot do without: `db-d1` unless `DATABASE_URL` or `DATABASE_DRIVER` names a database, and the storage plugin `Osmora-Mails_STORAGE` or the storage variables name (`storage-r2` on Workers). A connector for a database you name is not guessed: if it is not in the list, the build stops and says which plugin to add (for example `db-postgres`). A plugin that `requires` another one that the list lacks stops the build the same way. `npm run db:bundle` does the download, and the dev, build and test commands run it first.
+The list decides what is built, not what is downloaded: a starter plugin the list leaves out is downloaded but not built. A plugin that is not in the starter set and owns tables can only be removed together with its data, because Osmora-Mails could not find that data afterwards. Besides the list, the build adds what its environment cannot do without: `db-d1` unless `DATABASE_URL` or `DATABASE_DRIVER` names a database, and the storage plugin `OSMORA_MAILS_STORAGE` or the storage variables name (`storage-r2` on Workers). A connector for a database you name is not guessed: if it is not in the list, the build stops and says which plugin to add (for example `db-postgres`). A plugin that `requires` another one that the list lacks stops the build the same way. `npm run db:bundle` does the download, and the dev, build and test commands run it first.
 
 ## Change a plugin
 
-Clone its repository into `packages/plugin-<id>` and list the plugin without an owner. If the pinned version differs from the checkout during an interactive dev or deploy run, use ↑/↓ to choose. **Do nothing** is the default and stops the run. Choosing the installed version updates the pin in `Osmora-Mails.config.json`. Choosing the config version asks for confirmation, downloads the pinned release, and prints where the old checkout was backed up. In CI or without a terminal, a mismatch stops the build with both versions named. Commit and publish your release from the checkout.
+Clone its repository into `packages/plugin-<id>` and list the plugin without an owner. If the pinned version differs from the checkout during an interactive dev or deploy run, use ↑/↓ to choose. **Do nothing** is the default and stops the run. Choosing the installed version updates the pin in `osmoramails.config.json`. Choosing the config version asks for confirmation, downloads the pinned release, and prints where the old checkout was backed up. In CI or without a terminal, a mismatch stops the build with both versions named. Commit and publish your release from the checkout.
 
 ### Docker
 
 `docker build` downloads the listed plugins itself, so the list file is all you change. The image build installs `git`, downloads the plugins into `packages/`, installs whatever they need, and ships `packages/` in the final image. `packages/` on your computer is not copied into the image (`.dockerignore`): the image always follows the list, so local changes to a plugin are not in it. If a build cannot reach GitHub, point it at a mirror that holds `<owner>/<repository>.git`:
 
 ```bash
-docker build --build-arg Osmora-Mails_PLUGIN_REPOSITORY_BASE=https://git.example.com .
+docker build --build-arg OSMORA_MAILS_PLUGIN_REPOSITORY_BASE=https://git.example.com .
 ```
 
 ## Renaming a plugin
@@ -126,16 +126,16 @@ A plugin may change its name, its source or its id. In the plugin's `package.jso
 
 - Add the old id to `Osmora-Mails.oldNames` and keep **every** old id, not only the last. Raise the version and publish a release.
 - The plugin list (`extensions.json`) carries `oldNames`. It refuses a name that belongs to two plugins, or that is the id of a plugin in the list.
-- Admin → System compares installed plugins with the list by id and by `oldNames`, and shows a rename as an **update**. Updating replaces the entry in `Osmora-Mails.config.json` (new id, source and version) in the same save. Until then the installation keeps building the old id and version.
+- Admin → System compares installed plugins with the list by id and by `oldNames`, and shows a rename as an **update**. Updating replaces the entry in `osmoramails.config.json` (new id, source and version) in the same save. Until then the installation keeps building the old id and version.
 - A plugin whose `requires` or `uses` names an old id keeps working: the build reads it as the new id.
 - After the id changed, what is stored under the old id moves to the new one before plugin migrations run: the on/off state (`plugin_states`), the migration ledger (`plugin_migrations`, so no migration runs twice) and the plugin's records (`plugin_records`). It is safe to run twice, works on SQLite, PostgreSQL and MySQL, and a row the new id already has is kept. Backups made under the old id still restore. Object storage is not keyed by plugin id.
-- Any plugin can change its id, including the main apps. List every former id in `Osmora-Mails.oldNames`: Osmora-Mails answers to an old id (routes, pages, settings, landing app, `entry` in `Osmora-Mails.config.json`) by the plugin that lists it. Release a renamed plugin with a `Osmora-Mails` range that needs a Osmora-Mails version that knows this, so an older Osmora-Mails refuses it.
+- Any plugin can change its id, including the main apps. List every former id in `Osmora-Mails.oldNames`: Osmora-Mails answers to an old id (routes, pages, settings, landing app, `entry` in `osmoramails.config.json`) by the plugin that lists it. Release a renamed plugin with a `Osmora-Mails` range that needs a Osmora-Mails version that knows this, so an older Osmora-Mails refuses it.
 - Not supported: moving a plugin out of the `0xProfTrade` organization is not supported either: the plugin list only reads that organization.
 - `tracking` → `email-tracking` is built in (`RENAMED_PLUGINS`) from before plugins carried `oldNames`; a new rename never adds to that list.
 
 ## Install, update and remove (Admin → System)
 
-The plugin list in [`0xProfTrade/extensions`](https://github.com/0xProfTrade/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
+The plugin list in [`Osmora-Capital/extensions`](https://github.com/Osmora-Capital/extensions) is the source of truth for which plugins exist. **Library** shows the ones this build does not have. Tick one or more plugins and choose an action:
 
 | Action | What it does |
 | --- | --- |
@@ -148,7 +148,7 @@ A selection can mix plugins: what an action does not apply to is skipped, and th
 
 Before saving, a confirmation lists what will be in the list, what else is needed, what does not fit (Osmora-Mails, SDK or dependency versions, address clashes) and what is skipped. The whole set is judged together, so installing a plugin together with the one it needs works. Install, update and remove are **one save and one deploy**, however many plugins are ticked.
 
-**How a save works.** The screen starts `.github/workflows/plugin-update.yml` in the installation repository (the same `GITHUB_UPDATE_TOKEN`, `GITHUB_UPDATE_REPO`, `GITHUB_UPDATE_REF` and `Osmora-Mails_UPDATE_TOKEN` as the update button). The workflow reads its inputs through `env` only, validates ids, repositories and exact versions, checks that each changed plugin's release can be downloaded and is the plugin and version it claims, changes `Osmora-Mails.config.json` (every other setting, such as `entry`, stays), then commits and pushes once. The push deploys. The screen shows **Deploying** until the new build is live, and shows a failed run with a link; it never reports a failed run as saved. If someone changed the file after the screen read it, the run stops and nothing is written.
+**How a save works.** The screen starts `.github/workflows/plugin-update.yml` in the installation repository (the same `GITHUB_UPDATE_TOKEN`, `GITHUB_UPDATE_REPO`, `GITHUB_UPDATE_REF` and `OSMORA_MAILS_UPDATE_TOKEN` as the update button). The workflow reads its inputs through `env` only, validates ids, repositories and exact versions, checks that each changed plugin's release can be downloaded and is the plugin and version it claims, changes `osmoramails.config.json` (every other setting, such as `entry`, stays), then commits and pushes once. The push deploys. The screen shows **Deploying** until the new build is live, and shows a failed run with a link; it never reports a failed run as saved. If someone changed the file after the screen read it, the run stops and nothing is written.
 
 - If the repository does not have the workflow yet, the screen asks you to update Osmora-Mails first (one time).
 - Self-hosted, or without the token: the screen shows the file to copy by hand.
@@ -159,12 +159,12 @@ Before saving, a confirmation lists what will be in the list, what else is neede
 
 Once a day, and on **Check for updates**, Osmora-Mails looks for newer releases (public data; nothing about the installation is sent). A plugin with a `repository` lists its releases with **Fits** or **Does not fit**.
 
-For official plugins it reads one file, `extensions.json` in [`0xProfTrade/extensions`](https://github.com/0xProfTrade/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
+For official plugins it reads one file, `extensions.json` in [`Osmora-Capital/extensions`](https://github.com/Osmora-Capital/extensions), so a check is one request instead of several per plugin. No job rebuilds the file: a new plugin or release shows once a pull request that changes its entry is merged. The file holds only the latest release of each plugin; **Show older versions** reads the others from the plugin's repository. A plugin that is not in the file, or every plugin when the file cannot be read, is asked at its own repository. The file also names each plugin, its kind, `description` (short, shown on the card), `author`, icon, `oldNames` and the addresses an app claims, so Admin can offer installs and show address clashes before installing; all of it is treated as untrusted text. A check that fails keeps the last good answer.
 
 The "update available" line on Admin → System follows the same rule: it counts only versions that were published as a GitHub release. Osmora-Mails is compared with the newest release of its repository, and each app or plugin with the newest release of its own `repository`. A version that is only on a branch is not offered, and a repository with no release shows no update.
 
-- **Upgrade**: choose a release. If it needs a newer Osmora-Mails, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `Osmora-Mails.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
+- **Upgrade**: choose a release. If it needs a newer Osmora-Mails, SDK or plugin, the screen names both sides and offers to update that first, or cancel. Otherwise choosing it is one save through the same workflow as above: it writes the exact version to `osmoramails.config.json`, the deploy fetches it and its new migrations run afterwards, while the plugin is on. Without `GITHUB_UPDATE_TOKEN` the screen shows the file to change by hand.
 - **Go back**: choose an older release. Migrations only add, so an older release can usually read newer data. If the plugin applied a migration the older release does not know, a warning says so and offers: stay, go back anyway (the newer columns stay and are ignored), restore a backup made on that version, or cancel. There are no undo migrations.
 - **Rollback of Osmora-Mails itself**: when the running build is older than the version that last ran a plugin's install step, Admin → System shows a warning and the install step does not run again.
 
-`.github/workflows/deploy-update.yml` keeps `Osmora-Mails.config.json` when an installation updates from upstream, so the chosen versions survive.
+`.github/workflows/deploy-update.yml` keeps `osmoramails.config.json` when an installation updates from upstream, so the chosen versions survive.

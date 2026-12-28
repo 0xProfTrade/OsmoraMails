@@ -30,7 +30,7 @@ The tag, the `package.json` version and the id must match, or the build refuses 
 
 For an app, give both install paths in [finish.md](finish.md#app-installation), in that order. For other plugins, give the person these lines with the real owner, id and version filled in.
 
-1. In the `Osmora-Mails.config.json` of the Osmora-Mails that gets built, add this line inside `plugins`:
+1. In the `osmoramails.config.json` of the Osmora-Mails that gets built, add this line inside `plugins`:
 
 ```json
 "<owner>/0xProfTrade-<id>": "1.0.0"
@@ -50,4 +50,4 @@ Notes to include when they apply:
 
 1. Read the latest published version and review the changes since its tag. Choose the next version using Semantic Versioning. Use a major bump for a breaking change, a minor bump for a backward-compatible feature, or a patch bump for a backward-compatible fix. Use the highest bump that applies.
 2. Set the same version in `package.json`, `src/index.ts` and any other tracked release version fields. Commit the release changes, push, and publish a GitHub release tagged `v<new version>` at that commit. Follow the repository's release workflow and keep the notes short. Check the tag and release before creating them so a retry can reuse a release already published for the same work.
-3. Open the [library pull request](../../publish/SKILL.md#open-the-library-pull-request) in `0xProfTrade/extensions` for the new version. Report both the GitHub release and the pull request.
+3. Open the [library pull request](../../publish/SKILL.md#open-the-library-pull-request) in `Osmora-Capital/extensions` for the new version. Report both the GitHub release and the pull request.

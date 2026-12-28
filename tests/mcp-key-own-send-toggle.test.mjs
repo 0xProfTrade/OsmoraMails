@@ -23,9 +23,9 @@ const seed = `
 
 async function setUp(t) {
 	const { env, sqlite } = await newDatabase(t, seed);
-	env.Osmora-Mails_RUNTIME = "node";
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	env.OSMORA_MAILS_RUNTIME = "node";
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	const token = await app.createSession(env, "owner");
 	const request = (path, method = "GET", body) => new Request(`https://Osmora-Mails.test${path}`, {
 		method,

@@ -346,8 +346,8 @@ const [afterRestore] = await db.select({ subject: messages.subject, starred: mes
 check("backup restores", afterRestore?.subject === "Quarterly Report" && afterRestore.starred === false && afterRestore.createdAt instanceof Date);
 
 // Stage B: the backup names what made it, restores one app's section alone, and a conflict is never answered silently.
-const exportedWhole = JSON.parse(new TextDecoder().decode(backup)) as { header?: { Osmora-Mails: string; plugins: { id: string; enabled: boolean }[] }; files?: unknown };
-check("backup header names the version and every plugin", typeof exportedWhole.header?.Osmora-Mails === "string" && exportedWhole.header.plugins.some((plugin) => plugin.id === "app-booking") && typeof exportedWhole.files === "object");
+const exportedWhole = JSON.parse(new TextDecoder().decode(backup)) as { header?: { "Osmora-Mails": string; plugins: { id: string; enabled: boolean }[] }; files?: unknown };
+check("backup header names the version and every plugin", typeof exportedWhole.header?.["Osmora-Mails"] === "string" && exportedWhole.header.plugins.some((plugin) => plugin.id === "app-booking") && typeof exportedWhole.files === "object");
 const sectionEnv = { DB: d1, BUCKET: { put: async () => ({ size: 0 }), head: async () => null } } as unknown as CloudflareEnv;
 await db.update(bookingEvents).set({ name: "Changed after backup" }).where(eq(bookingEvents.id, `bevs_${stamp}`));
 await db.update(users).set({ name: "Renamed after backup" }).where(eq(users.id, userId));

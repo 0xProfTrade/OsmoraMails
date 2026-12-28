@@ -43,9 +43,9 @@ async function fixture(t, states = []) {
 	database.db.prepare("INSERT INTO users (id, email, password_hash, name, role, is_primary_admin, created_at) VALUES ('u1', 'u1@one.test', 'hash', 'U One', 'admin', 1, 1)").run();
 	database.db.exec("INSERT INTO license_settings (id, instance_id, plan, state, features, updated_at) VALUES ('default', 'apps-test', 'team', 'active', '[]', 1)");
 	for (const [id, enabled] of states) database.db.prepare("INSERT INTO plugin_states (plugin_id, enabled, updated_at) VALUES (?, ?, 1)").run(id, enabled ? 1 : 0);
-	const env = { DB: database, Osmora-Mails_RUNTIME: "node", CF_TOKEN: "test-only" };
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	const env = { DB: database, OSMORA_MAILS_RUNTIME: "node", CF_TOKEN: "test-only" };
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	const headers = { Authorization: `Bearer ${await m.createSession(env, "u1")}`, "Content-Type": "application/json" };
 	return { env, headers, get: (route, path) => route.GET(new Request(`https://mail.test${path}`, { headers })) };
 }

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import type { PluginContext, PluginDefinition, PluginMessage, PluginStatement } from "@Osmora-Mails/plugin-sdk";
+import type { PluginContext, PluginDefinition, PluginMessage, PluginStatement } from "@osmoramails/plugin-sdk";
 import { getDb } from "@/db";
 import { domains, messages, users } from "@/db/schema";
 import { recordSuppression } from "@/lib/deliverability/suppression";

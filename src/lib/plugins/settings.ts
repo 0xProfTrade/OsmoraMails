@@ -1,4 +1,4 @@
-import type { PluginDefinition, PluginSettings } from "@Osmora-Mails/plugin-sdk";
+import type { PluginDefinition, PluginSettings } from "@osmoramails/plugin-sdk";
 import { openSecret, sealSecret } from "./secrets";
 import { createPluginStorage } from "./storage";
 

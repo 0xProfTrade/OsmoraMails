@@ -131,9 +131,9 @@ async function fixture(t, rule) {
 			match_value, action, forward_to, keep_copy, reject_reason, enabled, priority, created_at)
 		VALUES ('rule', 'admin', 'one', ?, ?, ?, 'bulk', 'mail_type', 'contains', 'bulk', ?, ?, 0, 'no promos', 1, 10, 1)
 	`).run(rule.scope, rule.scope === "mailbox" ? "box" : null, rule.folderId ?? null, rule.action, rule.forwardTo ?? null);
-	const env = { DB: database, Osmora-Mails_RUNTIME: "node" };
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	const env = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	return m.getDb(env);
 }
 

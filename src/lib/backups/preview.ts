@@ -39,7 +39,7 @@ export type RestoreChoices = {
 };
 
 export type InstalledApp = { id: string; name: string; version: string; enabled: boolean; inBuild: boolean; tables: string[]; present: string[]; migration: string | null; oldNames?: string[] };
-export type CurrentInstallation = { Osmora-Mails: string; apps: InstalledApp[]; plugins: { id: string; version: string; enabled: boolean; oldNames?: string[] }[]; fingerprint: string };
+export type CurrentInstallation = { "Osmora-Mails": string; apps: InstalledApp[]; plugins: { id: string; version: string; enabled: boolean; oldNames?: string[] }[]; fingerprint: string };
 
 const num = (part: string) => Number.parseInt(part, 10) || 0;
 /** Negative when `a` is older than `b`; versions are dotted numbers, a missing part is 0. */
@@ -91,8 +91,8 @@ export function buildRestorePreview(input: { document: DatabaseBackupDocument; c
 		}
 	}
 	if (header) {
-		if (compareVersions(header.Osmora-Mails, current.Osmora-Mails) > 0) conflicts.push({ id: "newer:core", appId: null, kind: "newer", message: `The backup was made on Osmora-Mails ${header.Osmora-Mails}; this installation is ${current.Osmora-Mails}.`, options: [{ id: "fix-first", label: "Update Osmora-Mails, then restore again", recommended: true }, { id: "drop-fields", label: "Restore anyway and drop the fields this version does not have" }, cancel] });
-		else if (compareVersions(header.Osmora-Mails, current.Osmora-Mails) < 0) conflicts.push({ id: "older:core", appId: null, kind: "older", message: `The backup was made on Osmora-Mails ${header.Osmora-Mails}; this installation is ${current.Osmora-Mails}.`, options: [{ id: "migrate-after", label: "Restore, then run the pending migrations (automatic)", recommended: true }, cancel] });
+		if (compareVersions(header["Osmora-Mails"], current["Osmora-Mails"]) > 0) conflicts.push({ id: "newer:core", appId: null, kind: "newer", message: `The backup was made on Osmora-Mails ${header["Osmora-Mails"]}; this installation is ${current["Osmora-Mails"]}.`, options: [{ id: "fix-first", label: "Update Osmora-Mails, then restore again", recommended: true }, { id: "drop-fields", label: "Restore anyway and drop the fields this version does not have" }, cancel] });
+		else if (compareVersions(header["Osmora-Mails"], current["Osmora-Mails"]) < 0) conflicts.push({ id: "older:core", appId: null, kind: "older", message: `The backup was made on Osmora-Mails ${header["Osmora-Mails"]}; this installation is ${current["Osmora-Mails"]}.`, options: [{ id: "migrate-after", label: "Restore, then run the pending migrations (automatic)", recommended: true }, cancel] });
 	}
 	for (const file of input.files ?? []) {
 		if (!file.missing.length) continue;

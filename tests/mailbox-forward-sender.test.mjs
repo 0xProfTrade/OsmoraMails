@@ -62,9 +62,9 @@ async function fixture(t, rule) {
 		"rule", rule.folderId ?? null, rule.value, rule.field ?? "email", rule.operator ?? "exact",
 		rule.value, rule.action ?? "forward", rule.action && rule.action !== "forward" ? null : "elsewhere@other.test",
 	);
-	const env = { DB: database, Osmora-Mails_RUNTIME: "node" };
-	globalThis.__Osmora-MailsNodeEnv = env;
-	t.after(() => { delete globalThis.__Osmora-MailsNodeEnv; });
+	const env = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	globalThis.__OsmoraMailsNodeEnv = env;
+	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; });
 	return getDb(env);
 }
 

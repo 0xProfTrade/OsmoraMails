@@ -1,6 +1,6 @@
 import { defineConfig } from "drizzle-kit";
 
-// Run with Osmora-Mails_DB_DIALECT=mysql (the `db:generate:mysql` script does this). Also covers MariaDB and TiDB.
+// Run with OSMORA_MAILS_DB_DIALECT=mysql (the `db:generate:mysql` script does this). Also covers MariaDB and TiDB.
 export default defineConfig({
 	schema: "./src/db/schema/index.ts",
 	out: "./drizzle/migrations-mysql",

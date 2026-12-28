@@ -26,7 +26,7 @@ const { usedConnectors, removalBlocker, addMissingPlugins, serializeListFile, re
 const { repositoryTarget, readListFile, writeListFile } = await load("github");
 
 const catalog = [
-	{ id: "tracking", legacy: true, requires: [], Osmora-Mails: ">=0.1.0 <9.0.0" },
+	{ id: "tracking", legacy: true, requires: [], "Osmora-Mails": ">=0.1.0 <9.0.0" },
 	{ id: "aws", legacy: false, requires: [] },
 	{ id: "ses", legacy: true, requires: ["aws"] },
 	{ id: "extra", legacy: false, requires: [] },
@@ -62,7 +62,7 @@ test("the legacy preset builds the former core features only", () => {
 
 test("presets", () => {
 	assert.deepEqual(select({ preset: "full" }).ids, ["tracking", "aws", "ses", "extra"]);
-	// A preset decides the build on its own: the plugins in Osmora-Mails.config.json apply only when no preset is set.
+	// A preset decides the build on its own: the plugins in osmoramails.config.json apply only when no preset is set.
 	assert.deepEqual(select({ preset: "minimal", list: { plugins: ["extra"] } }).ids, []);
 	assert.deepEqual(select({ list: { plugins: ["extra"] } }).ids, ["extra"]);
 	assert.throws(() => select({ preset: "bogus" }), /Unknown plugin preset/);
@@ -95,7 +95,7 @@ test("import guard", () => {
 	assert.equal(importViolation("./a", options), null);
 	assert.equal(importViolation("zod/v4", options), null);
 	assert.equal(importViolation("@scope/pkg/x", options), null);
-	assert.equal(importViolation("@Osmora-Mails/plugin-sdk/ui", options), null);
+	assert.equal(importViolation("@osmoramails/plugin-sdk/ui", options), null);
 	assert.match(importViolation("../../x", { ...options, inside: false }), /outside/);
 	assert.match(importViolation("@/db", options), /core code/);
 	assert.match(importViolation("cloudflare:workers", options), /bindings/);
@@ -148,7 +148,7 @@ test("old names come from each plugin and from the built-in tracking rename", ()
 test("the list is never committed to the source repository or without a token", () => {
 	assert.ok("reason" in repositoryTarget({}));
 	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "HieuNC229/Osmora-Mails" }));
-	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "0xProfTrade/Osmora-Mails" }));
+	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "0xProfTrade/OsmoraMails" }));
 	assert.ok("reason" in repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "a/b/c" }));
 	assert.equal(repositoryTarget({ GITHUB_UPDATE_TOKEN: "t", GITHUB_UPDATE_REPO: "me/mail" }).repository, "me/mail");
 });
@@ -177,11 +177,11 @@ test("the database named at build time always gets its connector", () => {
 	assert.equal(driver({ DATABASE_URL: "postgres://u:p@db.example.com/x" }), "node-postgres");
 	assert.equal(driver({ TURSO_DATABASE_URL: "libsql://x.turso.io" }), "libsql");
 	assert.equal(driver({ DATABASE_DRIVER: "tidb" }), "mysql2");
-	assert.equal(driver({ Osmora-Mails_DB_DRIVER: "neon" }), "neon");
+	assert.equal(driver({ OSMORA_MAILS_DB_DRIVER: "neon" }), "neon");
 	assert.equal(driver({ DATABASE_URL: "ftp://x" }), null);
 	// A name that is not built in is a database plugin: the build asks for that connector.
-	assert.equal(driver({ Osmora-Mails_DB_DRIVER: "oracle" }), "oracle");
-	assert.throws(() => driver({ Osmora-Mails_DB_DRIVER: "Oracle DB!" }), /Unsupported/);
+	assert.equal(driver({ OSMORA_MAILS_DB_DRIVER: "oracle" }), "oracle");
+	assert.throws(() => driver({ OSMORA_MAILS_DB_DRIVER: "Oracle DB!" }), /Unsupported/);
 	assert.deepEqual(select({ preset: "minimal", required: ["extra"] }).ids, ["extra"]);
 });
 
@@ -242,14 +242,14 @@ test("version ranges between items fail the build naming both sides, soft ones o
 });
 
 test("a hard range on the system fails the build", () => {
-	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, Osmora-Mails: "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports Osmora-Mails \^2\.0\.0, not 1\.0\.0/);
+	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, "Osmora-Mails": "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports Osmora-Mails \^2\.0\.0, not 1\.0\.0/);
 });
 
 test("a build names one storage", () => {
 	assert.equal(storageRequired({}), "storage-r2");
-	assert.equal(storageRequired({ Osmora-Mails_RUNTIME: "node" }), null);
+	assert.equal(storageRequired({ OSMORA_MAILS_RUNTIME: "node" }), null);
 	assert.equal(storageRequired({ VERCEL: "1" }), null);
-	assert.equal(storageRequired({ Osmora-Mails_STORAGE: "S3" }), null);
+	assert.equal(storageRequired({ OSMORA_MAILS_STORAGE: "S3" }), null);
 	assert.equal(storageRequired({ B2_BUCKET: "x" }), null);
 });
 

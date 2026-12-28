@@ -88,7 +88,7 @@ src/plugins/generated-video.ts
 /packages/
 
 # The installation's own config: committed once as a starting point, then ignored so an update never replaces edits to it
-/Osmora-Mails.config.json
+/osmoramails.config.json
 
 # Local working notes
 /archived/
