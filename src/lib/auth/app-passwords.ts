@@ -66,7 +66,8 @@ export function isSecureAppPasswordTransport(env: Pick<CloudflareEnv, "OSMORA_MA
 	const trustProxy = ["1", "true", "yes"].includes((process.env.TRUST_PROXY ?? "").toLowerCase());
 	const hop = request.headers.get("x-forwarded-proto")?.split(",").at(-1)?.trim().toLowerCase();
 	if (trustProxy && hop === "https") return true;
-	return isLoopback(getClientIp(request)) && isLoopbackHost(request.headers.get("host") ?? new URL(request.url).host);
+	const ip = getClientIp(request) ?? request.headers.get("x-osmoramails-client-ip");
+	return isLoopback(ip) && isLoopbackHost(request.headers.get("host") ?? new URL(request.url).host);
 }
 
 function isLoopbackHost(host: string): boolean {

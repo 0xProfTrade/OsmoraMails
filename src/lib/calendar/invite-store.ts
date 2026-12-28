@@ -1,4 +1,5 @@
 import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { nativeEventId } from "./native-uid";
 import { getDb } from "@/db";
 import { calendarEventOverrides, calendarEvents, calendarInviteTombstones, calendarOccurrenceResponses, users } from "@/db/schema";
 import { newId } from "@/lib/ids";
@@ -158,8 +159,7 @@ export async function registerInboundInvite(env: CloudflareEnv, input: { userId:
 			await applyInviteReply(env, input.userId, input.senderAddress, invite);
 			return;
 		}
-		// Osmora-Mails writes UID <event id>@Osmora-Mails; an invitation you sent yourself is already your own event.
-		const ownId = invite.uid.endsWith("@Osmora-Mails") ? invite.uid.slice(0, -"@Osmora-Mails".length) : null;
+		const ownId = nativeEventId(invite.uid);
 		if (ownId) {
 			const [own] = await db.select({ id: calendarEvents.id }).from(calendarEvents).where(and(eq(calendarEvents.id, ownId), eq(calendarEvents.userId, input.userId))).limit(1);
 			if (own) return;
@@ -244,9 +244,9 @@ const REPLY_STATUS: Record<string, string> = { ACCEPTED: "accepted", TENTATIVE: 
  * occurrence (RECURRENCE-ID) is stored per occurrence; anything about the event as a whole updates the guest map.
  */
 async function applyInviteReply(env: CloudflareEnv, userId: string, senderAddress: string, invite: ParsedInvite): Promise<void> {
-	if (!invite.uid.endsWith("@Osmora-Mails")) return;
+	const eventId = nativeEventId(invite.uid);
+	if (!eventId) return;
 	const db = getDb(env);
-	const eventId = invite.uid.slice(0, -"@Osmora-Mails".length);
 	const [event] = await db.select().from(calendarEvents).where(and(eq(calendarEvents.id, eventId), eq(calendarEvents.userId, userId))).limit(1);
 	if (!event) return;
 	let guests: string[] = [];

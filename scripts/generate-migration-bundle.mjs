@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { normalizeMigrationIdentifiers } from "./migration-identifiers.mjs";
 
 const root = new URL("../", import.meta.url);
 
@@ -36,13 +37,13 @@ function readMigrations(directory, split) {
 	return readdirSync(directory)
 		.filter((name) => name.endsWith(".sql"))
 		.sort()
-		.map((name) => ({ name, statements: split(readFileSync(new URL(name, directory), "utf8")) }));
+		.map((name) => ({ name, statements: split(readFileSync(new URL(name, directory), "utf8").replaceAll("\r\n", "\n")) }));
 }
 
 // PostgreSQL function bodies and MySQL trigger bodies contain semicolons, so those migrations are split only
 // on the explicit breakpoint markers drizzle-kit writes (and the hand-written files copy).
 function splitOnBreakpoints(sql) {
-	return sql
+	return normalizeMigrationIdentifiers(sql)
 		.split(/-->\s*statement-breakpoint/g)
 		.map((statement) => statement.replace(/^\s*--[^\n]*$/gm, "").trim())
 		.filter(Boolean);

@@ -139,9 +139,10 @@ async function save(env: CloudflareEnv, domainId: string, values: Partial<typeof
 
 async function addressTaken(env: CloudflareEnv, domainId: string): Promise<boolean> {
 	const db = getDb(env);
-	const [mailbox] = await db.select({ id: mailboxes.id }).from(mailboxes).where(and(eq(mailboxes.domainId, domainId), eq(sql`lower(${mailboxes.localPart})`, REPORT_ADDRESS_LOCAL_PART))).limit(1);
+	const localPart = REPORT_ADDRESS_LOCAL_PART.toLowerCase();
+	const [mailbox] = await db.select({ id: mailboxes.id }).from(mailboxes).where(and(eq(mailboxes.domainId, domainId), eq(sql`lower(${mailboxes.localPart})`, localPart))).limit(1);
 	if (mailbox) return true;
-	const [alias] = await db.select({ id: mailboxAliases.id }).from(mailboxAliases).where(and(eq(mailboxAliases.domainId, domainId), eq(sql`lower(${mailboxAliases.localPart})`, REPORT_ADDRESS_LOCAL_PART))).limit(1);
+	const [alias] = await db.select({ id: mailboxAliases.id }).from(mailboxAliases).where(and(eq(mailboxAliases.domainId, domainId), eq(sql`lower(${mailboxAliases.localPart})`, localPart))).limit(1);
 	return Boolean(alias);
 }
 

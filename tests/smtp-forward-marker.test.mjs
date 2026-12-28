@@ -57,7 +57,7 @@ test("a message forwarded by the SMTP listener carries the loop-guard marker", a
 	assert.equal(relayed[0].to, "other@one.test");
 	// Intake reads the marker from this header map when the copy comes back in.
 	const headers = parseHeaders(relayed[0].raw);
-	assert.equal(headers["x-Osmora-Mails-forwarded"], "v1.marker");
+	assert.equal(headers["x-osmora-mails-forwarded"], "v1.marker");
 	assert.equal(headers.subject, "hi");
 	assert.match(relayed[0].raw.toString("latin1"), /\r\n\r\nbody/);
 });

@@ -24,6 +24,7 @@ interface CloudflareEnv {
 	OSMORA_MAILS_ENCRYPTION_KEY?: string;
 	/** Alias used by the email-client plugin. */
 	osmoramails_ENCRYPTION_KEY?: string;
+	osmoramails_RUNTIME?: CloudflareEnv["OSMORA_MAILS_RUNTIME"];
 	"Osmora-Mails_ENCRYPTION_KEY"?: string;
 	/** Encrypts secret plugin settings (at least 16 characters); falls back to MCP_ENCRYPTION_KEY. */
 	PLUGIN_ENCRYPTION_KEY?: string;

@@ -1,4 +1,5 @@
 import { isIcsAddress } from "./ics";
+import { nativeEventId } from "./native-uid";
 import type { ImportEvent, ImportGroup } from "./ics-import-types";
 import type { CalendarImportPlan, CalendarImportRow, ImportGroupIds, PlannedGroup } from "./import-store-types";
 import { inviteEventId } from "./invite-store";
@@ -22,7 +23,7 @@ export async function icsEventId(userId: string, uid: string, recurrenceMs: numb
 }
 
 export async function planGroupIds(userId: string, group: ImportGroup): Promise<ImportGroupIds> {
-	const ownId = group.uid.endsWith("@Osmora-Mails") && group.uid.length > "@Osmora-Mails".length ? group.uid.slice(0, -"@Osmora-Mails".length) : null;
+	const ownId = nativeEventId(group.uid);
 	return {
 		incId: await inviteEventId(userId, group.uid),
 		ownId,

@@ -4,6 +4,24 @@ import type { ReversibleMessageAction } from "./actions/types";
 
 export const MESSAGES_CHANGED_EVENT = "Osmora-Mails:messages-changed";
 
+// Legacy core emitters and public plugins use different names. Relay each
+// original once so both caches and mounted lists see the same mutation.
+const bridgeKey = Symbol.for("osmoramails.messages.bridge");
+if (typeof window !== "undefined" && !Reflect.has(window, bridgeKey)) {
+	const pluginEvent = "osmoramails:messages-changed";
+	const relayed = new WeakSet<Event>();
+	const relay = (event: Event) => {
+		if (relayed.has(event)) return;
+		const name = event.type === pluginEvent ? MESSAGES_CHANGED_EVENT : pluginEvent;
+		const copy = new CustomEvent(name, { detail: getMessagesChangedDetail(event) });
+		relayed.add(copy);
+		window.dispatchEvent(copy);
+	};
+	window.addEventListener(MESSAGES_CHANGED_EVENT, relay);
+	window.addEventListener(pluginEvent, relay);
+	Reflect.set(window, bridgeKey, true);
+}
+
 export type MessageFieldPatch = {
 	id: string;
 	read?: boolean;

@@ -57,6 +57,8 @@ export async function seed(t, m, { delegatePermission = "read_only", migrations 
 		INSERT INTO mailbox_access (id, mailbox_id, user_id, permission, created_at) VALUES ('x', 's', 'r', '${delegatePermission}', 1);
 	`);
 	globalThis.__OsmoraMailsNodeEnv = { DB: database, OSMORA_MAILS_RUNTIME: "node" };
+	globalThis.__osmoramailsNodeEnv = globalThis.__OsmoraMailsNodeEnv;
+	t.after(() => { delete globalThis.__osmoramailsNodeEnv; });
 	globalThis.__testUser = user;
 	t.after(() => { delete globalThis.__OsmoraMailsNodeEnv; delete globalThis.__testUser; });
 	return database;

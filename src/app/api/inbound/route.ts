@@ -25,9 +25,11 @@ export async function POST(request: Request) {
 	if (!secret) return NextResponse.json({ error: "INBOUND_WEBHOOK_SECRET is not configured" }, { status: 503 });
 
 	// Unsigned requests are refused before the body is read; the body is then read with a hard cap.
-	if (!request.headers.get("x-Osmora-Mails-signature")) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+	const prefix = request.headers.has("x-osmora-mails-signature") ? "x-osmora-mails-" : "x-osmoramails-";
+	const signature = request.headers.get(prefix + "signature");
+	if (!signature) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
 	// A Vercel function cannot receive a large body, so the relay puts such a message in storage first.
-	const uploadKey = directUploadsEnabled(env) ? request.headers.get(UPLOAD_KEY_HEADER) : null;
+	const uploadKey = directUploadsEnabled(env) ? request.headers.get(UPLOAD_KEY_HEADER) ?? request.headers.get(prefix + "upload") : null;
 	let raw: ArrayBuffer;
 	try {
 		raw = uploadKey
@@ -37,11 +39,10 @@ export async function POST(request: Request) {
 		if (error instanceof RequestBodyTooLargeError) return NextResponse.json({ error: "Message exceeds the 25 MiB receiving limit" }, { status: 413 });
 		throw error;
 	}
-	const from = request.headers.get("x-Osmora-Mails-from") ?? "";
-	const to = request.headers.get("x-Osmora-Mails-to") ?? "";
-	const signature = request.headers.get("x-Osmora-Mails-signature") ?? "";
-	const headerMap = request.headers.get("x-Osmora-Mails-headers") ?? "{}";
-	const timestamp = request.headers.get("x-Osmora-Mails-timestamp");
+	const from = request.headers.get(prefix + "from") ?? "";
+	const to = request.headers.get(prefix + "to") ?? "";
+	const headerMap = request.headers.get(prefix + "headers") ?? "{}";
+	const timestamp = request.headers.get(prefix + "timestamp");
 	// Relays that send a timestamp sign the header map too and cannot be replayed; older relays only
 	// sign the body, which stays accepted unless INBOUND_REQUIRE_SIGNED_HEADERS is set.
 	const valid = !from || !to

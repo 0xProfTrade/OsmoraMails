@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { transformSync } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -15,7 +16,7 @@ function stripComments(src) {
 	return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 }
 
-test("shouldBindEmailCatchAllToWorker is false off Workers (issue #42)", () => {
+test("shouldBindEmailCatchAllToWorker is false off Workers (issue #42)", async () => {
 	const src = provisionSrc();
 	assert.match(
 		src,
@@ -24,15 +25,11 @@ test("shouldBindEmailCatchAllToWorker is false off Workers (issue #42)", () => {
 	);
 
 	const runtime = read("src/lib/runtime.ts");
-	assert.match(
-		runtime,
-		/OSMORA_MAILS_RUNTIME === "node"/,
-		"isNodeRuntime must keep detecting OSMORA_MAILS_RUNTIME=node",
-	);
-	assert.match(runtime, /return isNodeRuntime\(env\) \|\| isVercelRuntime\(env\);/, "off Workers means Node or Vercel");
-
-	const isNodeRuntime = (env) => (env ?? undefined)?.OSMORA_MAILS_RUNTIME === "node";
-	const shouldBindEmailCatchAllToWorker = (env) => !isNodeRuntime(env);
+	const { code } = transformSync(runtime, { loader: "ts", format: "esm" });
+	const { isOffWorkers } = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
+	const shouldBindEmailCatchAllToWorker = (env) => !isOffWorkers(env);
+	assert.equal(shouldBindEmailCatchAllToWorker({ osmoramails_RUNTIME: "node" }), false);
+	assert.equal(shouldBindEmailCatchAllToWorker({ OSMORA_MAILS_RUNTIME: "vercel" }), false);
 
 	assert.equal(shouldBindEmailCatchAllToWorker({ OSMORA_MAILS_RUNTIME: "node" }), false);
 	assert.equal(shouldBindEmailCatchAllToWorker({ OSMORA_MAILS_RUNTIME: "cloudflare" }), true);

@@ -1,4 +1,8 @@
 import { davArea } from "./area";
+import { and, eq, isNull } from "drizzle-orm";
+import { getDb } from "@/db";
+import { calendarEvents, davCalendarObjects } from "@/db/schema";
+import { nativeEventId } from "@/lib/calendar/native-uid";
 import { changesSince, currentSeq, ensureSyncState, etagSeqs, formatSyncToken } from "./changes";
 import { collectionIdFor, collectionPath, etagOf, listMembers, memberResponse, type Area, type DavContext, type Member } from "./collections";
 import { inChunks, NS, precondition, streamMultistatus, text, wantedProps } from "./common";
@@ -122,6 +126,28 @@ async function syncCollection(area: Area, ctx: DavContext, root: DavElement, wan
 	return streamMultistatus(inChunks(responses, 90, (chunk) => chunk), { href: path, trailer, syncToken: formatSyncToken(ctx.origin, cid, epoch, result.seq) });
 }
 
+// Only alias native event IDs. A client-supplied UID with the old suffix
+// is opaque and must still resolve to its original resource.
+async function resolveLegacyUid(ctx: DavContext, root: DavElement) {
+	const filter = children(root, NS.caldav, "filter")[0];
+	const calendar = filter && children(filter, NS.caldav, "comp-filter")[0];
+	const event = calendar && children(calendar, NS.caldav, "comp-filter")[0];
+	if (!event) return;
+	const property = children(event, NS.caldav, "prop-filter").find((item) => item.attrs.name?.toUpperCase() === "UID");
+	const match = property && children(property, NS.caldav, "text-match")[0];
+	const uid = match?.text.trim();
+	if (!match || !uid?.endsWith("@Osmora-Mails")) return;
+	const id = nativeEventId(uid);
+	if (!id) return;
+	const db = getDb(ctx.env);
+	const [stored] = await db.select({ id: davCalendarObjects.id }).from(davCalendarObjects)
+		.where(and(eq(davCalendarObjects.userId, ctx.userId), eq(davCalendarObjects.uid, uid))).limit(1);
+	if (stored) return;
+	const [native] = await db.select({ id: calendarEvents.id }).from(calendarEvents)
+		.where(and(eq(calendarEvents.userId, ctx.userId), eq(calendarEvents.id, id), isNull(calendarEvents.davObjectId))).limit(1);
+	if (native) match.text = `${id}@osmoramails`;
+}
+
 /** REPORT on a calendar or address book collection. The body has been size-checked and parsed already. */
 export async function handleReport(area: Area, ctx: DavContext, root: DavElement): Promise<Response> {
 	const adapter = davArea(area);
@@ -132,5 +158,6 @@ export async function handleReport(area: Area, ctx: DavContext, root: DavElement
 	if (!sync && unsupportedData(wanted, area)) return precondition(403, adapter.dataPrecondition.name, adapter.dataPrecondition.prefix);
 	if (sync) return syncCollection(area, ctx, root, wanted);
 	if (root.name.endsWith("multiget")) return multiget(area, ctx, root, wanted);
+	if (area === "calendars") await resolveLegacyUid(ctx, root);
 	return adapter.query(ctx, root, wanted);
 }

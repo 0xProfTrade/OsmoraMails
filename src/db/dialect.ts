@@ -114,7 +114,7 @@ export function inferDriver(url: string): BuiltinDatabaseDriver {
 type EnvLike = Record<string, unknown> | undefined | null;
 
 function text(env: EnvLike, key: string): string | undefined {
-	const value = env?.[key] ?? (key === "OSMORA_MAILS_DB_DIALECT" ? env?.["Osmora-Mails_DB_DIALECT"] : undefined);
+	const value = env?.[key] ?? (key === "OSMORA_MAILS_DB_DIALECT" ? env?.osmoramails_DB_DIALECT ?? env?.["Osmora-Mails_DB_DIALECT"] : undefined);
 	return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 

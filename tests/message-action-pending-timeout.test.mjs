@@ -21,7 +21,7 @@ globalThis.window = {
 		listeners.set(type, (listeners.get(type) ?? []).filter((item) => item !== listener));
 	},
 	dispatchEvent(event) {
-		events.push(event.detail);
+		if (event.type === "Osmora-Mails:messages-changed") events.push(event.detail);
 		for (const listener of listeners.get(event.type) ?? []) listener(event);
 		return true;
 	},

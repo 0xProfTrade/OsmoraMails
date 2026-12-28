@@ -56,6 +56,8 @@ test("an event already on the calendar is skipped, by import id, invitation id o
 	const own = group("evt_123@Osmora-Mails");
 	const [ownEntry] = await planned("u1", [own]);
 	assert.equal(ownEntry.ids.ownId, "evt_123");
+	const [current] = await planned("u1", [group("evt_123@osmoramails")]);
+	assert.equal(current.ids.ownId, ownEntry.ids.ownId);
 	const skipped = planCalendarImportRows([ownEntry], new Set(["evt_123"]), "u1", "#000");
 	assert.deepEqual([skipped.rows.length, skipped.skipped], [0, 1]);
 	assert.equal(planCalendarImportRows([entry], new Set(), "u1", "#000").rows.length, 1);

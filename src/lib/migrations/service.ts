@@ -20,13 +20,13 @@ const MIGRATION_TABLES: Record<DatabaseDialect, { table: string; create: string;
 		exists: "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'd1_migrations'",
 	},
 	postgres: {
-		table: "Osmora-Mails_migrations",
-		create: "CREATE TABLE IF NOT EXISTS Osmora-Mails_migrations (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL UNIQUE, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+		table: '"Osmora-Mails_migrations"',
+		create: 'CREATE TABLE IF NOT EXISTS "Osmora-Mails_migrations" (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL UNIQUE, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)',
 		exists: "SELECT table_name AS name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'Osmora-Mails_migrations'",
 	},
 	mysql: {
-		table: "Osmora-Mails_migrations",
-		create: "CREATE TABLE IF NOT EXISTS Osmora-Mails_migrations (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(191) NOT NULL UNIQUE, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+		table: "`Osmora-Mails_migrations`",
+		create: "CREATE TABLE IF NOT EXISTS `Osmora-Mails_migrations` (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(191) NOT NULL UNIQUE, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)",
 		exists: "SELECT table_name AS name FROM information_schema.tables WHERE table_schema = database() AND table_name = 'Osmora-Mails_migrations'",
 	},
 };

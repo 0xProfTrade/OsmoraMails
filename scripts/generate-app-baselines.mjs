@@ -16,6 +16,7 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { pluginDirectories } from "./plugin-dirs.mjs";
+import { normalizeMigrationIdentifiers } from "./migration-identifiers.mjs";
 import { createdMigrationTables, readMigrationFiles } from "./plugin-migration-files.mjs";
 import { schemaTableNames } from "./resolve-plugins-utils.mjs";
 
@@ -40,7 +41,7 @@ export function readApps() {
 const sqlFiles = (dir) => readdirSync(join(root, "drizzle", dir)).filter((name) => name.endsWith(".sql")).sort();
 
 /** Statements of a migration file, the way every runner splits them. */
-export const splitStatements = (text) => text.split(BREAK).map((part) => part.trim()).filter(Boolean);
+export const splitStatements = (text) => normalizeMigrationIdentifiers(text).split(BREAK).map((part) => part.trim()).filter(Boolean);
 
 /* ---------- SQLite ---------- */
 
@@ -188,7 +189,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 	let stale = 0;
 	for (const [path, content] of generateAll()) {
 		const current = existsSync(path) ? readFileSync(path, "utf8") : null;
-		if (current === content) continue;
+		if (current?.replaceAll("\r\n", "\n") === content.replaceAll("\r\n", "\n")) continue;
 		if (check) {
 			console.error(`Out of date: ${path.slice(root.length + 1)}`);
 			stale++;

@@ -37,7 +37,7 @@ const { applyMigrations } = await load("migrate");
 
 const seconds = (date) => Math.floor(date.getTime() / 1000);
 const NOW = new Date("2025-11-19T12:00:00Z");
-const google = readFileSync(join(root, "tests/fixtures/dmarc/google.xml"), "utf8");
+const google = readFileSync(join(root, "tests/fixtures/dmarc/google.xml"), "utf8").replaceAll("\r\n", "\n");
 const withId = (xml, id) => xml.replace("<report_id>13993201926883216094</report_id>", `<report_id>${id}</report_id>`);
 
 function mime({ attachment, text = "DMARC aggregate report" }) {

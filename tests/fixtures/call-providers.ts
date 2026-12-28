@@ -1,5 +1,4 @@
-// Use the public starter provider and one that can be made to fail.
-import cloudflare from "../../packages/plugin-calls-cloudflare/src/video";
+// Model the Jitsi URL contract without requiring the private provider in CI.
 import type { VideoProvider } from "@osmoramails/plugin-sdk/video";
 
 export const control = { fail: false, created: 0, cancelled: [] as string[] };
@@ -18,5 +17,15 @@ const flaky: VideoProvider = {
 	},
 };
 
-export const videoProviders: VideoProvider[] = [cloudflare, flaky];
+const jitsi: VideoProvider = {
+	provider: "jitsi",
+	name: "Jitsi",
+	env: [],
+	async ensureRoom() {
+		const providerRoomId = `osmoramails-${crypto.randomUUID().replaceAll("-", "").slice(0, 20)}`;
+		return { providerRoomId, joinUrl: `https://meet.jit.si/${providerRoomId}` };
+	},
+};
+
+export const videoProviders: VideoProvider[] = [jitsi, flaky];
 (globalThis as { __videoControl?: typeof control }).__videoControl = control;

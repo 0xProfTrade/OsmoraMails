@@ -104,10 +104,10 @@ test("the plugin list is untrusted text: cleaned, cut, and unusable entries left
 
 test("a plugin is found by its id, or by an old name when it is an official plugin", () => {
 	const index = listOf(entry("email-tracking", { oldNames: ["tracking"] }));
-	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "0xProfTrade")?.renamed, true);
-	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "acme/tracking" }, "0xProfTrade"), null, "someone else's plugin is never replaced");
-	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "Osmora-Capital/plugin-email-tracking" }, "0xProfTrade")?.renamed, false);
-	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "0xProfTrade")?.renamed, false, "a live id is never an old name");
+	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "Osmora-Capital")?.renamed, true);
+	assert.equal(lib.libraryMatch(index, { id: "tracking", repository: "acme/tracking" }, "Osmora-Capital"), null, "someone else's plugin is never replaced");
+	assert.equal(lib.libraryMatch(index, { id: "email-tracking", repository: "Osmora-Capital/plugin-email-tracking" }, "Osmora-Capital")?.renamed, false);
+	assert.equal(lib.libraryMatch(listOf(entry("tracking"), entry("email-tracking", { oldNames: ["tracking"] })), { id: "tracking", repository: "Osmora-Capital/plugin-tracking" }, "Osmora-Capital")?.renamed, false, "a live id is never an old name");
 });
 
 test("installing a plugin together with the one it needs is judged as a whole", () => {

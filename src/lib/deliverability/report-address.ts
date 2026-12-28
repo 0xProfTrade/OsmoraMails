@@ -16,7 +16,7 @@ export const reportAddress = (hostname: string) => `${REPORT_ADDRESS_LOCAL_PART}
 export async function matchReportAddress(env: Pick<CloudflareEnv, "DB">, to: string): Promise<{ domainId: string; hostname: string } | null> {
 	const address = to.trim().toLowerCase();
 	const at = address.lastIndexOf("@");
-	if (at < 0 || address.slice(0, at) !== REPORT_ADDRESS_LOCAL_PART) return null;
+	if (at < 0 || address.slice(0, at) !== REPORT_ADDRESS_LOCAL_PART.toLowerCase()) return null;
 	const hostname = address.slice(at + 1);
 	try {
 		const [row] = await getDb(env)
@@ -38,7 +38,7 @@ export async function matchReportAddress(env: Pick<CloudflareEnv, "DB">, to: str
  * the migration is applied.
  */
 export async function isReportAddressReserved(env: Pick<CloudflareEnv, "DB">, domainId: string, localPart: string): Promise<boolean> {
-	if (localPart.trim().toLowerCase() !== REPORT_ADDRESS_LOCAL_PART) return false;
+	if (localPart.trim().toLowerCase() !== REPORT_ADDRESS_LOCAL_PART.toLowerCase()) return false;
 	try {
 		const [row] = await getDb(env).select({ domainId: domainDeliverability.domainId }).from(domainDeliverability)
 			.where(and(eq(domainDeliverability.domainId, domainId), eq(domainDeliverability.reportsEnabled, true))).limit(1);

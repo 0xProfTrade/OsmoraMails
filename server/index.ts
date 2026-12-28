@@ -38,6 +38,7 @@ async function main() {
 	const runtime = createNodeRuntime();
 	const { env } = runtime;
 	globalThis.__OsmoraMailsNodeEnv = env;
+	globalThis.__osmoramailsNodeEnv = env;
 
 	const migrated = runtime.database
 		? [
@@ -91,8 +92,10 @@ async function main() {
 		const clientIp = (trustProxy ? hops.at(-1) : undefined) ?? request.socket.remoteAddress;
 		delete request.headers["cf-connecting-ip"];
 		delete request.headers["x-forwarded-for"];
-		delete request.headers["x-Osmora-Mails-client-ip"];
-		if (clientIp) request.headers["x-Osmora-Mails-client-ip"] = clientIp;
+		for (const name of ["x-osmora-mails-client-ip", "x-osmoramails-client-ip"]) {
+			delete request.headers[name];
+			if (clientIp) request.headers[name] = clientIp;
+		}
 		const parsedUrl = parse(request.url ?? "/", true);
 		// CalDAV/CardDAV: PROPFIND and REPORT cannot be Next route handlers, so they are served before Next.
 		if (isDavPath(parsedUrl.pathname ?? "")) return void serveFetch(handleDavRequest, request, response, env);
