@@ -180,12 +180,12 @@ test("activate works without navigation preload support", async () => {
 });
 
 test("activate deletes only older offline caches of this app", async () => {
-	const { listeners, calls } = loadWorker({ existing: ["Osmora-Mails-offline-v1", "Osmora-Mails-offline-v2", "other-cache", "Osmora-Mails-offline-v0"], inCache: true });
+	const { listeners, calls } = loadWorker({ existing: ["Osmora-Mails-offline-v1", "Osmora-Mails-offline-v2", "Osmora-Mails-offline-v3", "other-cache", "Osmora-Mails-offline-v0"], inCache: true });
 	const event = {};
 	const pending = extendable(event);
 	listeners.get("activate")(event);
 	await pending();
-	assert.deepEqual(calls.deleted.sort(), ["Osmora-Mails-offline-v0", "Osmora-Mails-offline-v1"]);
+	assert.deepEqual(calls.deleted.sort(), ["Osmora-Mails-offline-v0", "Osmora-Mails-offline-v1", "Osmora-Mails-offline-v2"]);
 });
 
 test("activate re-adds the offline page when the cache lacks it, without blocking", async () => {
