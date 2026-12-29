@@ -22,6 +22,7 @@ test("installation grant upgrades existing accounts without changing the stored 
 		},
 	};
 	const db = app.getDb(env);
+	assert.equal((await app.getLicenseStatus(env)).displayPlan, "enterprise");
 	const access = id => app.getMailboxAccessLevel(db, { id, role: "user" }, "mb-team");
 	assert.deepEqual(await app.getLicenseEntitlements(env), {
 		plan: "business", canCustomizeBranding: true, canManageAccounts: true,
@@ -32,6 +33,7 @@ test("installation grant upgrades existing accounts without changing the stored 
 	assert.equal(await access("other"), null);
 	await assert.rejects(app.deactivateLicense(env), /externally managed/);
 	enabled = false;
+	assert.equal((await app.getLicenseStatus(env)).displayPlan, undefined);
 	assert.equal(await access("delegate"), null);
 	assert.equal((await app.getLicenseStatus(env)).plan, "community");
 	assert.equal((await app.getLicenseEntitlements(env)).canManageAccounts, false);

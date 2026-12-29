@@ -3,13 +3,15 @@ import { getDb } from "@/db";
 import { domains, mailboxAliases, mailboxes, users } from "@/db/schema";
 import { canManageUsers, isPrimaryAdmin } from "@/lib/auth/admin";
 import type { SessionUser } from "@/lib/auth/types";
-import { getLicenseEntitlements } from "./service";
+import { sharedIdentity } from "@/lib/profile/public-identity";
+import { getLicenseStatus } from "./service";
 
 // Match only addresses being rendered. Never return the directory, alias owners,
 // account roles or the configured accent address to the browser.
 export async function profileAppearance(env: CloudflareEnv, viewer: SessionUser, addresses: string[]) {
-	const { plan } = await getLicenseEntitlements(env);
-	if (plan === "community" || !addresses.length) return addresses.map(() => null);
+	if (!addresses.length) return [];
+	const status = await getLicenseStatus(env);
+	const plan = status.displayPlan ?? status.plan;
 	const db = getDb(env);
 	const local = new Set([viewer.email.toLowerCase()]);
 	const parts = addresses.map(address => address.split("@")[0]);
@@ -41,5 +43,10 @@ export async function profileAppearance(env: CloudflareEnv, viewer: SessionUser,
 		}
 	}
 	const accent = env.PROFILE_SPECTRUM_EMAIL?.trim().toLowerCase();
-	return addresses.map(address => local.has(address) ? { plan, spectrum: address === accent } : null);
+	return Promise.all(addresses.map(async address => {
+		const here = local.has(address);
+		const shared = await sharedIdentity(env, address, here, plan);
+		if (shared) return shared;
+		return here && plan !== "community" ? { plan, spectrum: address === accent } : null;
+	}));
 }

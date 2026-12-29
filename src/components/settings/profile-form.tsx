@@ -1,10 +1,10 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
-import { EditableRow, SettingRow } from "@/design-system";
+import { EditableRow, SettingRow, Skeleton, Switch } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { dispatchProfileNameChanged } from "@/lib/profile/name-client";
 import { useSecurityStatus } from "./security-status-store";
@@ -12,6 +12,38 @@ import { StepUpDialog } from "./step-up-dialog";
 import { ProfileAvatarForm } from "./profile-avatar-form";
 import type { ProfileFormProps, ProfileFormResponse } from "./types";
 import { getMailboxAddress, updateCurrentMailboxName } from "./utils";
+
+function ProfileSharing({ address }: { address: string }) {
+  const { t } = useLanguage();
+  const client = useQueryClient();
+  const queryKey = ["profile-sharing", address];
+  const { data } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const response = await authFetch("/api/profile/sharing");
+      return response.status === 200 ? await response.json() as { email: string; enabled: boolean } : null;
+    },
+  });
+  const update = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const response = await authFetch("/api/profile/sharing", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: address, enabled }),
+      });
+      if (response.status !== 200) throw new Error();
+      return response.json();
+    },
+    onSuccess: result => {
+      client.setQueryData(queryKey, result);
+      void client.invalidateQueries({ queryKey: ["profile-appearance", address] });
+    },
+  });
+  if (!data || data.email !== address) return null;
+  return <SettingRow label={t("settings.profile.share")} description={t("settings.profile.shareHint")}>
+    <Switch checked={data.enabled} disabled={update.isPending} onCheckedChange={enabled => update.mutate(enabled)} aria-label={t("settings.profile.share")} />
+    {update.isError && <span role="alert" className="text-xs text-danger">{t("settings.profile.updateFailed")}</span>}
+  </SettingRow>;
+}
 
 export function ProfileForm({
   initialResetEmail,
@@ -84,7 +116,7 @@ export function ProfileForm({
   }
 
   if (!isLoading && !selectedMailbox) {
-    return <p className="text-sm text-neutral-500">{t("settings.signature.selectInbox")}</p>;
+    return <p className="text-sm text-fg-muted">{t("settings.signature.selectInbox")}</p>;
   }
 
   const loading = isLoading || !selectedMailbox;
@@ -120,6 +152,7 @@ export function ProfileForm({
       <SettingRow label={t("settings.profile.currentEmail")}>
         <p className="break-all text-right text-sm text-fg-muted">{address}</p>
       </SettingRow>
+      {isPrimary && <ProfileSharing address={address.toLowerCase()} />}
 
       {isPrimary && (initialResetEmail === undefined ? <Skeleton className="h-14 w-full" /> : <EditableRow
         id="resetEmail"

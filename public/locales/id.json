@@ -521,6 +521,8 @@
 	"settings.profile.pictureTitle": "Foto profil",
 	"settings.profile.pictureDescription": "Pilih foto untuk ditampilkan di seluruh akun Anda.",
 	"settings.profile.currentEmail": "Email saat ini",
+	"settings.profile.share": "Profil publik OsmoMailer",
+	"settings.profile.shareHint": "Siapa pun yang tahu alamat Anda dapat melihat nama, email, avatar, dan paket Anda, termasuk di server OsmoMailer lain. Menonaktifkannya menghentikan pencarian baru, bukan salinan yang sudah disimpan.",
 	"settings.profile.recoveryTitle": "Email pemulihan",
 	"settings.profile.recoveryDescription": "Digunakan untuk memulihkan akses jika Anda tidak dapat masuk.",
 	"settings.profile.emailAddress": "Alamat email",

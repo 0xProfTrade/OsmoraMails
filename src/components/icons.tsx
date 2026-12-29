@@ -37,6 +37,7 @@ import {
 	CaretUpDownIcon,
 	CheckIcon,
 	CheckCircleIcon,
+	SealCheckIcon,
 	CheckSquareIcon,
 	ClockIcon,
 	ClockAfternoonIcon,
@@ -230,6 +231,7 @@ export const CalendarPlus2 = createIcon(CalendarPlusIcon, "CalendarPlus2");
 export const Camera = createIcon(CameraIcon, "Camera");
 export const Check = createIcon(CheckIcon, "Check");
 export const CheckCircle2 = createIcon(CheckCircleIcon, "CheckCircle2");
+export const VerifiedSeal = createIcon(SealCheckIcon, "VerifiedSeal");
 export const CheckSquare2 = createIcon(CheckSquareIcon, "CheckSquare2");
 export const ChevronDown = createIcon(CaretDownIcon, "ChevronDown");
 export const ChevronLeft = createIcon(CaretLeftIcon, "ChevronLeft");

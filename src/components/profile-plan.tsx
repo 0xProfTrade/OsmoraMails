@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { PlanBadge, PlanRing } from "@/design-system";
+import { FounderSeal, PlanBadge, PlanRing } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { normalizeEmailAddress } from "@/lib/email/address";
-import type { LicensePlan } from "@/lib/licenses/types";
+import type { DisplayPlan } from "@/lib/profile/public-identity";
 
-type Appearance = { plan: Exclude<LicensePlan, "community">; spectrum: boolean } | null;
+type Appearance = { plan: DisplayPlan; spectrum: boolean; name?: string; verified?: boolean; avatar?: string | null } | null;
 type Item = { address: string; resolve: (value: Appearance) => void };
 let pending: Item[] = [];
 
@@ -33,7 +34,7 @@ async function flush() {
 	}
 }
 
-function useAppearance(email: string) {
+export function useAppearance(email: string) {
 	const address = normalizeEmailAddress(email);
 	return useQuery({
 		queryKey: ["profile-appearance", address],
@@ -42,25 +43,31 @@ function useAppearance(email: string) {
 			if (!pending.length) setTimeout(flush, 12);
 			pending.push({ address, resolve });
 		}),
-		staleTime: 60_000, refetchOnMount: true, refetchOnWindowFocus: true,
+		staleTime: 60_000, refetchOnMount: true, refetchOnWindowFocus: true, refetchInterval: 240_000,
 	}).data;
 }
 
 export function ProfileRing({ email, children }: { email: string; children: ReactNode }) {
 	const appearance = useAppearance(email);
-	return <PlanRing appearance={appearance}>{children}</PlanRing>;
+	return <PlanRing appearance={appearance && appearance.plan !== "community" ? { ...appearance, plan: appearance.plan } : null}>{children}</PlanRing>;
+}
+
+export function ProfileTick({ email }: { email: string }) {
+	return useAppearance(email)?.verified ? <FounderSeal /> : null;
 }
 
 export function ProfilePlan({ email }: { email: string }) {
 	const appearance = useAppearance(email);
-	return appearance ? <PlanBadge {...appearance} /> : null;
+	return appearance && appearance.plan !== "community" ? <PlanBadge {...appearance} plan={appearance.plan} /> : null;
 }
 
 export function RecipientMark({ email }: { email: string }) {
 	const appearance = useAppearance(email);
-	return appearance ? (
-		<PlanRing appearance={appearance}>
-			<span aria-hidden className="flex size-4 items-center justify-center rounded-full bg-surface text-2xs font-semibold uppercase text-fg">{email.charAt(0)}</span>
+	return appearance && appearance.plan !== "community" ? (
+		<PlanRing appearance={{ ...appearance, plan: appearance.plan, verified: false }}>
+			{appearance.avatar
+				? <Image unoptimized width={16} height={16} alt="" className="size-4 rounded-full object-cover" src={appearance.avatar} />
+				: <span aria-hidden className="flex size-4 items-center justify-center rounded-full bg-surface text-2xs font-semibold uppercase text-fg">{email.charAt(0)}</span>}
 		</PlanRing>
 	) : null;
 }

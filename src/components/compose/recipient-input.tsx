@@ -5,7 +5,7 @@ import type { KeyboardEvent } from "react";
 import { X } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button, Input, Label } from "@/design-system";
-import { RecipientMark } from "@/components/profile-plan";
+import { ProfileTick, RecipientMark } from "@/components/profile-plan";
 import { getEmailAddress } from "@/lib/email/address";
 import { cn } from "@/lib/utils";
 import type { RecipientInputProps } from "./recipient-input-types";
@@ -148,6 +148,7 @@ export function RecipientInput({
 						>
 							{valid && <RecipientMark email={getEmailAddress(entry)} />}
 							<span className="truncate">{getRecipientLabel(entry)}</span>
+							{valid && <ProfileTick email={getEmailAddress(entry)} />}
 							{!disabled && (
 								<Button variant="ghost" size="icon"
 									type="button"

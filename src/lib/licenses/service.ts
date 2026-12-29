@@ -57,7 +57,7 @@ export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatu
 	if (!activatedAt) return stored;
 	return {
 		...stored, plan: "business", state: "active", active: true, seatLimit: null,
-		activatedAt, validatedAt: new Date(), managedExternally: true,
+		activatedAt, validatedAt: new Date(), managedExternally: true, displayPlan: "enterprise",
 	};
 }
 

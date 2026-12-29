@@ -11,6 +11,7 @@ const designSystemMigrated = [
   "src/components/contacts/contact-avatar.tsx",
   "src/components/contacts/contact-avatar-form.tsx",
   "src/components/settings/profile-avatar-form.tsx",
+  "src/components/settings/profile-form.tsx",
   "src/components/compose/recipient-input.tsx",
   "src/components/compose/recipient-suggestions.tsx",
   "src/app/**/settings/inbox/page.tsx",

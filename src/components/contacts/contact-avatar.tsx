@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
-import { ProfileRing } from "@/components/profile-plan";
+import { ProfileRing, useAppearance } from "@/components/profile-plan";
 import { CONTACT_AVATAR_CHANGED_EVENT } from "@/lib/contacts/avatar-client";
 import { normalizeEmailAddress } from "@/lib/email/address";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
@@ -39,6 +40,7 @@ export function ContactAvatar({
 		setPrevSource({ managedAvatar, avatarVersion });
 		setImageFailed(false);
 	}
+	const profile = useAppearance(address);
 	const avatarUrl = managedAvatarUrl
 		? managedAvatarUrl
 		: managedAvatar && mailboxId
@@ -66,7 +68,9 @@ export function ContactAvatar({
 			aria-hidden
 		>
 			{getContactAvatarInitial(name, address)}
-			{avatarUrl && !imageFailed && (
+			{profile?.avatar && (profile.verified || !avatarUrl || imageFailed) ? (
+				<Image unoptimized width={96} height={96} src={profile.avatar} alt={profile.name ?? name} className="absolute inset-0 h-full w-full object-cover" />
+			) : avatarUrl && !imageFailed && (
 				<ProgressiveAvatarImage
 					src={avatarUrl}
 					alt={name}

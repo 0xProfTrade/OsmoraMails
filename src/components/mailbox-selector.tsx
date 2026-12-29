@@ -1,7 +1,7 @@
 "use client";
 import { AppSlot } from "@/plugins/app-pages";
 import { Button, alertDialog, confirmDestructive } from "@/design-system";
-import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
+import { ProfilePlan, ProfileRing, ProfileTick } from "@/components/profile-plan";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -346,7 +346,8 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 							/>
 							<div className="min-w-0 flex-1">
 								<div className="flex items-center gap-2">
-									<p className="truncate text-lg font-semibold text-neutral-900">{selectedName}</p>
+									<p className="truncate text-lg font-semibold text-fg">{selectedName}</p>
+									{!identityPending && <ProfileTick email={selectedEmail} />}
 									{selectedMailbox?.type === "shared" && (
 										<Tooltip label={t("account.sharedInbox")}>
 											<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">

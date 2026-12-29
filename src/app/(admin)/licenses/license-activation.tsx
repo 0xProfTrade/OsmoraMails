@@ -109,7 +109,7 @@ export function LicenseActivation({ children, supportsShortKeys = false }: { chi
 					<div className="min-w-0 flex-1">
 						<CardTitle>{t("licenses.activated")}</CardTitle>
 						<p className="mt-2 text-sm leading-6 text-fg-muted">
-							{t("licenses.activatedBody", { plan: formatLicensePlan(license.plan, t) })}
+							{t("licenses.activatedBody", { plan: license.displayPlan === "enterprise" ? "Enterprise" : formatLicensePlan(license.plan, t) })}
 						</p>
 						<p className="mt-1 text-sm text-fg-muted">{license.seatLimit === null ? t("licenses.seatsUnlimited") : t("licenses.seats", { limit: license.seatLimit })}</p>
 						{!license.managedExternally && <Button type="button" variant="outline" className="mt-5" onClick={() => void submit("deactivate")} disabled={action !== null}>
