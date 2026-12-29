@@ -1,7 +1,7 @@
 "use client";
 
 import { ContactAvatar } from "@/components/contacts/contact-avatar";
-import { ProfilePlan } from "@/components/profile-plan";
+import { ProfilePlan, ProfileTick } from "@/components/profile-plan";
 import { cn } from "@/lib/utils";
 import type { RecipientSuggestionsProps } from "./recipient-suggestions-types";
 
@@ -47,8 +47,9 @@ export function RecipientSuggestions({
 						className="h-7 w-7 text-xs"
 					/>
 					<span className="min-w-0 flex-1">
-						<span className="block truncate text-sm text-fg">
-							{suggestion.displayName ?? suggestion.email}
+						<span className="flex items-center gap-1 text-sm text-fg">
+							<span className="truncate">{suggestion.displayName ?? suggestion.email}</span>
+							<ProfileTick email={suggestion.email} />
 						</span>
 						{suggestion.displayName && (
 							<span className="block truncate text-xs text-fg-muted">{suggestion.email}</span>

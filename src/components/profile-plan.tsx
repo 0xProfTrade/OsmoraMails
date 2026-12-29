@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { FounderSeal, PlanBadge, PlanRing } from "@/design-system";
+import { MemberSeal, PlanBadge, PlanRing } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { normalizeEmailAddress } from "@/lib/email/address";
 import type { DisplayPlan } from "@/lib/profile/public-identity";
@@ -53,7 +53,7 @@ export function ProfileRing({ email, children }: { email: string; children: Reac
 }
 
 export function ProfileTick({ email }: { email: string }) {
-	return useAppearance(email)?.verified ? <FounderSeal /> : null;
+	return useAppearance(email)?.verified ? <MemberSeal /> : null;
 }
 
 export function ProfilePlan({ email }: { email: string }) {
@@ -63,8 +63,8 @@ export function ProfilePlan({ email }: { email: string }) {
 
 export function RecipientMark({ email }: { email: string }) {
 	const appearance = useAppearance(email);
-	return appearance && appearance.plan !== "community" ? (
-		<PlanRing appearance={{ ...appearance, plan: appearance.plan, verified: false }}>
+	return appearance && (appearance.avatar || appearance.plan !== "community") ? (
+		<PlanRing appearance={appearance.plan === "community" ? null : { plan: appearance.plan, spectrum: appearance.spectrum }}>
 			{appearance.avatar
 				? <Image unoptimized width={16} height={16} alt="" className="size-4 rounded-full object-cover" src={appearance.avatar} />
 				: <span aria-hidden className="flex size-4 items-center justify-center rounded-full bg-surface text-2xs font-semibold uppercase text-fg">{email.charAt(0)}</span>}

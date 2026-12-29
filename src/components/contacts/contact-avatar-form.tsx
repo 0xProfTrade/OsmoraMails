@@ -5,7 +5,7 @@ import { Camera, LoaderCircle } from "@/components/icons";
 import { dispatchContactAvatarChanged } from "@/lib/contacts/avatar-client";
 import { normalizeEmailAddress } from "@/lib/email/address";
 import { Button, Input } from "@/design-system";
-import { ProfilePlan, useAppearance } from "@/components/profile-plan";
+import { ProfilePlan, ProfileTick, useAppearance } from "@/components/profile-plan";
 import { useLanguage } from "@/components/language-provider";
 import { ContactAvatar } from "./contact-avatar";
 import type { ContactAvatarFormProps } from "./contact-avatar-form-types";
@@ -89,8 +89,11 @@ export function ContactAvatarForm({
 					</span>
 				</Button>
 				<div>
-					<p className="text-sm font-medium text-fg">{profile?.name || t("avatar.title")}</p>
-					{profile?.name && <p className="break-all text-xs text-fg-muted">{normalizeEmailAddress(address)}</p>}
+					<p className="flex items-center gap-1 text-sm font-medium text-fg">
+						<span className="break-all">{profile?.name || name || normalizeEmailAddress(address)}</span>
+						<ProfileTick email={address} />
+					</p>
+					{(profile?.name || name) && <p className="break-all text-xs text-fg-muted">{normalizeEmailAddress(address)}</p>}
 					<p className="text-xs text-fg-muted">{t("avatar.contactHint")}</p>
 					<ProfilePlan email={address} />
 					{hasAvatar && (

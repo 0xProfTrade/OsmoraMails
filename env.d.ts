@@ -87,6 +87,7 @@ interface CloudflareEnv {
 	TURNSTILE_SECRET_KEY?: string;
 	PROFILE_SPECTRUM_EMAIL?: string;
 	PROFILE_SIGNING_KEY?: string;
+	PROFILE_PUBLIC_AVATARS?: string;
 	PROFILE_PEERS?: string;
 	GITHUB_UPDATE_TOKEN?: string;
 	GITHUB_UPDATE_REF?: string;

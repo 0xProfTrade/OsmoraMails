@@ -119,6 +119,7 @@ export function createNodeRuntime(): NodeRuntime {
 		CF_VIDEO_PRESET: optional("CF_VIDEO_PRESET"),
 		CF_CALL_PRESET: optional("CF_CALL_PRESET"),
 		PROFILE_SIGNING_KEY: optional("PROFILE_SIGNING_KEY"),
+		PROFILE_PUBLIC_AVATARS: optional("PROFILE_PUBLIC_AVATARS"),
 		PROFILE_PEERS: optional("PROFILE_PEERS"),
 		SPAMHAUS_DQS_KEY: optional("SPAMHAUS_DQS_KEY"),
 		ABUSECH_AUTH_KEY: optional("ABUSECH_AUTH_KEY"),

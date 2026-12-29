@@ -8,7 +8,7 @@ import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import { getAccountInitial, getMailboxAddress, getMailboxName } from "@/components/mailbox-selector-utils";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/design-system";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
-import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
+import { ProfilePlan, ProfileRing, ProfileTick } from "@/components/profile-plan";
 
 function InboxAvatar({ mailbox }: { mailbox: MailboxOption }) {
 	const name = getMailboxName(mailbox);
@@ -44,6 +44,7 @@ function InboxLabel({ mailbox }: { mailbox: MailboxOption }) {
 			<div className="min-w-0 flex-1 text-left">
 				<div className="flex items-center gap-1.5">
 					<p className="truncate text-sm font-semibold leading-4 text-fg">{getMailboxName(mailbox)}</p>
+					<ProfileTick email={getMailboxAddress(mailbox)} />
 					{mailbox.type === "shared" && (
 						<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
 							<UsersRound className="h-3.5 w-3.5" />

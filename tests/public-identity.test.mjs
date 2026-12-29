@@ -29,6 +29,25 @@ test("only consented primary identities are published and a peer cannot assert f
 	}
 	optIn = false;
 	assert.equal(await app.publishCard(env, email), null);
+	env.PROFILE_PUBLIC_AVATARS = "true";
+	sqlite.exec("UPDATE users SET avatar_key='photo' WHERE id='admin'");
+	env.BUCKET.get = async key => key === "photo:preview" ? {
+		httpMetadata: { contentType: "image/webp" }, size: 3, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+	} : null;
+	const photo = await app.publishCard(env, email);
+	assert.equal(JSON.parse(photo.payload).name, "");
+	assert.equal(JSON.parse(photo.payload).plan, null);
+	const identity = await app.verifyCard(env, email, photo);
+	assert.equal(identity.avatar, "data:image/webp;base64,AQID");
+	assert.equal(identity.verified, false);
+	assert.equal(identity.spectrum, false);
+	assert.equal(await app.publishCard(env, "team@example.com"), null);
+	sqlite.exec("UPDATE domains SET hostname='osmora.asia'; UPDATE users SET email='delegate@osmora.asia' WHERE id='delegate'");
+	const member = await app.publishCard(env, "delegate@osmora.asia");
+	assert.equal(JSON.parse(member.payload).avatar, null);
+	// A valid peer signature is not the official domain's signature.
+	assert.equal(await app.verifyCard(env, "delegate@osmora.asia", member), null);
+	sqlite.exec("UPDATE domains SET hostname='example.com'");
 	optIn = true;
 	sqlite.exec("UPDATE mailboxes SET disabled=1");
 	assert.equal(await app.publishCard(env, email), null);

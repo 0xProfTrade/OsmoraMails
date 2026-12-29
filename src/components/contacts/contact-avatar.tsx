@@ -68,7 +68,7 @@ export function ContactAvatar({
 			aria-hidden
 		>
 			{getContactAvatarInitial(name, address)}
-			{profile?.avatar && (profile.verified || !avatarUrl || imageFailed) ? (
+			{profile?.avatar ? (
 				<Image unoptimized width={96} height={96} src={profile.avatar} alt={profile.name ?? name} className="absolute inset-0 h-full w-full object-cover" />
 			) : avatarUrl && !imageFailed && (
 				<ProgressiveAvatarImage

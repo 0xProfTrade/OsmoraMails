@@ -173,7 +173,8 @@ Hover and focus hint.
 the paid plan under an address. Use `ProfileRing` and `ProfilePlan` from
 `@/components/profile-plan` for server-resolved identities. No decoration on
 Community or unknown addresses. The spectrum variant respects reduced motion.
-`FounderSeal` marks the signed OsmoMailer founder profile, not message authentication.
+`MemberSeal` marks a signed @osmora.asia member profile, not message authentication.
+Render it once alongside the display name, never on the avatar or plan badge.
 Never infer it from a sender name, plan or address alone.
 
 ### Badge

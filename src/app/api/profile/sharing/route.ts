@@ -18,7 +18,7 @@ async function sharing(request: Request) {
 		if (body.enabled) await env.BUCKET.put(key, "1");
 		else await env.BUCKET.delete(key);
 	}
-	return Response.json({ email, enabled: !!await env.BUCKET.head(key) }, { headers: { "Cache-Control": "no-store" } });
+	return Response.json({ email, enabled: !!await env.BUCKET.head(key), publicAvatars: env.PROFILE_PUBLIC_AVATARS === "true" }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = sharing;

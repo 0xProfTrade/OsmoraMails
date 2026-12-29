@@ -127,7 +127,8 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 			/>
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5">
-					<p className="truncate text-sm font-semibold text-neutral-900">{name}</p>
+					<p className="truncate text-sm font-semibold text-fg">{name}</p>
+					<ProfileTick email={getMailboxAddress(mailbox)} />
 					{mailbox.type === "shared" && (
 						<Tooltip label={t("account.sharedInbox")}>
 							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
@@ -345,7 +346,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 								}}
 							/>
 							<div className="min-w-0 flex-1">
-								<div className="flex items-center gap-2">
+								<div className="flex items-center gap-1">
 									<p className="truncate text-lg font-semibold text-fg">{selectedName}</p>
 									{!identityPending && <ProfileTick email={selectedEmail} />}
 									{selectedMailbox?.type === "shared" && (
@@ -418,7 +419,10 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 											avatarUrl={`/api/auth/accounts/${account.userId}/avatar`}
 										/>
 										<div className="min-w-0 flex-1">
-											<p className="truncate text-sm font-semibold text-neutral-900">{account.name}</p>
+											<div className="flex items-center gap-1">
+												<p className="truncate text-sm font-semibold text-fg">{account.name}</p>
+												<ProfileTick email={account.email} />
+											</div>
 											<p className="truncate text-xs text-fg-muted">{account.email}</p>
 											<ProfilePlan email={account.email} />
 										</div>

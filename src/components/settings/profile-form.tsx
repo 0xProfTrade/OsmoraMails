@@ -21,7 +21,7 @@ function ProfileSharing({ address }: { address: string }) {
     queryKey,
     queryFn: async () => {
       const response = await authFetch("/api/profile/sharing");
-      return response.status === 200 ? await response.json() as { email: string; enabled: boolean } : null;
+      return response.status === 200 ? await response.json() as { email: string; enabled: boolean; publicAvatars: boolean } : null;
     },
   });
   const update = useMutation({
@@ -39,7 +39,7 @@ function ProfileSharing({ address }: { address: string }) {
     },
   });
   if (!data || data.email !== address) return null;
-  return <SettingRow label={t("settings.profile.share")} description={t("settings.profile.shareHint")}>
+  return <SettingRow label={t("settings.profile.share")} description={t(data.publicAvatars ? "settings.profile.publicAvatarHint" : "settings.profile.shareHint")}>
     <Switch checked={data.enabled} disabled={update.isPending} onCheckedChange={enabled => update.mutate(enabled)} aria-label={t("settings.profile.share")} />
     {update.isError && <span role="alert" className="text-xs text-danger">{t("settings.profile.updateFailed")}</span>}
   </SettingRow>;

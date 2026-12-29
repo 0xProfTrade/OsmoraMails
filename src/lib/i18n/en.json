@@ -555,6 +555,7 @@
 	"settings.profile.pictureDescription": "Choose a picture to show across your account.",
 	"settings.profile.currentEmail": "Current email",
 	"settings.profile.share": "Public OsmoMailer profile",
+	"settings.profile.publicAvatarHint": "Anyone who knows your email address can see your profile photo and domain verification. Turn this on to also share your name and plan.",
 	"settings.profile.shareHint": "Anyone who knows your address can look up your name, email, avatar and plan, including on other OsmoMailer servers. Turning this off stops new lookups, not copies already saved.",
 	"settings.profile.recoveryTitle": "Recovery email",
 	"settings.profile.recoveryDescription": "Used to recover access if you cannot sign in.",

@@ -3,7 +3,7 @@
 Sharing is off by default. In Settings → Profile, the owner of an active primary
 personal mailbox can publish their name, email, avatar thumbnail and plan.
 The owner's explicit consent is stored in object storage by user ID and address.
-Turning sharing off stops new lookups. Cached cards expire after five minutes;
+Turning sharing off stops full-profile lookups. Cached cards expire after five minutes;
 copies that others have saved cannot be recalled. The official founder explicitly
 publishes `dev@osmora.asia` on the official installation.
 
@@ -13,8 +13,15 @@ address to that server. Unknown domains have no automatic discovery. Redirects
 are refused. An opted-in address returns `{payload, signature}`. The signature
 is ECDSA P-256/SHA-256 over the UTF-8 payload string, in base64 P1363 format.
 This authenticates public data; it does not encrypt it or verify a message's From
-header. The app pins the official public key. Only a valid official signature
-for the founder address earns the blue seal. A peer cannot confer Enterprise.
+header. Only a valid signature under the pinned official key for an exact
+`@osmora.asia` address earns the blue seal. A peer cannot confer Enterprise.
+
+With `PROFILE_PUBLIC_AVATARS=true`, active personal mailboxes publish their
+avatar thumbnail independently of full-profile consent. The official server
+also signs membership for active `@osmora.asia` addresses without photos.
+The public response omits private names and plans (empty name and null plan).
+Secondary addresses use only their own photo. No aliases or shared mailboxes
+are published. Leave the option unset to require consent for all sharing.
 
 ## Connecting installations
 
