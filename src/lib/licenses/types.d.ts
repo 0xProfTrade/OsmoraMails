@@ -15,6 +15,7 @@ export type PaymugLicenseResponse = {
 };
 
 export type LicenseStatus = {
+	managedExternally?: boolean;
 	plan: LicensePlan;
 	state: LicenseState;
 	features: string[];

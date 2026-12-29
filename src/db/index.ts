@@ -2,6 +2,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { d1Connector } from "@/lib/platform/registry";
 import { schema } from "@/db/schema";
 import { isExternalDatabase } from "./external";
+import { bindInstallation } from "@/lib/licenses/installation";
 
 export type AppDatabase = DrizzleD1Database<typeof schema>;
 
@@ -20,11 +21,13 @@ export function createDb(d1: D1Database): AppDatabase {
 	return createD1Db(d1);
 }
 
-export function getDb(env: Pick<CloudflareEnv, "DB">) {
+export function getDb(env: Pick<CloudflareEnv, "DB" | "MAIL_LICENSER">) {
 	if (!env.DB) {
 		throw new Error("No database binding configured");
 	}
-	return createDb(env.DB);
+	const db = createDb(env.DB);
+	bindInstallation(db, env.MAIL_LICENSER);
+	return db;
 }
 
 export { schema };

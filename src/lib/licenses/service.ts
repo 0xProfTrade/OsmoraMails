@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { licenseSettings } from "@/db/schema";
 import { LICENSE_PRODUCT_IDS } from "./constants";
 import { callPaymugLicenseApi } from "./paymug";
+import { installationActivation } from "./installation";
 import type { LicenseEntitlements, LicensePlan, LicenseStatus, PaymugLicenseAction, PaymugLicenseResponse } from "./types";
 import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
 
@@ -50,7 +51,14 @@ function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): License
 }
 
 export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatus> {
-	return toLicenseStatus(await getOrCreateLicenseSettings(env));
+	const stored = toLicenseStatus(await getOrCreateLicenseSettings(env));
+	if (!env.MAIL_LICENSER) return stored;
+	const activatedAt = await installationActivation(getDb(env), stored.instanceId);
+	if (!activatedAt) return stored;
+	return {
+		...stored, plan: "business", state: "active", active: true, seatLimit: null,
+		activatedAt, validatedAt: new Date(), managedExternally: true,
+	};
 }
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
@@ -77,6 +85,9 @@ async function updateLicenseFromPaymug(
 	instanceUrl: string,
 	requestedPlan?: Exclude<LicensePlan, "community">,
 ): Promise<LicenseStatus> {
+	if (env.MAIL_LICENSER && (await getLicenseStatus(env)).managedExternally) {
+		throw new Error("This installation is externally managed");
+	}
 	const settings = await getOrCreateLicenseSettings(env);
 	const licenseKeyHash = licenseKey ? await hashLicenseKey(licenseKey) : null;
 	if (action === "validate" && (!licenseKeyHash || settings.licenseKeyHash !== licenseKeyHash)) {

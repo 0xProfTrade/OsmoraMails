@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, Card, CardContent, CardTitle, Input, Label, Radio, Skeleton, confirmDestructive } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
+import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 import type { ReactNode } from "react";
 import { CheckCircle2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -70,7 +71,12 @@ export function LicenseActivation({ children, supportsShortKeys = false }: { chi
 				});
 				if (response.status !== 204) throw new Error(t("licenses.requestFailed"));
 				setLicenseKey("");
+				const updated = await loadLicenseStatus();
+				setLicense(updated);
+				if (!updated.managedExternally) throw new Error(t("licenses.requestFailed"));
+				window.dispatchEvent(new Event(LICENSE_STATUS_CHANGED_EVENT));
 				setStatus(t("licenses.activated"));
+				window.location.replace("/licenses");
 				return;
 			}
 			const nextLicense = await runLicenseAction(nextAction, licenseKey, nextAction === "activate" ? selectedPlan : undefined);
@@ -106,15 +112,15 @@ export function LicenseActivation({ children, supportsShortKeys = false }: { chi
 							{t("licenses.activatedBody", { plan: formatLicensePlan(license.plan, t) })}
 						</p>
 						<p className="mt-1 text-sm text-fg-muted">{license.seatLimit === null ? t("licenses.seatsUnlimited") : t("licenses.seats", { limit: license.seatLimit })}</p>
-						<Button type="button" variant="outline" className="mt-5" onClick={() => void submit("deactivate")} disabled={action !== null}>
+						{!license.managedExternally && <Button type="button" variant="outline" className="mt-5" onClick={() => void submit("deactivate")} disabled={action !== null}>
 							{action === "deactivate" ? t("licenses.deactivating") : t("licenses.deactivate")}
-						</Button>
+						</Button>}
 						{!supportsShortKeys && status && <p role="status" className="mt-3 text-sm text-fg-muted">{status}</p>}
 					</div>
 				</CardContent>
 			</Card>}
-		{children}
-		{(!license?.active || supportsShortKeys) && <Card className="rounded-3xl border-0 bg-surface px-6">
+		{!license?.managedExternally && children}
+		{!license?.managedExternally && (!license?.active || supportsShortKeys) && <Card className="rounded-3xl border-0 bg-surface px-6">
 			<CardContent className="space-y-5 py-6">
 				{hasActivation && license && !license.active && !shortKey && (
 					<p className="rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning">
