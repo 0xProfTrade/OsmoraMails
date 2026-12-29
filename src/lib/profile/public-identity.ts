@@ -1,7 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { domains, mailboxes, users } from "@/db/schema";
-import { avatarPreviewKeyFor } from "@/lib/avatar-images";
 import { readRawBody } from "@/lib/http/request";
 import { getLicenseStatus } from "@/lib/licenses/service";
 import type { LicensePlan } from "@/lib/licenses/types";
@@ -90,9 +89,9 @@ export async function publishCard(env: CloudflareEnv, email: string, plan?: Disp
 	const photo = person.mailboxAvatar || (primaryMailbox ? person.avatar : null);
 	let avatar: string | null = null;
 	if (photo) {
-		const image = await env.BUCKET.get(avatarPreviewKeyFor(photo)) ?? await env.BUCKET.get(photo);
+		const image = await env.BUCKET.get(photo);
 		const type = image?.httpMetadata?.contentType;
-		if (image && image.size <= 32768 && type && ["image/webp", "image/jpeg", "image/png"].includes(type)) {
+		if (image && image.size <= 1024 * 1024 && type && ["image/webp", "image/jpeg", "image/png"].includes(type)) {
 			avatar = `data:${type};base64,${base64(await image.arrayBuffer())}`;
 		}
 	}
@@ -128,7 +127,7 @@ export async function sharedIdentity(env: CloudflareEnv, email: string, local: b
 			redirect: "error", signal: AbortSignal.timeout(3500),
 		});
 		if (!response.ok) return null;
-		const raw = await readRawBody(response, 65536);
+		const raw = await readRawBody(response, 1_405_000);
 		return await verifyCard(env, email, JSON.parse(new TextDecoder().decode(raw)));
 	} catch {
 		return null;

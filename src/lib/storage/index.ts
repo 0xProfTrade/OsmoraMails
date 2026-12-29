@@ -1,6 +1,7 @@
 import { activeStorage } from "@/lib/storage/active";
 import { StorageSelectionError } from "@/lib/storage/selection";
-import { openB2Bucket } from "@/lib/storage/b2-bucket";
+import { B2Bucket, openB2Bucket } from "@/lib/storage/b2-bucket";
+import { SealedBucket } from "@/lib/storage/sealed-bucket";
 import { findStorageConnector, MissingPlatformConnectorError, storagePlugins } from "@/lib/platform/registry";
 import { isOffWorkers } from "@/lib/runtime";
 
@@ -18,6 +19,10 @@ export function withStorage(env: CloudflareEnv): CloudflareEnv {
 	const cached = wrapped.get(env);
 	if (cached) return cached;
 	const choice = activeStorage(env);
+	if (choice.source === "bucket" && choice.config.pathPrefix) {
+		if (!env.OSMORA_BACKUP_KEY) throw new Error("Path-style S3 requires OSMORA_BACKUP_KEY");
+		return serveWith(env, new SealedBucket(new B2Bucket(choice.config), env.OSMORA_BACKUP_KEY));
+	}
 	if (choice.source === "bucket") return serveWith(env, openB2Bucket(choice.config));
 	if (choice.source === "plugin") return withPluginStorage(env, choice.provider);
 	return withBindingStorage(env);

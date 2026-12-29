@@ -87,12 +87,14 @@ export class B2Bucket {
 
 	constructor(private readonly config: B2Config) {
 		this.credentials = { accessKeyId: config.keyId, secretAccessKey: config.applicationKey, region: config.region };
-		this.host = `${config.bucket}.${config.endpoint}`;
+		if (config.sessionToken) this.credentials.sessionToken = config.sessionToken;
+		this.host = config.pathPrefix ? config.endpoint : `${config.bucket}.${config.endpoint}`;
 	}
 
 	private request(key: string | null, init: { method?: string; query?: Record<string, string>; body?: string | ArrayBuffer; headers?: Record<string, string> } = {}) {
 		if (key !== null) assertPlainKey(key);
-		return awsRequest({ config: this.credentials, service: "s3", host: this.host, path: key === null ? "/" : encodePath(key), ...init });
+		const path = key === null ? this.config.pathPrefix ?? "/" : (this.config.pathPrefix ?? "") + encodePath(key);
+		return awsRequest({ config: this.credentials, service: "s3", host: this.host, path, ...init });
 	}
 
 	private metadataHeaders(options?: PutOptions): Record<string, string> {
@@ -192,6 +194,7 @@ export class B2Bucket {
 
 /** A URL that lets the holder PUT exactly `size` bytes to `key`, straight to the bucket. */
 export function presignPutUrl(config: B2Config, key: string, size: number, expiresSeconds: number): Promise<string> {
+	if (config.pathPrefix) throw new Error("Path-style uploads must go through the application");
 	assertPlainKey(key);
 	return presignS3Url({
 		method: "PUT",

@@ -1,7 +1,7 @@
 # Signed OsmoMailer profiles
 
 Sharing is off by default. In Settings → Profile, the owner of an active primary
-personal mailbox can publish their name, email, avatar thumbnail and plan.
+personal mailbox can publish their name, email, full stored avatar and plan.
 The owner's explicit consent is stored in object storage by user ID and address.
 Turning sharing off stops full-profile lookups. Cached cards expire after five minutes;
 copies that others have saved cannot be recalled. The official founder explicitly
@@ -17,7 +17,7 @@ header. Only a valid signature under the pinned official key for an exact
 `@osmora.asia` address earns the blue seal. A peer cannot confer Enterprise.
 
 With `PROFILE_PUBLIC_AVATARS=true`, active personal mailboxes publish their
-avatar thumbnail independently of full-profile consent. The official server
+full stored avatar independently of full-profile consent. The official server
 also signs membership for active `@osmora.asia` addresses without photos.
 The public response omits private names and plans (empty name and null plan).
 Secondary addresses use only their own photo. No aliases or shared mailboxes

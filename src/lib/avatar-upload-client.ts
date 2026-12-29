@@ -32,15 +32,14 @@ function avatarFileName(prefix: string, blob: Blob): string {
 }
 
 async function resizeAvatar(image: ImageBitmap, maxEdge: number, quality: number, sourceType: string): Promise<Blob> {
-	const scale = Math.min(1, maxEdge / Math.max(image.width, image.height));
+	const side = Math.min(image.width, image.height);
 	const canvas = document.createElement("canvas");
-	canvas.width = Math.max(1, Math.round(image.width * scale));
-	canvas.height = Math.max(1, Math.round(image.height * scale));
+	canvas.width = canvas.height = Math.min(maxEdge, side);
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("Unable to process this image");
 	context.imageSmoothingEnabled = true;
 	context.imageSmoothingQuality = "high";
-	context.drawImage(image, 0, 0, canvas.width, canvas.height);
+	context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
 	return encodeAvatar(canvas, quality, sourceType);
 }
 
@@ -55,7 +54,7 @@ export async function appendOptimizedAvatar(form: FormData, source: File): Promi
 	}
 	try {
 		const [full, preview] = await Promise.all([
-			resizeAvatar(image, FULL_AVATAR_EDGE, 0.85, source.type),
+			resizeAvatar(image, FULL_AVATAR_EDGE, 0.95, source.type),
 			resizeAvatar(image, PREVIEW_AVATAR_EDGE, 0.7, source.type),
 		]);
 		form.set("file", full, avatarFileName("avatar", full));

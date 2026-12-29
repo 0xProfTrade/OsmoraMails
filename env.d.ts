@@ -76,6 +76,9 @@ interface CloudflareEnv {
 	 * AWS_SECRET_ACCESS_KEY (read from the environment), so an existing SES key can serve both.
 	 */
 	S3_BUCKET?: string;
+	S3_ENDPOINT_URL?: string;
+	S3_SESSION_TOKEN?: string;
+	OSMORA_BACKUP_KEY?: string;
 	S3_REGION?: string;
 	S3_ACCESS_KEY_ID?: string;
 	S3_SECRET_ACCESS_KEY?: string;

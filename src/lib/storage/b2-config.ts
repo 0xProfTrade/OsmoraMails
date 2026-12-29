@@ -1,7 +1,7 @@
 import type { B2Config } from "@/lib/storage/b2-types";
 
 type B2Env = Partial<Pick<CloudflareEnv, "B2_KEY_ID" | "B2_APPLICATION_KEY" | "B2_BUCKET" | "B2_ENDPOINT" | "S3_BUCKET" | "S3_REGION" | "S3_ACCESS_KEY_ID" | "S3_SECRET_ACCESS_KEY" | "OSMORA_MAILS_RUNTIME">> &
-	Partial<Record<"AWS_ACCESS_KEY_ID" | "AWS_SECRET_ACCESS_KEY" | "AWS_REGION" | "AWS_DEFAULT_REGION", string>>;
+	Partial<Record<"AWS_ACCESS_KEY_ID" | "AWS_SECRET_ACCESS_KEY" | "AWS_REGION" | "AWS_DEFAULT_REGION" | "S3_ENDPOINT_URL" | "S3_SESSION_TOKEN", string>>;
 
 const ENDPOINT_PATTERN = /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/;
 
@@ -40,6 +40,16 @@ export function getS3Config(env: B2Env): B2Config | null {
 	const region = (env.S3_REGION ?? env.AWS_REGION ?? env.AWS_DEFAULT_REGION)?.trim();
 	const keyId = (env.S3_ACCESS_KEY_ID ?? env.AWS_ACCESS_KEY_ID)?.trim();
 	const applicationKey = (env.S3_SECRET_ACCESS_KEY ?? env.AWS_SECRET_ACCESS_KEY)?.trim();
+	if (env.S3_ENDPOINT_URL) {
+		const url = new URL(env.S3_ENDPOINT_URL);
+		if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+			!bucket || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) || !region ||
+			!env.S3_ACCESS_KEY_ID?.trim() || !env.S3_SECRET_ACCESS_KEY?.trim() || !keyId || !applicationKey) {
+			throw new Error("Invalid path-style S3 settings");
+		}
+		return { keyId, applicationKey, bucket, region, endpoint: url.host,
+			pathPrefix: `${url.pathname.replace(/\/+$/, "")}/${bucket}`, sessionToken: env.S3_SESSION_TOKEN?.trim() };
+	}
 	if (!bucket || !region || !keyId || !applicationKey || !S3_REGION_PATTERN.test(region)) return null;
 	return { keyId, applicationKey, bucket, region, endpoint: `s3.${region}.amazonaws.com` };
 }

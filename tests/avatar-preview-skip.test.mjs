@@ -57,9 +57,10 @@ test("small avatars skip the blurred preview request", async () => {
 	await view.unmount();
 });
 
-test("large avatars keep loading the preview first", async () => {
+test("large avatars request the full photo immediately without a blur filter", async () => {
 	const view = await render({ src: "/api/profile/avatar", alt: "" });
-	assert.equal(view.src(), "/api/profile/avatar?variant=preview");
+	assert.equal(view.src(), "/api/profile/avatar");
+	assert.equal(document.querySelector("img").style.filter, "");
 	await view.unmount();
 });
 

@@ -5,6 +5,8 @@ export type B2Config = {
 	bucket: string;
 	/** S3-compatible endpoint host without scheme, e.g. s3.us-west-004.backblazeb2.com. */
 	endpoint: string;
+	pathPrefix?: string;
+	sessionToken?: string;
 	/** Signing region, the second label of the endpoint (us-west-004). */
 	region: string;
 };

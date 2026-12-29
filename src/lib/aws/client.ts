@@ -49,7 +49,7 @@ export async function awsRequest(request: AwsRequest): Promise<Response> {
 	const body = request.body ?? "";
 	const method = request.method ?? "GET";
 	const headers = await signAwsRequest({ method, url, headers: request.headers ?? {}, body, region, service, credentials: config, });
-	const response = await fetch(url, { method, headers, body: method === "GET" || method === "HEAD" ? undefined : body });
+	const response = await fetch(url, { method, headers, ...(config.sessionToken ? { redirect: "error" as const } : {}), body: method === "GET" || method === "HEAD" ? undefined : body });
 	if (!response.ok) throw await parseError(response);
 	return response;
 }

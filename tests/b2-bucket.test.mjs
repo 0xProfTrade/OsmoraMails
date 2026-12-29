@@ -19,6 +19,34 @@ async function bundle(entry, outfile) {
 const { getB2Config, getS3Config, describeB2Problem } = await bundle("src/lib/storage/b2-config.ts", "config.mjs");
 const { B2Bucket } = await bundle("src/lib/storage/b2-bucket.ts", "bucket.mjs");
 const { withStorage } = await bundle("src/lib/storage/index.ts", "index.mjs");
+const { SealedBucket } = await bundle("src/lib/storage/sealed-bucket.ts", "sealed.mjs");
+
+test("sealed storage binds contents to keys, rejects tampering and authenticates multipart ranges", async () => {
+	const files = new Map();
+	const store = {
+		put: async (name, bytes) => files.set(name, bytes.slice(0)),
+		get: async name => files.has(name) ? { uploaded: new Date(), arrayBuffer: async () => files.get(name).slice(0) } : null,
+		delete: async name => files.delete(name),
+	};
+	const bucket = new SealedBucket(store, Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"));
+	await bucket.put("a", "private message", { httpMetadata: { contentType: "text/plain" } });
+	const ciphertext = files.get("objects/a");
+	assert.equal(Buffer.from(ciphertext).includes("private message"), false);
+	files.set("objects/b", ciphertext);
+	await assert.rejects(bucket.get("b"));
+	assert.equal(await (await bucket.get("a")).text(), "private message");
+	new Uint8Array(ciphertext)[15] ^= 1;
+	await assert.rejects(bucket.get("a"));
+	const upload = await bucket.createMultipartUpload("drive/file");
+	const first = await upload.uploadPart(1, "abc");
+	const second = await upload.uploadPart(2, "def");
+	const resumed = bucket.resumeMultipartUpload("drive/file", upload.uploadId);
+	await assert.rejects(resumed.complete([{ ...second, partNumber: 1 }]));
+	await resumed.complete([second, first]);
+	const range = await bucket.get("drive/file", { range: { offset: 2, length: 3 } });
+	assert.equal(range.size, 6);
+	assert.equal(await range.text(), "cde");
+});
 
 test("getB2Config needs all four variables and a backblaze endpoint", () => {
 	assert.equal(getB2Config({}), null);

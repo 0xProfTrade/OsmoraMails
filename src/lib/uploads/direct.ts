@@ -19,7 +19,7 @@ function blobPresigner(env: CloudflareEnv): UploadPresigner | undefined {
 /** The S3-compatible bucket uploads go to: the selected storage, and only when it is B2 or S3. */
 function selectedBucket(env: CloudflareEnv) {
 	const choice = activeStorage(env);
-	return choice.source === "bucket" ? choice.config : null;
+	return choice.source === "bucket" && !choice.config.pathPrefix ? choice.config : null;
 }
 
 export function directUploadsEnabled(env: CloudflareEnv): boolean {
