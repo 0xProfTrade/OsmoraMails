@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/design-system";
+
+type WidgetSize = "compact" | "flexible";
 
 type TurnstileWindow = Window & {
 	turnstile?: {
@@ -9,6 +11,7 @@ type TurnstileWindow = Window & {
 			container: HTMLElement,
 			options: {
 				sitekey: string;
+				size: WidgetSize;
 				callback: (token: string) => void;
 				"expired-callback": () => void;
 				"error-callback": () => void;
@@ -61,10 +64,28 @@ export function TurnstileField({
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const widgetId = useRef<string | undefined>(undefined);
 	const [token, setToken] = useState("");
+	const [size, setSize] = useState<WidgetSize | null>(null);
 
 	useEffect(() => {
-		if (!TURNSTILE_SITE_KEY || !containerRef.current) return;
+		const container = containerRef.current;
+		if (!TURNSTILE_SITE_KEY || !container) return;
+		// Flexible widgets have a 300 CSS pixel minimum. Measure the form,
+		// not the viewport: padding and the desktop grid change its width.
+		const observer = new ResizeObserver(([entry]) => {
+			const width = entry.contentRect.width;
+			if (width > 0) setSize(width < 300 ? "compact" : "flexible");
+		});
+		observer.observe(container);
+		return () => observer.disconnect();
+	}, []);
+
+	useEffect(() => {
+		if (!TURNSTILE_SITE_KEY || !size || !containerRef.current) return;
 		let cancelled = false;
+		const update = (value: string) => {
+			if (!cancelled) setToken(value);
+		};
+		setToken("");
 
 		void loadTurnstileScript().then(() => {
 			if (cancelled || !containerRef.current) return;
@@ -72,9 +93,10 @@ export function TurnstileField({
 			if (!turnstile || widgetId.current) return;
 			widgetId.current = turnstile.render(containerRef.current, {
 				sitekey: TURNSTILE_SITE_KEY,
-				callback: setToken,
-				"expired-callback": () => setToken(""),
-				"error-callback": () => setToken(""),
+				size,
+				callback: update,
+				"expired-callback": () => update(""),
+				"error-callback": () => update(""),
 			});
 		}).catch(() => {
 			// The widget stays empty; a later mount retries the load.
@@ -86,7 +108,7 @@ export function TurnstileField({
 			if (turnstile && widgetId.current) turnstile.remove(widgetId.current);
 			widgetId.current = undefined;
 		};
-	}, []);
+	}, [size]);
 
 	useEffect(() => {
 		if (!resetSignal || !widgetId.current) return;
@@ -97,8 +119,8 @@ export function TurnstileField({
 	if (!TURNSTILE_SITE_KEY) return null;
 
 	return (
-		<div className="space-y-2">
-			<div ref={containerRef} />
+		<div className="min-w-0 w-full">
+			<div ref={containerRef} className={size === "compact" ? "flex w-full justify-center" : "w-full"} />
 			<Input type="hidden" name={name} value={token} />
 		</div>
 	);

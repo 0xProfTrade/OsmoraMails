@@ -7,6 +7,7 @@ const designSystemMigrated = [
   "src/app/**/licenses/page.tsx",
   "src/app/**/licenses/license-activation.tsx",
   "src/components/profile-plan.tsx",
+  "src/components/auth/turnstile.tsx",
   "src/components/header-search.tsx",
   "src/components/contacts/contact-avatar.tsx",
   "src/components/contacts/contact-avatar-form.tsx",
