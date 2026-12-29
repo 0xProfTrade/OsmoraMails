@@ -38,6 +38,7 @@ import {
 } from "./utils";
 import { getMailboxesBase } from "../utils";
 import MailboxAvatarForm from "./MailboxAvatarForm";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 
 export default function MailboxSettingsPage() {
 	const headerClass = useSettingsHeaderClass();
@@ -213,11 +214,16 @@ export default function MailboxSettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4 pt-5">
           {mailbox.data ? (
+            <div>
+            <ProfileRing email={address}>
             <MailboxAvatarForm
               mailboxId={mailbox.data.id}
               hasAvatar={!!mailbox.data.hasAvatar}
               name={mailbox.data.displayName || mailbox.data.localPart}
             />
+            </ProfileRing>
+            <ProfilePlan email={address} />
+            </div>
           ) : (
             <Skeleton className="h-24 w-24 rounded-full" />
           )}

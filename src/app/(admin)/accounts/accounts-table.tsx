@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { List, Tooltip, SkeletonRows } from "@/design-system";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
+import { ProfileRing } from "@/components/profile-plan";
 import { getAccountPurgeDate, getAccountStatus } from "@/lib/accounts/deletion-utils";
 import { formatAccountDate, formatAccountDateTime, formatAccountSignIn } from "./utils";
 import { ssoState } from "./sso-setup-utils";
@@ -61,7 +62,9 @@ export function AccountsTable({ accounts, currentUserId, isPrimaryAdmin, loading
 					: null;
 			const identity = <>
 				<span className="min-w-0 flex items-center gap-4">
-					<span style={getAvatarColorStyle(account.email)} className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold">{account.name.charAt(0).toUpperCase()}{account.hasAvatar && <ProgressiveAvatarImage src={`/api/accounts/${account.id}/avatar`} alt="" className="absolute inset-0 h-full w-full object-cover" />}</span>
+					<ProfileRing email={account.email}>
+						<span style={getAvatarColorStyle(account.email)} className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold">{account.name.charAt(0).toUpperCase()}{account.hasAvatar && <ProgressiveAvatarImage src={`/api/accounts/${account.id}/avatar`} alt="" className="absolute inset-0 h-full w-full object-cover" />}</span>
+					</ProfileRing>
 					<span className="min-w-0"><span className="flex items-center gap-2"><span className="truncate text-sm font-semibold text-neutral-900">{account.name}</span><span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${account.isPrimaryAdmin ? "bg-amber-100 text-amber-800" : "bg-neutral-100 text-neutral-600"}`}>{account.isPrimaryAdmin ? t("accounts.primaryAdmin") : t(account.role === "admin" ? "accounts.role.admin" : "accounts.role.user")}</span></span><span className="block truncate no-font-mono text-sm text-neutral-500">{account.email}</span></span>
 				</span>
 				{sso && <span className="hidden md:block">{ssoCell}</span>}

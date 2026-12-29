@@ -4,10 +4,39 @@
  * Only the tokens whose dark value is not a palette remap are redefined under `.dark`.
  */
 :root {
+	--plan-blue: var(--color-blue-500);
+	--plan-violet: var(--color-violet-400);
+	--plan-edge: linear-gradient(45deg, var(--plan-blue) 35%, var(--plan-violet) 94%);
+	--plan-spectrum: conic-gradient(var(--color-rose-500), var(--color-amber-400), var(--color-emerald-400), var(--color-cyan-400), var(--color-blue-500), var(--color-fuchsia-500), var(--color-rose-500));
 	--ds-canvas-hover: #f2f6fc;
 	--ds-accent-surface: #eaf1fb;
 	--ds-primary: var(--color-blue-600);
 	--ds-primary-hover: var(--color-blue-700);
+}
+
+.plan-ring {
+	position: absolute;
+	inset: -5%;
+	border-radius: inherit;
+	pointer-events: none;
+	background: var(--plan-edge);
+	mask: radial-gradient(closest-side, transparent 90%, black 93%);
+}
+
+.plan-badge {
+	border: thin solid transparent;
+	background: linear-gradient(var(--card), var(--card)) padding-box, var(--plan-edge) border-box;
+	box-shadow: inset 0 0 calc(var(--spacing) * 2) color-mix(in srgb, var(--plan-blue) 40%, transparent);
+}
+
+.plan-ring[data-spectrum="true"] { background: var(--plan-spectrum); }
+.plan-badge[data-spectrum="true"] {
+	background: linear-gradient(var(--card), var(--card)) padding-box, var(--plan-spectrum) border-box;
+}
+
+@keyframes plan-spectrum-shift { to { filter: hue-rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+	:is(.plan-ring, .plan-badge)[data-spectrum="true"] { animation: plan-spectrum-shift 5s linear infinite; }
 }
 
 .dark {

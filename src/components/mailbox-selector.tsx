@@ -1,6 +1,7 @@
 "use client";
 import { AppSlot } from "@/plugins/app-pages";
-import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog";
+import { Button, alertDialog, confirmDestructive } from "@/design-system";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -46,7 +47,11 @@ const subscribeNothing = () => () => {};
 const hydratedOnClient = () => true;
 const hydratedOnServer = () => false;
 
-function AccountAvatar({
+function AccountAvatar(props: AccountAvatarProps) {
+	return <ProfileRing email={props.placeholder ? "" : props.colorSeed ?? ""}><AvatarContent {...props} /></ProfileRing>;
+}
+
+function AvatarContent({
 	name,
 	colorSeed = name,
 	hasAvatar = false,
@@ -131,7 +136,8 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 						</Tooltip>
 					)}
 				</div>
-				<p className="truncate text-xs text-neutral-500">{getMailboxAddress(mailbox)}</p>
+				<p className="truncate text-xs text-fg-muted">{getMailboxAddress(mailbox)}</p>
+				<ProfilePlan email={getMailboxAddress(mailbox)} />
 			</div>
 			{unread > 0 && (
 				<span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
@@ -300,15 +306,15 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 		{!hideApps && <AppsMenu user={user} />}
 		<div ref={ref} className="relative">
 			{hydrated ? (
-				<button
+				<Button variant="ghost" size="icon"
 					type="button"
 					onClick={() => setOpen((value) => !value)}
-					className="rounded-full p-1 transition-colors hover:bg-neutral-200"
+					className="rounded-full p-1 transition-colors hover:bg-surface-strong"
 					aria-label={t("account.openMenu")}
 					aria-expanded={open}
 				>
 					{triggerAvatar}
-				</button>
+				</Button>
 			) : (
 				<Link
 					href="/inbox"
@@ -349,9 +355,10 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 										</Tooltip>
 									)}
 								</div>
-								<p className="truncate text-sm text-neutral-500">
+								<p className="truncate text-sm text-fg-muted">
 									{selectedEmail}
 								</p>
+								{!identityPending && <ProfilePlan email={selectedEmail} />}
 							</div>
 							<Check className="h-5 w-5 shrink-0 text-blue-600" />
 						</Link>
@@ -411,7 +418,8 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 										/>
 										<div className="min-w-0 flex-1">
 											<p className="truncate text-sm font-semibold text-neutral-900">{account.name}</p>
-											<p className="truncate text-xs text-neutral-500">{account.email}</p>
+											<p className="truncate text-xs text-fg-muted">{account.email}</p>
+											<ProfilePlan email={account.email} />
 										</div>
 									</button>
 									<Tooltip label={t("account.signOut")}>

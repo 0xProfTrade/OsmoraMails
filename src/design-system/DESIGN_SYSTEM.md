@@ -167,6 +167,13 @@ Hover and focus hint.
 <Tooltip label={label}><Button variant="round" size="round" aria-label={label}>{icon}</Button></Tooltip>
 ```
 
+### PlanRing and PlanBadge
+
+`PlanRing` frames an avatar without changing its dimensions. `PlanBadge` shows
+the paid plan under an address. Use `ProfileRing` and `ProfilePlan` from
+`@/components/profile-plan` for server-resolved identities. No decoration on
+Community or unknown addresses. The spectrum variant respects reduced motion.
+
 ### Badge
 Small status label. `variant`: `success` \| `warning` \| `default` \| `secondary` \| `outline`.
 

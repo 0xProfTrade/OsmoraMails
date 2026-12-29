@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 import { Label } from "@/components/ui/label";
 import { useSecurityStatus } from "@/components/settings/security-status-store";
 import { StepUpDialog } from "@/components/settings/step-up-dialog";
@@ -111,12 +112,14 @@ export default function AccountDetailsPage() {
 					</p>
 				)}
 				<div className="flex items-center gap-4">
-					<span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xl font-semibold text-blue-700">
+					<ProfileRing email={account.email}>
+					<span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-accent-selected text-xl font-semibold text-accent-strong">
 						{account.name.charAt(0).toUpperCase()}
 						{account.hasAvatar && (
 							<ProgressiveAvatarImage src={getManagedAccountAvatarUrl(id, avatarVersion)} alt="" className="absolute inset-0 h-full w-full object-cover" />
 						)}
 					</span>
+					</ProfileRing>
 					{account.editable && (
 						<Label className="cursor-pointer">
 							<span className="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm">
@@ -129,7 +132,8 @@ export default function AccountDetailsPage() {
 				</div>
 				<div className="space-y-2">
 					<Label htmlFor="account-email">{t("auth.email")}</Label>
-					<Input id="account-email" value={account.email} readOnly className="bg-neutral-50 text-neutral-500" />
+					<Input id="account-email" value={account.email} readOnly className="bg-surface-subtle text-fg-muted" />
+					<ProfilePlan email={account.email} />
 				</div>
 				<div className="space-y-2">
 					<Label htmlFor="account-name">{t("common.name")}</Label>

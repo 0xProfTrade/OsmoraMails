@@ -172,6 +172,7 @@ import {
 	TextAlignCenterIcon,
 	TextAlignRightIcon,
 	GridFourIcon,
+	WindowsLogoIcon,
 } from "@phosphor-icons/react/ssr";
 import type { IconProps, LucideIcon } from "./icons-types";
 import { createIcon } from "./icons-utils";
@@ -199,6 +200,7 @@ export const HamburgerMenuIcon = forwardRef<SVGSVGElement, IconProps>(
 );
 HamburgerMenuIcon.displayName = "HamburgerMenuIcon";
 
+export const WindowsLogo = createIcon(WindowsLogoIcon, "WindowsLogo");
 export const MessageCircle = createIcon(ChatCircleIcon, "MessageCircle");
 export const Activity = createIcon(PulseIcon, "Activity");
 export const AlertCircle = createIcon(WarningCircleIcon, "AlertCircle");

@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 import { useCurrentUser, clearCurrentUserCache } from "@/hooks/use-current-user";
 import { StepUpDialog } from "@/components/settings/step-up-dialog";
 import { loadSecurityStatus } from "@/components/settings/passkey-settings-utils";
@@ -253,8 +254,9 @@ export default function AccountPermissionsPage() {
 					</DialogHeader>
 					{transferTarget && (
 						<div className="flex items-center gap-4 rounded-2xl border border-neutral-200 p-4">
+							<ProfileRing email={transferTarget.email}>
 							<span
-								className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-white"
+								className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-on-fill"
 								style={getAvatarColorStyle(transferTarget.email)}
 							>
 								{transferTarget.name.charAt(0).toUpperCase()}
@@ -266,9 +268,11 @@ export default function AccountPermissionsPage() {
 									/>
 								)}
 							</span>
+							</ProfileRing>
 							<span className="min-w-0">
 								<span className="block truncate font-semibold text-neutral-900">{transferTarget.name}</span>
-								<span className="block truncate text-sm text-neutral-500">{transferTarget.email}</span>
+								<span className="block truncate text-sm text-fg-muted">{transferTarget.email}</span>
+								<ProfilePlan email={transferTarget.email} />
 							</span>
 						</div>
 					)}

@@ -8,6 +8,7 @@ import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import { getAccountInitial, getMailboxAddress, getMailboxName } from "@/components/mailbox-selector-utils";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/design-system";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 
 function InboxAvatar({ mailbox }: { mailbox: MailboxOption }) {
 	const name = getMailboxName(mailbox);
@@ -39,7 +40,7 @@ function InboxLabel({ mailbox }: { mailbox: MailboxOption }) {
 	const { t } = useLanguage();
 	return (
 		<>
-			<InboxAvatar mailbox={mailbox} />
+			<ProfileRing email={getMailboxAddress(mailbox)}><InboxAvatar mailbox={mailbox} /></ProfileRing>
 			<div className="min-w-0 flex-1 text-left">
 				<div className="flex items-center gap-1.5">
 					<p className="truncate text-sm font-semibold leading-4 text-fg">{getMailboxName(mailbox)}</p>
@@ -50,6 +51,7 @@ function InboxLabel({ mailbox }: { mailbox: MailboxOption }) {
 					)}
 				</div>
 				<p className="truncate text-xs font-normal text-fg-muted">{getMailboxAddress(mailbox)}</p>
+				<ProfilePlan email={getMailboxAddress(mailbox)} />
 			</div>
 		</>
 	);

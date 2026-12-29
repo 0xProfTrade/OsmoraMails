@@ -19,6 +19,7 @@ import { List, ListRow } from "@/components/ui/list";
 import { SectionRowSkeleton } from "@/components/page-skeletons";
 import { clearMailboxesCache } from "@/components/mailbox-provider-utils";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
+import { ProfileRing } from "@/components/profile-plan";
 import { authFetch } from "@/lib/auth/client";
 import type { CurrentAccountResponse, Domain, MailboxOwner, MailboxesResponse } from "./types";
 import { Tooltip } from "@/design-system";
@@ -281,7 +282,8 @@ export default function MailboxesPage() {
 									href={`${base}/${mailbox.id}`}
 									className="group transition-colors hover:bg-blue-50/40"
 								>
-									<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+									<ProfileRing email={getMailboxAddress(mailboxWithHostname)}>
+									<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-selected text-sm font-semibold text-accent-strong">
 										{getMailboxName(mailboxWithHostname).trim().charAt(0).toUpperCase() || "?"}
 										{mailbox.hasAvatar && (
 											<ProgressiveAvatarImage
@@ -291,6 +293,7 @@ export default function MailboxesPage() {
 											/>
 										)}
 									</span>
+									</ProfileRing>
 									<span className="min-w-0">
 										<span className="flex min-w-0 items-center gap-2">
 											<span className="block truncate text-sm font-semibold text-neutral-900">

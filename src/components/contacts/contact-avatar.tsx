@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
+import { ProfileRing } from "@/components/profile-plan";
 import { CONTACT_AVATAR_CHANGED_EVENT } from "@/lib/contacts/avatar-client";
 import { normalizeEmailAddress } from "@/lib/email/address";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
@@ -58,8 +59,9 @@ export function ContactAvatar({
 	}, [address]);
 
 	return (
+		<ProfileRing email={address}>
 		<span
-			className={cn("relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-200 text-sm font-semibold text-neutral-700", className)}
+			className={cn("relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-strong text-sm font-semibold text-fg-body", className)}
 			style={getAvatarColorStyle(normalizeEmailAddress(address) || name)}
 			aria-hidden
 		>
@@ -77,5 +79,6 @@ export function ContactAvatar({
 				/>
 			)}
 		</span>
+		</ProfileRing>
 	);
 }

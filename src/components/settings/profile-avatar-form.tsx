@@ -10,7 +10,8 @@ import {
 } from "@/lib/profile/avatar-client";
 import { dispatchMailboxAvatarChanged } from "@/lib/mailboxes/avatar-client";
 import { useLanguage } from "@/components/language-provider";
-import { Input } from "@/components/ui/input";
+import { Button, Input } from "@/design-system";
+import { ProfilePlan, ProfileRing } from "@/components/profile-plan";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import type { ProfileAvatarFormProps, ProfileAvatarSessionResponse } from "./types";
 import {
@@ -103,11 +104,12 @@ export function ProfileAvatarForm({
 				className="hidden"
 				onChange={onPick}
 			/>
-			<button
+			<ProfileRing email={colorSeed ?? ""}>
+			<Button variant="ghost" size="icon"
 				type="button"
 				onClick={() => inputRef.current?.click()}
 				disabled={busy}
-				className="group relative h-24 w-24 overflow-hidden rounded-full border border-neutral-200 bg-blue-600 text-white shadow-sm outline-none ring-blue-500 transition focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-wait"
+				className="group relative h-24 w-24 overflow-hidden rounded-full border border-line bg-primary p-0 text-on-fill shadow-sm ring-focus transition disabled:cursor-wait"
 				style={getAvatarColorStyle(colorSeed ?? mailboxId ?? name)}
 				aria-label={hasAvatar ? t("avatar.change", { name }) : t("avatar.upload", { name })}
 			>
@@ -123,18 +125,20 @@ export function ProfileAvatarForm({
 						<User className="h-9 w-9" />
 					</span>
 				)}
-				<span className="absolute inset-0 flex items-center justify-center bg-neutral-950/55 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+				<span className="absolute inset-0 flex items-center justify-center bg-fg/55 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
 					{busy ? (
 						<LoaderCircle className="h-6 w-6 animate-spin" />
 					) : (
-						<span className="flex flex-col items-center gap-1 text-[11px] font-medium">
+						<span className="flex flex-col items-center gap-1 text-xs font-medium">
 							<Camera className="h-5 w-5" />
 							{hasAvatar ? t("avatar.changeShort") : t("avatar.uploadShort")}
 						</span>
 					)}
 				</span>
-			</button>
-			{status && <p role="alert" className="max-w-xs text-xs text-red-600">{status}</p>}
+			</Button>
+			</ProfileRing>
+			<ProfilePlan email={colorSeed ?? ""} />
+			{status && <p role="alert" className="max-w-xs text-xs text-danger">{status}</p>}
 		</div>
 	);
 }

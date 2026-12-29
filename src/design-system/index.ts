@@ -40,3 +40,4 @@ export type { TooltipProps } from "./primitives/tooltip-types";
 export type { ConfirmOptions } from "./primitives/confirm-dialog-types";
 export type * from "./patterns/types";
 export * from "./tokens";
+export { PlanBadge, PlanRing } from "./primitives/plan";
