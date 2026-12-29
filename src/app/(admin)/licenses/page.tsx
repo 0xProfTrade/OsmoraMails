@@ -1,7 +1,6 @@
 import { getServerTranslator } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ArrowRight, Check } from "@/components/icons";
-import { TelegramRedeem } from "./telegram-redeem";
 import { getEnv } from "@/lib/cloudflare";
 import {
   Button,
@@ -20,8 +19,7 @@ export default async function LicensesPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t("licenses.title")} description={t("licenses.description")} />
-      {getEnv().MAIL_LICENSER && <TelegramRedeem />}
-      <LicenseActivation>
+      <LicenseActivation supportsShortKeys={!!getEnv().MAIL_LICENSER}>
       <>
       <div className="grid gap-4 md:grid-cols-3">
         {LICENSE_PLANS.map((plan) => {

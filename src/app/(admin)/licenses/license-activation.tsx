@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { confirmDestructive } from "@/components/ui/confirm-dialog";
+import { Button, Card, CardContent, CardTitle, Input, Label, Radio, Skeleton, confirmDestructive } from "@/design-system";
+import { authFetch } from "@/lib/auth/client";
 import type { ReactNode } from "react";
 import { CheckCircle2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { LicenseStatus } from "@/lib/licenses/types";
 import type { ActivatableLicensePlan, LicenseAction } from "./types";
@@ -22,7 +18,7 @@ const ACTIVATION_PLANS = [
 ] as const satisfies readonly { id: ActivatableLicensePlan; name: string; tagKey: TranslationKey }[];
 
 // children is the pricing grid: the activated card goes above it, the key form below.
-export function LicenseActivation({ children }: { children?: ReactNode }) {
+export function LicenseActivation({ children, supportsShortKeys = false }: { children?: ReactNode; supportsShortKeys?: boolean }) {
 	const { t } = useLanguage();
 	const [license, setLicense] = useState<LicenseStatus | null>(null);
 	const [licenseKey, setLicenseKey] = useState("");
@@ -30,6 +26,14 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 	const [loading, setLoading] = useState(true);
 	const [action, setAction] = useState<LicenseAction | null>(null);
 	const [status, setStatus] = useState<string | null>(null);
+	const code = licenseKey.trim().toUpperCase();
+	const shortKey = supportsShortKeys && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code);
+
+	useEffect(() => {
+		if (!loading && location.hash === "#licenseKey") {
+			document.getElementById("licenseKey")?.focus();
+		}
+	}, [loading]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -58,6 +62,17 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 		setAction(nextAction);
 		setStatus(null);
 		try {
+			if (shortKey && nextAction !== "deactivate") {
+				const response = await authFetch("/api/licenses/redeem", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ code }),
+				});
+				if (response.status !== 204) throw new Error(t("licenses.requestFailed"));
+				setLicenseKey("");
+				setStatus(t("licenses.activated"));
+				return;
+			}
 			const nextLicense = await runLicenseAction(nextAction, licenseKey, nextAction === "activate" ? selectedPlan : undefined);
 			setLicense(nextLicense);
 			setLicenseKey("");
@@ -78,63 +93,47 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 
 	const hasActivation = !!license?.activatedAt && license.state !== "deactivated";
 
-	if (license?.active) {
-		return (
-			<>
-			<Card className="rounded-3xl border-0 bg-white px-6">
+	return (
+		<>
+			{license?.active && <Card className="rounded-3xl border-0 bg-surface px-6">
 				<CardContent className="flex items-start gap-4 py-8">
-					<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+					<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-tint text-success">
 						<CheckCircle2 className="h-6 w-6" />
 					</span>
 					<div className="min-w-0 flex-1">
 						<CardTitle>{t("licenses.activated")}</CardTitle>
-						<p className="mt-2 text-sm leading-6 text-neutral-600">
+						<p className="mt-2 text-sm leading-6 text-fg-muted">
 							{t("licenses.activatedBody", { plan: formatLicensePlan(license.plan, t) })}
 						</p>
-						<p className="mt-1 text-sm text-neutral-500">{license.seatLimit === null ? t("licenses.seatsUnlimited") : t("licenses.seats", { limit: license.seatLimit })}</p>
+						<p className="mt-1 text-sm text-fg-muted">{license.seatLimit === null ? t("licenses.seatsUnlimited") : t("licenses.seats", { limit: license.seatLimit })}</p>
 						<Button type="button" variant="outline" className="mt-5" onClick={() => void submit("deactivate")} disabled={action !== null}>
 							{action === "deactivate" ? t("licenses.deactivating") : t("licenses.deactivate")}
 						</Button>
-						{status && <p role="status" className="mt-3 text-sm text-neutral-500">{status}</p>}
+						{!supportsShortKeys && status && <p role="status" className="mt-3 text-sm text-fg-muted">{status}</p>}
 					</div>
 				</CardContent>
-			</Card>
-			{children}
-			</>
-		);
-	}
-
-	return (
-		<>
+			</Card>}
 		{children}
-		<Card className="rounded-3xl border-0 bg-white px-6">
-			<CardContent className="space-y-5 pb-6">
-				{hasActivation && license && (
-					<p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+		{(!license?.active || supportsShortKeys) && <Card className="rounded-3xl border-0 bg-surface px-6">
+			<CardContent className="space-y-5 py-6">
+				{hasActivation && license && !license.active && !shortKey && (
+					<p className="rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning">
 						{t("licenses.currentState", { state: license.state })}
 					</p>
 				)}
-				{!hasActivation && (
-					<div className="space-y-4 pt-6">
+				{!hasActivation && !shortKey && (
+					<div className="space-y-4">
 						<Label className="mb-4">{t("licenses.haveLicense")}</Label>
 						<div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mt-2" role="radiogroup" aria-label={t("licenses.product")}>
 							{ACTIVATION_PLANS.map(({ id, name, tagKey }) => (
-								<button
+								<Label
 									key={id}
-									type="button"
-									role="radio"
-									aria-checked={selectedPlan === id}
-									onClick={() => setSelectedPlan(id)}
-									disabled={action !== null}
-									className={`rounded-2xl border px-4 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
-										selectedPlan === id
-											? "border-blue-600 bg-neutral-50 ring-1 ring-blue-700"
-											: "border-neutral-200 bg-white hover:border-neutral-400"
-									}`}
+									className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line p-4 has-checked:bg-surface-muted"
 								>
-									<span className="block text-xl font-semibold text-neutral-900">{name}</span>
-									<span className="mt-1 block text-xs text-neutral-500">{t(tagKey)}</span>
-								</button>
+									<Radio name="plan" checked={selectedPlan === id} disabled={action !== null} onChange={() => setSelectedPlan(id)} />
+									<span><span className="block text-lg font-semibold text-fg">{name}</span>
+									<span className="mt-1 block text-xs text-fg-muted">{t(tagKey)}</span></span>
+								</Label>
 							))}
 						</div>
 					</div>
@@ -146,13 +145,16 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 						type="password"
 						autoComplete="off"
 						value={licenseKey}
-						onChange={(event) => setLicenseKey(event.target.value)}
+						onChange={(event) => { setLicenseKey(event.target.value); setStatus(null); }}
+						onKeyDown={(event) => {
+							if (event.key === "Enter" && !action && (!license?.active || shortKey)) void submit(hasActivation && !shortKey ? "validate" : "activate");
+						}}
 						placeholder={t("licenses.keyPlaceholder")}
 						disabled={action !== null}
 					/>
 				</div>
 				<div className="flex flex-wrap items-center gap-3">
-					{hasActivation ? (
+					{hasActivation && !shortKey && !license?.active ? (
 						<>
 							<Button type="button" onClick={() => void submit("validate")} disabled={action !== null}>
 								{action === "validate" ? t("licenses.validating") : t("licenses.validate")}
@@ -162,14 +164,14 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 							</Button>
 						</>
 					) : (
-						<Button type="button" onClick={() => void submit("activate")} disabled={action !== null}>
+						<Button type="button" onClick={() => void submit("activate")} disabled={action !== null || (!!license?.active && !shortKey)}>
 							{action === "activate" ? t("licenses.activating") : t("licenses.activate")}
 						</Button>
 					)}
-					{status && <p role="status" className="text-sm text-neutral-500">{status}</p>}
+					{status && <p role="status" className="text-sm text-fg-muted">{status}</p>}
 				</div>
 			</CardContent>
-		</Card>
+		</Card>}
 		</>
 	);
 }

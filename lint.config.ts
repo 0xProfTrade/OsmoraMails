@@ -5,7 +5,7 @@ const designSystemMigrated = [
   "src/components/sidebar-header.tsx",
   "src/components/sidebar-footer.tsx",
   "src/app/**/licenses/page.tsx",
-  "src/app/**/licenses/telegram-redeem.tsx",
+  "src/app/**/licenses/license-activation.tsx",
   "src/app/**/settings/inbox/page.tsx",
   "src/app/**/activity/page.tsx",
   "src/components/messages/message-source-dialog.tsx",
