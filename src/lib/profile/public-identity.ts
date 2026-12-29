@@ -124,7 +124,7 @@ export async function sharedIdentity(env: CloudflareEnv, email: string, local: b
 		if (!peer || peer.origin === env.APP_URL || local) return null;
 		const response = await fetch(`${peer.origin}/api/profile/public`, {
 			method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }),
-			redirect: "error", signal: AbortSignal.timeout(3500),
+			redirect: "manual", signal: AbortSignal.timeout(3500),
 		});
 		if (!response.ok) return null;
 		const raw = await readRawBody(response, 1_405_000);
