@@ -1,4 +1,3 @@
-import { newId } from "@/lib/ids";
 import { getClientIp } from "@/lib/auth/client-ip";
 
 type TurnstileResponse = {
@@ -25,7 +24,7 @@ export async function verifyTurnstileToken(
 				secret,
 				response: token,
 				remoteip: getClientIp(request) ?? undefined,
-				idempotency_key: newId("ts"),
+				idempotency_key: crypto.randomUUID(),
 			}),
 		});
 	} catch {
