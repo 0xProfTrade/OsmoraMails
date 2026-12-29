@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Deploy the person's own Osmora-Mails (on Cloudflare, Docker or Vercel) and install plugins on it, official ones or other people's. Use when someone wants to put Osmora-Mails online, update it, or add a plugin to a Osmora-Mails they run.
+description: Deploy or update OsmoMailer (OsmoraMails, Osmora-Mails) on Cloudflare, Docker or Vercel, or install official and community plugins.
 ---
 
 # Deploy Osmora-Mails and install plugins
@@ -39,8 +39,10 @@ Follow "Updating Osmora-Mails" in `docs/deployment.md` (Cloudflare, Vercel) or "
 
 Plugins are downloaded from GitHub when Osmora-Mails is built. Which line to add depends on whose plugin it is. Details: `docs/apps-and-plugins.md` and `docs/releasing-a-plugin.md`.
 
-1. **Official plugin.** Admin → Plugins → install, or the `manage_plugins` tool of the `manage` skill. It takes effect after a rebuild.
-2. **Someone else's plugin.** In `osmoramails.config.json`, add one line inside `plugins`: `"<owner>/0xProfTrade-<id>": "<version>"`. Exact version, no ranges. Then rebuild or redeploy (Cloudflare, Vercel: push to the repository; Docker: build the image again).
+Read `AGENTS.md` first. Never edit, reset or stage `osmoramails.config.json`. Show the user any needed entries and preserve existing pins. Before updating Cloudflare, verify the target Worker and preserve environment-specific bindings, secrets, queues and routes.
+
+1. **Official plugin.** A bare ID like `app-email` resolves to `Osmora-Capital/plugin-app-email`. Check `npx osmoramails list`. If `packages/plugin-<id>` exists, inspect its manifest and version first. Keep existing checkouts; a CLI pin mismatch is not permission to move or overwrite them. For a missing plugin preview `npx osmoramails add app-email --dry-run` using the requested ID. After approval run without `--dry-run` in the project root. This downloads local files; verify the selected version and rebuild. For a running installation use Admin → Plugins or `manage_plugins` when available.
+2. **Community plugin.** Show the user `"<owner>/0xProfTrade-<id>": "<version>"` under `plugins` for a remote release. Check `listEntry` in `scripts/resolve-plugins-utils.mjs` against the manifest ID. For local checkouts use the bare ID. Use exact versions and rebuild or redeploy after approval.
 
 Before adding someone else's plugin:
 

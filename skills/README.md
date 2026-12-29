@@ -1,4 +1,4 @@
-# Osmora-Mails agent skills
+# OsmoMailer (OsmoraMails) agent skills
 
 [Agent Skills](https://agentskills.io) that teach coding agents how to build for [Osmora-Mails](https://github.com/0xProfTrade/OsmoraMails).
 
@@ -14,6 +14,17 @@
 ```sh
 npx skills add 0xProfTrade/skills
 ```
+
+Run this in your project, select the skills and your coding agent, then start a new agent session. For OpenCode, install all four in the current project:
+
+```sh
+npx skills add 0xProfTrade/skills -a opencode --skill create publish deploy manage -y
+npx skills list
+```
+
+These are instructions for your AI agent. Installation does not connect to a mailbox, grant admin rights or deploy anything. `manage` uses your existing authorized MCP connection, scoped API access or admin UI. `publish` can release to GitHub independently of the optional extensions catalog.
+
+Source: [OsmoraMails/skills](https://github.com/0xProfTrade/OsmoraMails/tree/main/skills). License: AGPL-3.0.
 
 ## Use
 

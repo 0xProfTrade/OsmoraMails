@@ -1,11 +1,13 @@
 ---
 name: publish
-description: Publish a Osmora-Mails extension release and open its listing or version-update pull request on Osmora-Capital/extensions. Also use for requests to list a release already published on GitHub.
+description: Publish an OsmoMailer (OsmoraMails, Osmora-Mails) plugin release to GitHub or list an existing release in the extensions catalog when available.
 ---
 
 # Publish a Osmora-Mails extension
 
-The library is `extensions.json` in `Osmora-Capital/extensions`. Admin → System → Library reads it. A pull request adds a new entry or updates an existing one.
+The optional library is `extensions.json` in `Osmora-Capital/extensions`. Check it before listing. If unavailable, skip all catalog steps and report that listing is unavailable. A GitHub release can still proceed independently. Never create the catalog or change a private plugin's visibility.
+
+Read the project's `AGENTS.md`. Never modify `osmoramails.config.json`. If `create` is not installed, read its release guide at https://github.com/0xProfTrade/skills/blob/main/skills/create/references/publish.md.
 
 ## How to talk
 
@@ -14,7 +16,7 @@ The library is `extensions.json` in `Osmora-Capital/extensions`. Admin → Syste
 
 ## Choose the release
 
-1. **Find the plugin.** Use the current folder if its `package.json` has a `Osmora-Mails` block, else `packages/plugin-*` in the Osmora-Mails folder. If several, ask which.
+1. **Find the plugin.** Look for the `osmoramails` block in `package.json` here or in `packages/plugin-*`. If several, ask which. Verify the plugin's own Git root and remote before publishing.
 2. **Check the library.** Read `extensions.json` from `Osmora-Capital/extensions` (`gh api repos/Osmora-Capital/extensions/contents/extensions.json --jq .content | base64 -d`). If another repository already uses the same id, stop and say which repository uses it.
 3. **Select the workflow.**
    - **Publish an existing extension.** Follow [A new version](../create/references/publish.md#a-new-version) to choose the next SemVer version and publish its GitHub release. Continue with the library pull request below. If the release was already published for this same update, use it and finish the pull request.
@@ -23,7 +25,7 @@ The library is `extensions.json` in `Osmora-Capital/extensions`. Admin → Syste
 
 ## Open the library pull request
 
-1. **Confirm the release.** Make sure `Osmora-Mails.repository` is set, the repository is public, and `gh release view v<version> --repo <repository>` finds the release. Use `package.json` and `README.md` from that tag. The package version must match the tag.
+1. **Confirm the release.** Make sure `osmoramails.repository` is set, the repository is public, and `gh release view v<version> --repo <repository>` finds the release. Use `package.json` and `README.md` from that tag. The package version must match the tag.
 2. **Find the entry.** Read the library using the command above if you have not already. The same id and repository means an update. Stop if another repository owns the id. If the version is already listed or a pull request for it is open, report that and stop.
 3. **Check the version.** For an update, use a version newer than the one listed.
 4. **Ask once:** "I will open a pull request on Osmora-Capital/extensions that lists <name> <version>. Anyone can see it. OK?"
@@ -31,19 +33,19 @@ The library is `extensions.json` in `Osmora-Capital/extensions`. Admin → Syste
 
 ```json
 {
-	"id": "<Osmora-Mails.id>",
-	"name": "<Osmora-Mails.name>",
+	"id": "<osmoramails.id>",
+	"name": "<osmoramails.name>",
 	"kind": "<app | feature | provider | database>",
-	"description": "<Osmora-Mails.description, one short sentence>",
-	"author": "<Osmora-Mails.author, only if set>",
+	"description": "<osmoramails.description, one short sentence>",
+	"author": "<osmoramails.author, only if set>",
 	"icon": "https://raw.githubusercontent.com/<owner>/<repo>/<default branch>/icon.png",
 	"content": "<README.md text, trimmed, one JSON string>",
 	"repository": "<owner>/<repo>",
 	"version": "<version>",
 	"publishedAt": "<release publishedAt>",
 	"notes": "<release notes>",
-	"Osmora-Mails": "<Osmora-Mails.Osmora-Mails range>",
-	"sdk": "<Osmora-Mails.sdk range>",
+	"osmoramails": "<osmoramails.osmoramails range>",
+	"sdk": "<osmoramails.sdk range>",
 	"requires": {}
 }
 ```

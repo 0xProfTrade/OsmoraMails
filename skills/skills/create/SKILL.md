@@ -1,6 +1,6 @@
 ---
 name: create
-description: Build or edit a Osmora-Mails plugin from a plain-language request, check it, and help publish it to the person's own GitHub. Use whenever someone wants Osmora-Mails to do something it does not do yet, even if they never say "plugin". Examples - a button in the composer, a panel beside a message, something that happens when mail arrives or is sent, a scheduled job, a new assistant tool, a page in Settings, a new video call service, a mail service, a database or file storage.
+description: Build, edit and test plugins for OsmoMailer (OsmoraMails, Osmora-Mails). Use for new apps, composer buttons, inbox automations, assistant tools, settings pages and mail, video, database or storage providers.
 ---
 
 # Create a Osmora-Mails plugin
@@ -49,6 +49,6 @@ Do not work around it, and do not edit Osmora-Mails to make it fit.
 
 ## Where to work
 
-You need a Osmora-Mails folder: its `package.json` says `"name": "Osmora-Mails"` and it has `src/plugins/sdk`. Look in the current folder and its parents. If there is none, offer to clone `https://github.com/0xProfTrade/OsmoraMails` and ask where to put it. Read its `AGENTS.md`.
+Find OsmoraMails by `package.json` (`"name": "osmora-mails"`) and `src/plugins/sdk` in the current folder or its parents. Otherwise offer to clone `https://github.com/0xProfTrade/OsmoraMails` and ask where. Read its `AGENTS.md` first.
 
-You only create files in `packages/plugin-<id>/` (and one line in `osmoramails.config.json`, see build.md). The code in `src/plugins/sdk/` is the truth; when it disagrees with this skill, follow the code.
+Only create files in `packages/plugin-<id>/`. Show the user the required configuration entry; never edit, stage or reset `osmoramails.config.json`. Follow `src/plugins/sdk/` when it disagrees with this skill.

@@ -25,13 +25,13 @@ Good examples to read in `packages/`:
 		".": "./src/index.ts",
 		"./ui": "./src/ui.tsx"
 	},
-	"Osmora-Mails": {
+	"osmoramails": {
 		"id": "email-example",
 		"name": "Example",
 		"description": "One sentence an administrator understands.",
 		"kind": "feature",
 		"requires": { "app-email": "^1.0.0" },
-		"Osmora-Mails": ">=0.6.1",
+		"osmoramails": ">=0.6.1",
 		"sdk": "^1.0.0",
 		"capabilities": ["storage"]
 	},
@@ -42,7 +42,7 @@ Good examples to read in `packages/`:
 ```
 
 - `kind` is `feature` for a plugin, `provider` for a video service, `app` for an app with its own page.
-- `Osmora-Mails` is `>=` the version in Osmora-Mails's `package.json`. `sdk` is `^` the version in `src/plugins/sdk/package.json`.
+- `osmoramails` is `>=` the version in the application's `package.json`. `sdk` is `^` the version in `src/plugins/sdk/package.json`.
 - `name` and `description` show in Admin → Plugins: write them for people.
 - Leave out `"./ui"` if there is no screen part.
 - Other libraries go in `dependencies`; `react`, `next`, `zod` go in `peerDependencies` as `"*"`.
@@ -55,13 +55,13 @@ import { definePlugin } from "@osmoramails/plugin-sdk";
 export default definePlugin({
 	id: "email-example",
 	version: "0.1.0",
-	Osmora-Mails: ">=0.6.1",
+	osmoramails: ">=0.6.1",
 	name: "Example",
 	capabilities: ["storage"],
 });
 ```
 
-`id`, `version`, `Osmora-Mails` and `capabilities` must be equal in both files.
+`id`, `version`, `osmoramails` and `capabilities` must be equal in both files.
 
 ## What the code can reach
 
@@ -102,7 +102,7 @@ Check Osmora-Mails and the extension for a setting that already serves the same 
 export default definePlugin({
 	id: "email-example",
 	version: "0.1.0",
-	Osmora-Mails: ">=0.6.1",
+	osmoramails: ">=0.6.1",
 	name: "Example alerts",
 	capabilities: ["messages:read", "queue", "http", "env", "storage"],
 	env: ["OSMORA_MAILS_EXAMPLE_WEBHOOK_URL"],
@@ -221,12 +221,12 @@ In `package.json`:
 		"./pages": "./src/pages.tsx",
 		"./routes": "./src/routes.ts"
 	},
-	"Osmora-Mails": {
+	"osmoramails": {
 		"id": "app-notes",
 		"name": "Notes",
 		"description": "One sentence an administrator understands.",
 		"kind": "app",
-		"Osmora-Mails": ">=0.6.1",
+		"osmoramails": ">=0.6.1",
 		"sdk": "^1.0.0",
 		"isolated": true,
 		"capabilities": ["storage"],
@@ -292,7 +292,7 @@ Plugins run inside Osmora-Mails, next to private mail.
 
 ## Put it in the build
 
-In `osmoramails.config.json`, under `plugins`:
+Show the user the following instructions for `osmoramails.config.json` under `plugins`. Never edit the template yourself:
 
 - the list has entries: add `"<id>": "0.1.0"`, the exact version from `package.json`, no owner in front
 - the list is empty or the file is missing: change nothing. Every plugin in `packages/` is built already

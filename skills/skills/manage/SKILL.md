@@ -1,6 +1,6 @@
 ---
 name: manage
-description: Set up and manage the person's own running Osmora-Mails - first setup, domains, mailboxes, accounts, plugins on or off, storage, backups. Use when someone wants help running or changing their Osmora-Mails installation, not its source code.
+description: Set up or manage a running OsmoMailer (OsmoraMails, Osmora-Mails) installation via MCP, API or admin UI. Use for domains, mailboxes, accounts, plugins, storage and backups.
 ---
 
 # Manage a running Osmora-Mails
@@ -47,7 +47,7 @@ If a client is connected to `<their address>/mcp`, use its tools instead: `manag
 | Job | Through |
 | --- | --- |
 | List, check, add a domain; check or set up DNS records | API / MCP `domains` |
-| Accounts: list, create, change | API / MCP `accounts` (needs a Pro or Team license) |
+| Accounts: list, create, change | API / MCP `accounts` (check role and entitlements; Pro and Team have seat limits, Business is unlimited) |
 | Mailboxes: list, create, change, delete | API / MCP `mailboxes` |
 | Storage: see which, test it | API / MCP `storage` |
 | Plugins: list, install, remove, switch on or off | API / MCP `plugins` |
